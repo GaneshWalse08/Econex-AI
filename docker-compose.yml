@@ -1,5 +1,7 @@
 # ECONEX AI — local full stack.  Usage: cp .env.example .env  (set secrets)  →  docker compose up --build
-# Redis, Qdrant and MLflow are added in the phases that first use them.
+# Mongo is published on host port 27018 so it does not clash with a local MongoDB on 27017.
+# Set MONGODB_URI in .env to use Atlas instead of the bundled mongo container.
+# Qdrant and MLflow are added in the phases that first use them.
 name: econex
 
 services:
@@ -7,9 +9,18 @@ services:
     image: mongo:7
     restart: unless-stopped
     volumes: [mongo-data:/data/db]
-    ports: ["27017:27017"]
+    ports: ["27018:27017"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       retries: 5
 
@@ -18,6 +29,9 @@ services:
     restart: unless-stopped
     environment:
       ML_SERVICE_API_KEY: ${ML_SERVICE_API_KEY:?set ML_SERVICE_API_KEY in .env}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/econex}
+    depends_on:
+      mongo: { condition: service_healthy }
     volumes: [./ml-service/artifacts:/app/artifacts:ro]
     ports: ["8000:8000"]
 
@@ -26,11 +40,14 @@ services:
     restart: unless-stopped
     depends_on:
       mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
       ml-service: { condition: service_started }
     environment:
       NODE_ENV: production
       PORT: 5000
-      MONGODB_URI: mongodb://mongo:27017/econex
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/econex}
+      REDIS_URL: redis://redis:6379
+      DNS_SERVERS: ${DNS_SERVERS:-}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       ML_SERVICE_URL: http://ml-service:8000
       ML_SERVICE_API_KEY: ${ML_SERVICE_API_KEY}

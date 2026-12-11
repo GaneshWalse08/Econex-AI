@@ -62,5 +62,16 @@ Legend: [x] done and verified · [ ] not started · [~] in progress
 - [x] Tests: backend 16 (Jest + Supertest), ML 4 (pytest), frontend 7 (Vitest + RTL); manual end-to-end smoke test
 - [x] Docker Compose (validated with `docker compose config`; `up` not yet run), GitHub Actions CI
 
-### Phase 2 – 10
+### Phase 2 — Market intelligence  (completed 2026-12-12)
+- [x] Universe config: 146 NSE stocks / 20 sectors + 16 indices (`ml-service/config/universe.json`)
+- [x] Yahoo adapter + ingestion pipeline (history full/incremental, quotes, EOD, profiles, bootstrap) with run log
+- [x] MongoDB time-series price store; 381,136 bars loaded and audited ([datasheet](../datasets/D1-D2-market-data.md))
+- [x] Indicator engine (SMA/EMA/RSI/MACD/Bollinger/ATR/crosses/S-R) + analytics (breadth, movers, sectors, returns/CAGR, vol, drawdown, price-break flags)
+- [x] Backend market/stock/admin APIs, Redis cache (memory fallback), BullMQ IST schedules, Socket.IO update signal
+- [x] Frontend: dashboard, market overview, gainers/losers, stock explorer, stock details with candlestick + indicator charts, provenance footers
+- [x] Tests: ML 34, backend 34, frontend 13; live E2E on Atlas + Redis + headless browser
+- [ ] Not yet observed: a cron-time scheduled run; full `docker compose up`
+- [ ] Backlog: demerger adjustment from NSE corporate-action ratios (flagged in UI for now)
+
+### Phase 3 – 10
 - [ ] See the milestones in §1; each phase report updates this checklist

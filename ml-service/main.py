@@ -4,7 +4,7 @@ Run:  uvicorn main:app --reload --port 8000     Docs: http://localhost:8000/docs
 """
 from fastapi import FastAPI
 
-from src.api import health, models
+from src.api import health, market, models
 from src.core.config import get_settings
 
 
@@ -17,6 +17,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(health.router)
     app.include_router(models.router)
+    app.include_router(market.router)
     return app
 
 

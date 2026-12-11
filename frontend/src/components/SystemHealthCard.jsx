@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from './feedback/States.jsx';
 import Badge from './ui/Badge.jsx';
 import { Card, CardHeader } from './ui/Card.jsx';
 
-const labels = { api: 'API gateway (Express)', mongodb: 'MongoDB', mlService: 'ML service (FastAPI)' };
+const labels = { api: 'API gateway (Express)', mongodb: 'MongoDB', mlService: 'ML service (FastAPI)', redis: 'Redis cache & jobs (optional)' };
 
 /** Live dependency status from GET /api/health — real data, no placeholders. */
 export default function SystemHealthCard() {

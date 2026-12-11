@@ -1,0 +1,74 @@
+import DataFooter from '../../components/feedback/DataFooter.jsx';
+import BreadthBar from '../../components/market/BreadthBar.jsx';
+import IndexCard from '../../components/market/IndexCard.jsx';
+import MarketStates from '../../components/market/MarketStates.jsx';
+import MoversTable from '../../components/market/MoversTable.jsx';
+import SectorBars from '../../components/market/SectorBars.jsx';
+import { Card, CardHeader } from '../../components/ui/Card.jsx';
+import { useLiveResource } from '../../hooks/useLiveResource.js';
+import { marketService } from '../../services/market.service.js';
+import { formatPct } from '../../utils/format.js';
+
+export default function MarketOverviewPage() {
+  const overview = useLiveResource(() => marketService.overview(), []);
+  const active = useLiveResource(() => marketService.active(), []);
+  const ov = overview.data?.data;
+  const meta = overview.data?.meta;
+  const broad = ov?.indices.filter((i) => i.kind === 'broad' || i.kind === 'volatility') ?? [];
+  const sectorIdx = ov?.indices.filter((i) => i.kind === 'sector') ?? [];
+  const sorted = [...(ov?.sectors ?? [])];
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold text-white">Market overview</h1>
+      <MarketStates {...overview}>
+        {ov && (
+          <>
+            <Card>
+              <CardHeader title="Broad market indices" />
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{broad.map((i) => <IndexCard key={i.symbol} index={i} />)}</div>
+              <DataFooter meta={meta} />
+            </Card>
+            <Card>
+              <CardHeader title="Sector indices (NSE)" />
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{sectorIdx.map((i) => <IndexCard key={i.symbol} index={i} />)}</div>
+              <DataFooter meta={meta} />
+            </Card>
+            <div className="grid gap-6 lg:grid-cols-3">
+              <Card className="lg:col-span-2">
+                <CardHeader title="Sector performance" subtitle="Equal-weighted universe average; hover for sector index change" />
+                <SectorBars sectors={ov.sectors} />
+              </Card>
+              <Card>
+                <CardHeader title="Breadth" />
+                <BreadthBar breadth={ov.breadth} />
+                <CardHeader title="Best & worst sectors" />
+                <ul className="space-y-1.5 text-sm">
+                  {[...sorted.slice(0, 3), ...sorted.slice(-3)].map((s) => (
+                    <li key={s.sector} className="flex justify-between"><span className="text-slate-300">{s.sector}</span><span className={s.avgChangePct >= 0 ? 'text-gain' : 'text-loss'}>{formatPct(s.avgChangePct)}</span></li>
+                  ))}
+                </ul>
+              </Card>
+            </div>
+          </>
+        )}
+      </MarketStates>
+      <MarketStates {...active}>
+        {active.data && (
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Card>
+              <CardHeader title="Most active by volume" subtitle="Shares traded" />
+              <MoversTable rows={active.data.data.byVolume} compact caption="Most active by volume" />
+              <DataFooter meta={active.data.meta} />
+            </Card>
+            <Card>
+              <CardHeader title="Most active by value" subtitle="Price × volume (₹)" />
+              <MoversTable rows={active.data.data.byValue} compact caption="Most active by traded value" />
+              <DataFooter meta={active.data.meta} />
+            </Card>
+          </div>
+        )}
+      </MarketStates>
+    </div>
+  );
+}

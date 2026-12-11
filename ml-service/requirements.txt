@@ -1,7 +1,12 @@
-# Runtime dependencies for the inference service (Phase 1).
+# Runtime dependencies for the inference service.
 # Heavy ML libraries (scikit-learn, xgboost, torch, transformers, ...) are added in the
 # phase that first uses them, so every dependency is justified by working code.
 fastapi==0.115.*
 uvicorn[standard]==0.32.*
 pydantic==2.*
 pydantic-settings==2.*
+# Phase 2: market data ingestion, storage and indicator maths
+numpy==2.5.5
+pandas==3.1.2
+pymongo==4.20.3
+yfinance==1.8.0

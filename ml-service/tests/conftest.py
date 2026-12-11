@@ -15,7 +15,8 @@ def client(monkeypatch, tmp_path):
     get_settings.cache_clear()
     from main import create_app
 
-    with TestClient(create_app()) as c:
+    app = create_app()
+    with TestClient(app) as c:
         c.artifacts_dir = tmp_path
         yield c
     get_settings.cache_clear()

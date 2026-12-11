@@ -1,28 +1,50 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import { LoadingState } from '../components/feedback/States.jsx';
 import AppLayout from '../layouts/AppLayout.jsx';
 import AuthLayout from '../layouts/AuthLayout.jsx';
-import LoginPage from '../pages/Auth/LoginPage.jsx';
-import RegisterPage from '../pages/Auth/RegisterPage.jsx';
-import DashboardPage from '../pages/Dashboard/DashboardPage.jsx';
-import LandingPage from '../pages/Landing/LandingPage.jsx';
 import NotFoundPage from '../pages/NotFound/NotFoundPage.jsx';
 import PlannedPage from '../pages/Planned/PlannedPage.jsx';
-import SettingsPage from '../pages/Settings/SettingsPage.jsx';
-import SystemStatusPage from '../pages/Settings/SystemStatusPage.jsx';
 import { allNavItems } from './navigation.js';
 import { GuestRoute, ProtectedRoute } from './ProtectedRoute.jsx';
 
-const implemented = { '/dashboard': DashboardPage, '/settings': SettingsPage, '/system': SystemStatusPage };
+// Route-level code splitting: chart libraries load only with the pages that use them, and the
+// form stack (zod + react-hook-form) only with the auth pages.
+const LandingPage = lazy(() => import('../pages/Landing/LandingPage.jsx'));
+const LoginPage = lazy(() => import('../pages/Auth/LoginPage.jsx'));
+const RegisterPage = lazy(() => import('../pages/Auth/RegisterPage.jsx'));
+const DashboardPage = lazy(() => import('../pages/Dashboard/DashboardPage.jsx'));
+const MarketOverviewPage = lazy(() => import('../pages/Market/MarketOverviewPage.jsx'));
+const MoversPage = lazy(() => import('../pages/Market/MoversPage.jsx'));
+const StockExplorerPage = lazy(() => import('../pages/Stocks/StockExplorerPage.jsx'));
+const StockDetailsPage = lazy(() => import('../pages/Stocks/StockDetailsPage.jsx'));
+const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage.jsx'));
+const SystemStatusPage = lazy(() => import('../pages/Settings/SystemStatusPage.jsx'));
+
+const implemented = {
+  '/dashboard': DashboardPage,
+  '/market': MarketOverviewPage,
+  '/market/movers': MoversPage,
+  '/stocks': StockExplorerPage,
+  '/settings': SettingsPage,
+  '/system': SystemStatusPage,
+};
+
+const page = (Component) => (
+  <Suspense fallback={<LoadingState />}>
+    <Component />
+  </Suspense>
+);
 
 export default function AppRouter() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route path="/" element={page(LandingPage)} />
 
       <Route element={<GuestRoute />}>
         <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={page(LoginPage)} />
+          <Route path="/register" element={page(RegisterPage)} />
         </Route>
       </Route>
 
@@ -30,8 +52,9 @@ export default function AppRouter() {
         <Route element={<AppLayout />}>
           {allNavItems.map((item) => {
             const Page = implemented[item.path];
-            return <Route key={item.path} path={item.path} element={Page ? <Page /> : <PlannedPage item={item} />} />;
+            return <Route key={item.path} path={item.path} element={Page ? page(Page) : <PlannedPage item={item} />} />;
           })}
+          <Route path="/stocks/:symbol" element={page(StockDetailsPage)} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

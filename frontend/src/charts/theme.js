@@ -1,0 +1,18 @@
+/**
+ * Chart colour roles (mirrors index.css tokens; charts libraries need raw hex).
+ * Validated with the dataviz skill's validator against the card surface #131a18:
+ *  - series 1–3 (blue, orange, aqua): categorical, fixed order, all checks pass
+ *  - mark gain/loss: polarity pair, CVD ΔE 12.1 — still always paired with sign/arrow labels
+ */
+export const chartColors = {
+  surface: '#131a18',
+  grid: 'rgba(255,255,255,0.05)',
+  axis: '#64748b',
+  text: '#cbd5e1',
+  textMuted: '#94a3b8',
+  series: ['#338ced', '#e76624', '#00a888'],
+  gain: '#10b981',
+  loss: '#d03a3c',
+  neutralBand: 'rgba(148,163,184,0.55)',
+  reference: 'rgba(148,163,184,0.35)',
+};

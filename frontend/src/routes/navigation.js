@@ -4,6 +4,9 @@ import {
   WandSparkles, Layers, BrainCircuit,
 } from 'lucide-react';
 
+/** Highest completed development phase; nav items from later phases show a "P#" tag. */
+export const CURRENT_PHASE = 2;
+
 /**
  * Single source of truth for the sidebar AND the router. `phase` = the roadmap phase that
  * delivers the page. Pages from future phases render an honest "Planned" screen — never fake data.

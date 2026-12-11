@@ -25,7 +25,8 @@ ECONEX AI combines Indian equity market data, transparent ESG scoring from SEBI 
 |---|---|
 | 0 Research & architecture | ✅ Done ([blueprint](docs/blueprint/00-INDEX.md), [report](docs/phase-reports/PHASE-0-research-and-architecture.md)) |
 | 1 Foundation | ✅ Done ([report](docs/phase-reports/PHASE-1-foundation.md)) |
-| 2–10 | Planned — see [roadmap](docs/blueprint/12-roadmap-feasibility-sequence.md) |
+| 2 Market intelligence | ✅ Done ([report](docs/phase-reports/PHASE-2-market-intelligence.md), [datasheet](docs/datasets/D1-D2-market-data.md)) |
+| 3–10 | Planned — see [roadmap](docs/blueprint/12-roadmap-feasibility-sequence.md) |
 
 ## Quick start (local, without Docker)
 
@@ -40,7 +41,11 @@ cd ml-service
 python -m venv .venv
 .venv\Scripts\activate                  # Windows   (source .venv/bin/activate on macOS/Linux)
 pip install -r requirements-dev.txt
+python -m src.ingestion.market_pipeline bootstrap   # first time only: loads 10y prices + quotes + profiles (~11 min on Atlas M0)
 uvicorn main:app --reload --port 8000
+
+# Optional: Redis for scheduled market refresh + shared cache
+docker compose up -d redis              # then set REDIS_URL=redis://localhost:6379 in backend/.env
 
 # Backend (new terminal)
 cd backend && npm install && npm run dev   # http://localhost:5000/api/health
@@ -54,6 +59,8 @@ cd frontend && npm install && npm run dev  # http://localhost:5173
 ```bash
 cp .env.example .env    # set JWT_SECRET and ML_SERVICE_API_KEY
 docker compose up --build
+# Mongo container is on host port 27018; set MONGODB_URI in .env to use Atlas instead.
+# Load market data once: docker compose exec ml-service python -m src.ingestion.market_pipeline bootstrap
 # frontend http://localhost:8080 · backend http://localhost:5000 · ml http://localhost:8000/docs
 ```
 

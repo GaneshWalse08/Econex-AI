@@ -19,6 +19,11 @@ const schema = z.object({
   // Optional comma-separated DNS servers for Node (fixes mongodb+srv SRV lookups on machines
   // where Node's resolver only sees 127.0.0.1). Example: 8.8.8.8,1.1.1.1
   DNS_SERVERS: z.string().optional(),
+  // Phase 2: Redis (cache + BullMQ). Optional: without it the API uses an in-memory cache and
+  // scheduled jobs are disabled (admin can still trigger ingestion manually).
+  REDIS_URL: z.string().optional(),
+  JOBS_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  ML_INGEST_TIMEOUT_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
 });
 
 const parsed = schema.safeParse(process.env);

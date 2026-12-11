@@ -1,9 +1,8 @@
 import { NavLink } from 'react-router';
-import { navGroups } from '../../routes/navigation.js';
+import { CURRENT_PHASE, navGroups } from '../../routes/navigation.js';
 import { cn } from '../../utils/cn.js';
 import Logo from '../ui/Logo.jsx';
 
-const CURRENT_PHASE = 1;
 
 export default function Sidebar({ open, onNavigate }) {
   return (

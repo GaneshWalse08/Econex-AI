@@ -32,3 +32,13 @@ export async function request(promise) {
     throw normalizeError(err);
   }
 }
+
+/** Like request() but keeps provenance: returns { data, meta } (meta = source/asOf/freshness). */
+export async function requestWithMeta(promise) {
+  try {
+    const res = await promise;
+    return { data: res.data.data, meta: res.data.meta ?? {} };
+  } catch (err) {
+    throw normalizeError(err);
+  }
+}

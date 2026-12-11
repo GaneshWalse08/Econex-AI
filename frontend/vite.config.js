@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     // Dev proxy: the browser calls same-origin /api, so the auth cookie is first-party.
-    proxy: { '/api': { target: process.env.VITE_DEV_API_TARGET || 'http://localhost:5000', changeOrigin: true } },
+    proxy: { '/api': { target: process.env.VITE_DEV_API_TARGET || 'http://localhost:5000', changeOrigin: true, ws: true } },
   },
   test: {
     environment: 'jsdom',
