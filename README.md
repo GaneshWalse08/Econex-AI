@@ -24,7 +24,7 @@ ECONEX AI combines Indian equity market data, transparent ESG scoring from SEBI 
 | Phase | Status |
 |---|---|
 | 0 Research & architecture | ✅ Done ([blueprint](docs/blueprint/00-INDEX.md), [report](docs/phase-reports/PHASE-0-research-and-architecture.md)) |
-| 1 Foundation | 🚧 In progress |
+| 1 Foundation | ✅ Done ([report](docs/phase-reports/PHASE-1-foundation.md)) |
 | 2–10 | Planned — see [roadmap](docs/blueprint/12-roadmap-feasibility-sequence.md) |
 
 ## Quick start (local, without Docker)

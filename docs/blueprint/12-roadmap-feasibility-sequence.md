@@ -52,15 +52,15 @@ Legend: [x] done and verified · [ ] not started · [~] in progress
 - [x] Paper analysed; comparison A–G
 - [x] Architecture, modules, model inventory, dataset plan, DB, API, frontend, LLM, maths, research design, roadmap
 
-### Phase 1 — Foundation
-- [ ] Monorepo, .gitignore, .env.example, README
-- [ ] Backend: Express app, env validation, Mongo connection, error handling, security middleware
-- [ ] Auth: register/login/logout/me, bcrypt, JWT httpOnly cookie, RBAC middleware
-- [ ] Backend → ML-service client + aggregated health endpoint
-- [ ] ML service: FastAPI app, settings, internal-key auth, health + model-registry status
-- [ ] Frontend: Vite + Tailwind, router, protected routes, Redux auth slice, layouts, landing/login/register/dashboard, module navigation with honest "planned" states
-- [ ] Tests: backend (Jest + Supertest), ML (pytest), frontend (Vitest + RTL)
-- [ ] Docker Compose (mongo, redis, backend, ml-service, frontend), CI workflow
+### Phase 1 — Foundation  (completed 2026-12-12)
+- [x] Monorepo, .gitignore, .gitattributes, .env.example, README
+- [x] Backend: Express 5 app, Zod env validation, Mongo connection, error handling, security middleware
+- [x] Auth: register/login/logout/me, bcrypt, JWT httpOnly cookie, tokenVersion revocation, RBAC middleware
+- [x] Backend → ML-service client + aggregated health endpoint (graceful degradation)
+- [x] ML service: FastAPI app, settings, internal-key auth, health + model-registry status, PredictionEnvelope contract
+- [x] Frontend: Vite + Tailwind v4, router, protected/guest routes, Redux auth slice, layouts, landing/login/register/dashboard/settings/system pages, honest "planned" states
+- [x] Tests: backend 16 (Jest + Supertest), ML 4 (pytest), frontend 7 (Vitest + RTL); manual end-to-end smoke test
+- [x] Docker Compose (validated with `docker compose config`; `up` not yet run), GitHub Actions CI
 
 ### Phase 2 – 10
 - [ ] See the milestones in §1; each phase report updates this checklist

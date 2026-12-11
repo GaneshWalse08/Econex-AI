@@ -1,0 +1,47 @@
+# ECONEX AI — local full stack.  Usage: cp .env.example .env  (set secrets)  →  docker compose up --build
+# Redis, Qdrant and MLflow are added in the phases that first use them.
+name: econex
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+    ports: ["27017:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      retries: 5
+
+  ml-service:
+    build: ./ml-service
+    restart: unless-stopped
+    environment:
+      ML_SERVICE_API_KEY: ${ML_SERVICE_API_KEY:?set ML_SERVICE_API_KEY in .env}
+    volumes: [./ml-service/artifacts:/app/artifacts:ro]
+    ports: ["8000:8000"]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+      ml-service: { condition: service_started }
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/econex
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ML_SERVICE_URL: http://ml-service:8000
+      ML_SERVICE_API_KEY: ${ML_SERVICE_API_KEY}
+      CLIENT_ORIGIN: http://localhost:8080
+    ports: ["5000:5000"]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports: ["8080:80"]
+
+volumes:
+  mongo-data:

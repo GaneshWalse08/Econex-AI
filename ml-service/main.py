@@ -1,0 +1,23 @@
+"""ECONEX AI — Python ML/quant inference service (FastAPI).
+
+Run:  uvicorn main:app --reload --port 8000     Docs: http://localhost:8000/docs
+"""
+from fastapi import FastAPI
+
+from src.api import health, models
+from src.core.config import get_settings
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title="ECONEX AI ML Service",
+        version=settings.version,
+        description="Feature engineering, ESG scoring, NLP, forecasting, optimization and simulation endpoints.",
+    )
+    app.include_router(health.router)
+    app.include_router(models.router)
+    return app
+
+
+app = create_app()

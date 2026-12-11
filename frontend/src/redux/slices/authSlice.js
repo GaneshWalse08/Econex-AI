@@ -1,0 +1,66 @@
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { authService } from '../../services/auth.service.js';
+
+/**
+ * status: 'idle' (not checked yet) | 'checking' | 'authenticated' | 'anonymous'
+ * Protected routes wait while status is idle/checking, so a refresh never flashes the login page.
+ */
+const initialState = { user: null, status: 'idle', error: null, submitting: false };
+
+export const fetchCurrentUser = createAsyncThunk('auth/me', async (_, { rejectWithValue }) => {
+  try {
+    return (await authService.me()).user;
+  } catch (e) {
+    return rejectWithValue(e);
+  }
+});
+
+export const login = createAsyncThunk('auth/login', async (body, { rejectWithValue }) => {
+  try {
+    return (await authService.login(body)).user;
+  } catch (e) {
+    return rejectWithValue(e);
+  }
+});
+
+export const register = createAsyncThunk('auth/register', async (body, { rejectWithValue }) => {
+  try {
+    return (await authService.register(body)).user;
+  } catch (e) {
+    return rejectWithValue(e);
+  }
+});
+
+export const logout = createAsyncThunk('auth/logout', async () => {
+  try {
+    await authService.logout();
+  } catch {
+    /* clear local state even if the network call fails */
+  }
+});
+
+const authSlice = createSlice({
+  name: 'auth',
+  initialState,
+  reducers: {
+    clearAuthError: (state) => { state.error = null; },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchCurrentUser.pending, (s) => { s.status = 'checking'; })
+      .addCase(fetchCurrentUser.fulfilled, (s, a) => { s.user = a.payload; s.status = 'authenticated'; })
+      .addCase(fetchCurrentUser.rejected, (s) => { s.user = null; s.status = 'anonymous'; })
+      .addCase(logout.fulfilled, (s) => { s.user = null; s.status = 'anonymous'; });
+
+    for (const thunk of [login, register]) {
+      builder
+        .addCase(thunk.pending, (s) => { s.submitting = true; s.error = null; })
+        .addCase(thunk.fulfilled, (s, a) => { s.submitting = false; s.user = a.payload; s.status = 'authenticated'; })
+        .addCase(thunk.rejected, (s, a) => { s.submitting = false; s.error = a.payload ?? { message: 'Something went wrong' }; });
+    }
+  },
+});
+
+export const { clearAuthError } = authSlice.actions;
+export const selectAuth = (state) => state.auth;
+export default authSlice.reducer;
