@@ -16,6 +16,9 @@ const schema = z.object({
   ML_SERVICE_API_KEY: z.string().min(16, 'ML_SERVICE_API_KEY must be at least 16 characters'),
   ML_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+  // Optional comma-separated DNS servers for Node (fixes mongodb+srv SRV lookups on machines
+  // where Node's resolver only sees 127.0.0.1). Example: 8.8.8.8,1.1.1.1
+  DNS_SERVERS: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

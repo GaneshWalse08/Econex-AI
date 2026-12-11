@@ -4,7 +4,7 @@ import { createApp } from './app.js';
 import { logger } from './utils/logger.js';
 
 async function main() {
-  await connectDB(env.MONGODB_URI);
+  await connectDB(env.MONGODB_URI, { dnsServers: env.DNS_SERVERS });
   const app = createApp();
   const server = app.listen(env.PORT, () => logger.info(`ECONEX API listening on :${env.PORT} (${env.NODE_ENV})`));
 
