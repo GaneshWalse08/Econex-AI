@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Builds
+dist/
+build/
+coverage/
+.vite/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ML artifacts & data (tracked by DVC, not git)
+ml-service/data/raw/*
+ml-service/data/processed/*
+ml-service/data/external/*
+!ml-service/data/**/.gitkeep
+ml-service/artifacts/*
+!ml-service/artifacts/.gitkeep
+mlruns/
+mlartifacts/
+
+# Storage of downloaded documents
+storage/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

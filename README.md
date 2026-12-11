@@ -1,0 +1,66 @@
+# ECONEX AI
+
+**AI-Powered Sustainable Investment Intelligence and Personalized Portfolio Management Platform**
+(University major project, extending *"Sustainable Investment Using ESG Index"*, VIT Pune.)
+
+ECONEX AI combines Indian equity market data, transparent ESG scoring from SEBI BRSR disclosures, greenwashing risk analysis, news NLP, ML/DL forecasting, investor profiling, portfolio optimization and an evidence-grounded AI research assistant.
+
+> ⚠️ Academic research prototype. Not investment advice. Not SEBI-registered. Market data from Yahoo Finance is delayed and for research use only. The system never executes trades.
+
+## Repository layout
+
+| Path | Responsibility |
+|---|---|
+| `frontend/` | React + Vite + Tailwind + Redux Toolkit UI |
+| `backend/` | Node.js/Express API gateway: auth, users, portfolios, orchestration, caching, jobs |
+| `ml-service/` | Python FastAPI service: features, ESG scoring, NLP, forecasting, optimization, simulations |
+| `ai-engine/` | (Phase 8) RAG, embeddings, LLM provider abstraction, tools |
+| `docs/blueprint/` | Phase 0 technical blueprint |
+| `docs/phase-reports/` | Per-phase explanation reports |
+| `infrastructure/` | (later) monitoring, MLOps, deployment configs |
+
+## Status
+
+| Phase | Status |
+|---|---|
+| 0 Research & architecture | ✅ Done ([blueprint](docs/blueprint/00-INDEX.md), [report](docs/phase-reports/PHASE-0-research-and-architecture.md)) |
+| 1 Foundation | 🚧 In progress |
+| 2–10 | Planned — see [roadmap](docs/blueprint/12-roadmap-feasibility-sequence.md) |
+
+## Quick start (local, without Docker)
+
+Prerequisites: Node ≥ 20, Python 3.11/3.12, MongoDB running locally (or a MongoDB Atlas URI).
+
+```bash
+cp .env.example backend/.env           # then edit secrets
+cp .env.example ml-service/.env
+
+# ML service
+cd ml-service
+python -m venv .venv
+.venv\Scripts\activate                  # Windows   (source .venv/bin/activate on macOS/Linux)
+pip install -r requirements-dev.txt
+uvicorn main:app --reload --port 8000
+
+# Backend (new terminal)
+cd backend && npm install && npm run dev   # http://localhost:5000/api/health
+
+# Frontend (new terminal)
+cd frontend && npm install && npm run dev  # http://localhost:5173
+```
+
+## Quick start (Docker)
+
+```bash
+cp .env.example .env    # set JWT_SECRET and ML_SERVICE_API_KEY
+docker compose up --build
+# frontend http://localhost:8080 · backend http://localhost:5000 · ml http://localhost:8000/docs
+```
+
+## Tests
+
+```bash
+cd backend && npm test
+cd ml-service && pytest
+cd frontend && npm test
+```
