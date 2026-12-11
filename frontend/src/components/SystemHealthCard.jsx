@@ -17,6 +17,7 @@ export default function SystemHealthCard() {
       <CardHeader
         title="Platform status"
         subtitle="Live check of every service the app depends on"
+        explain="platformStatus"
         action={
           <button onClick={reload} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Refresh status">
             <RefreshCw className="size-4" />

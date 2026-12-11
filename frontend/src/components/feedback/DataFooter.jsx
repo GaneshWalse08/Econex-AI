@@ -1,7 +1,9 @@
 import { formatDateIST, formatDateTimeIST } from '../../utils/format.js';
+import Term from '../help/Term.jsx';
 import Badge from '../ui/Badge.jsx';
 
 const freshnessTone = { LIVE: 'success', DELAYED: 'warning', EOD: 'neutral', DEMO: 'danger' };
+const freshnessTerm = { EOD: 'eod', DELAYED: 'delayed' };
 const freshnessText = {
   LIVE: 'Live',
   DELAYED: 'Delayed',
@@ -20,8 +22,12 @@ export default function DataFooter({ meta = {}, source, asOf, asOfLabel = 'Quote
   const fresh = freshness ?? meta.freshness;
   return (
     <footer className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/5 pt-3 text-[11px] text-slate-500">
-      {fresh && <Badge tone={freshnessTone[fresh] ?? 'neutral'}>{freshnessText[fresh] ?? fresh}</Badge>}
-      {src && <span>Source: {src}</span>}
+      {fresh && (
+        <Term k={freshnessTerm[fresh]}>
+          <Badge tone={freshnessTone[fresh] ?? 'neutral'}>{freshnessText[fresh] ?? fresh}</Badge>
+        </Term>
+      )}
+      {src && <span><Term k="source">Source</Term>: {src}</span>}
       {at && (isDateOnly(at) || meta.asOfKind === 'date'
         ? <span>· Daily bars through {formatDateIST(isDateOnly(at) ? `${at}T12:00:00Z` : at)}</span>
         : <span>· {asOfLabel} {formatDateTimeIST(at)} IST</span>)}

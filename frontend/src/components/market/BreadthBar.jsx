@@ -1,4 +1,5 @@
 import { chartColors } from '../../charts/theme.js';
+import Term from '../help/Term.jsx';
 
 /** Advances vs declines as one segmented bar, labelled (never colour alone). */
 export default function BreadthBar({ breadth }) {
@@ -17,7 +18,7 @@ export default function BreadthBar({ breadth }) {
         {unchanged > 0 && <span className="text-slate-400">{unchanged} unchanged</span>}
         <span className="text-loss">▼ {declines} declining</span>
       </div>
-      <p className="mt-1 text-xs text-slate-500">Advance/decline ratio: <span className="tabular-nums text-slate-300">{adRatio ?? '—'}</span> · {total} stocks</p>
+      <p className="mt-1 text-xs text-slate-500"><Term k="adRatio">Advance/decline ratio</Term>: <span className="tabular-nums text-slate-300">{adRatio ?? '—'}</span> · {total} stocks</p>
     </div>
   );
 }

@@ -2,6 +2,9 @@ import { ArrowDown, ArrowUp, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import DataFooter from '../../components/feedback/DataFooter.jsx';
+import Explain from '../../components/help/Explain.jsx';
+import PageIntro from '../../components/help/PageIntro.jsx';
+import Term from '../../components/help/Term.jsx';
 import { EmptyState } from '../../components/feedback/States.jsx';
 import Change from '../../components/market/Change.jsx';
 import MarketStates from '../../components/market/MarketStates.jsx';
@@ -14,11 +17,11 @@ import { formatIndianCompact, formatPrice, formatRupeeCompact } from '../../util
 
 const COLUMNS = [
   { key: 'symbol', label: 'Company' },
-  { key: 'last', label: 'Price (₹)', align: 'right' },
-  { key: 'changePct', label: 'Change', align: 'right' },
-  { key: 'volume', label: 'Volume', align: 'right' },
-  { key: 'tradedValue', label: 'Traded value', align: 'right' },
-  { key: 'marketCap', label: 'Market cap', align: 'right' },
+  { key: 'last', label: 'Price (₹)', align: 'right', term: 'price' },
+  { key: 'changePct', label: 'Change', align: 'right', term: 'change' },
+  { key: 'volume', label: 'Volume', align: 'right', term: 'volume' },
+  { key: 'tradedValue', label: 'Traded value', align: 'right', term: 'tradedValue' },
+  { key: 'marketCap', label: 'Market cap', align: 'right', term: 'marketCap' },
 ];
 
 export default function StockExplorerPage() {
@@ -39,10 +42,9 @@ export default function StockExplorerPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-white">Stock explorer</h1>
-        <p className="mt-1 text-sm text-slate-400">Browse the ECONEX research universe. ESG filters arrive with the ESG module (Phase 3).</p>
-      </div>
+      <PageIntro page="stockExplorer" title="Stock explorer">
+        <p className="mt-1 text-xs text-slate-500">ESG filters arrive with the ESG module (Phase 3).</p>
+      </PageIntro>
 
       <div className="flex flex-wrap gap-3" role="search">
         <label className="relative min-w-[240px] flex-1">
@@ -62,6 +64,7 @@ export default function StockExplorerPage() {
       </div>
 
       <Card>
+        <Explain id="stockTable" />
         <MarketStates {...res}>
           {d && d.items.length === 0 && <EmptyState title="No stocks match your filters" />}
           {d && d.items.length > 0 && (
@@ -73,8 +76,8 @@ export default function StockExplorerPage() {
                       {COLUMNS.map((c) => (
                         <th key={c.key} className={`px-3 py-2 font-medium first:pl-5 last:pr-5 ${c.align === 'right' ? 'text-right' : ''}`}
                           aria-sort={sort.key === c.key ? (sort.order === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                          <button type="button" onClick={() => toggleSort(c.key)} className="inline-flex items-center gap-1 uppercase hover:text-slate-200">
-                            {c.label}
+                          <button type="button" onClick={() => toggleSort(c.key)} aria-describedby={c.term ? `col-def-${c.key}` : undefined} className="inline-flex items-center gap-1 uppercase hover:text-slate-200">
+                            {c.term ? <Term k={c.term} align="right" focusable={false} id={`col-def-${c.key}`}>{c.label}</Term> : c.label}
                             {sort.key === c.key && (sort.order === 'asc' ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
                           </button>
                         </th>

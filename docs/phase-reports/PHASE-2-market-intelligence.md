@@ -183,6 +183,26 @@ cd frontend && npm run dev                             # http://localhost:5173
 
 Expected: the dashboard shows NIFTY/SENSEX cards, top gainers and losers with sparklines, market breadth, volatility and sector bars, all footed with "End of day · Source: Yahoo Finance…". Click any company to open its detail page.
 
-## 11. What Phase 3 adds next
+## 11. "Can a newcomer understand these pages?" (learning layer, added after client review)
+
+Yes. After the first Phase 2 review, the client asked that **every page and every component explain itself in plain language**. It is built as a reusable system, not as one-off text, so every later phase uses the same parts:
+
+| Piece | What the user sees | Where |
+|---|---|---|
+| **PageIntro** | Under each page title: one sentence on what the page is for, and a "How to use this page" step list (plus a "Keep in mind" note where needed) | `components/help/PageIntro.jsx` |
+| **Explain** | Under every card title: what this section shows. **"Right now:"** one sentence describing today's actual numbers (e.g. "85 of 146 stocks rose (58%) and 61 fell: more risers than fallers…"). **Learn more**: why it matters, how to read it, what it does *not* tell you | `components/help/Explain.jsx`, `CardHeader explain=… reading=…` |
+| **Term** | Dotted-underlined words (P/E, Volume, RSI, Market cap…) show a definition on hover, keyboard focus or tap. Screen readers get it as the description | `components/help/Term.jsx` |
+| **Beginner explanations switch** | On by default. When off, each explanation collapses to a "What's this?" link, so it is never more than one click away. Stored in the browser only | `hooks/useBeginnerMode.js`, page headers and Settings |
+| **Planned modules** | Each future-phase page now says in plain words what the module will do | `MODULE_ABOUT` |
+
+**Content lives in one place.** `content/glossary.js` holds 50+ term definitions, `content/explainers.js` the page and card explanations, and `content/readings.js` the "Right now" sentence functions. One definition per term means "P/E" is explained identically everywhere.
+
+**Honesty rules for the text:** describe, never advise or predict. Call a threshold a "rule of thumb" when it is a convention (RSI 70/30, India VIX bands). Indian units (₹, lakh, crore, NSE/BSE). Each "Right now" function returns *nothing* when its data is missing, so it never invents a sentence. Tests cover all three.
+
+**Tests added:** reading sentences (including the missing-data cases), coverage (every planned module and every page intro has text), the switch (open → collapsed, persisted), and term descriptions. Frontend total: **20 tests**.
+
+**Rule for later phases:** every new page adds a `PAGE_INTROS` entry, every new card an `EXPLAINERS` key, and new jargon goes into `GLOSSARY`.
+
+## 12. What Phase 3 adds next
 
 ESG data and reliability: the ESG data model, BRSR-oriented disclosure ingestion, ESG scoring with documented methodology, a **data-reliability score kept separate from ESG performance**, our own financial ratios, and the ESG Rankings and Data Reliability pages that are currently placeholders.

@@ -70,8 +70,10 @@ Legend: [x] done and verified · [ ] not started · [~] in progress
 - [x] Backend market/stock/admin APIs, Redis cache (memory fallback), BullMQ IST schedules, Socket.IO update signal
 - [x] Frontend: dashboard, market overview, gainers/losers, stock explorer, stock details with candlestick + indicator charts, provenance footers
 - [x] Tests: ML 34, backend 34, frontend 13; live E2E on Atlas + Redis + headless browser
+- [x] Learning layer: page intros, card explanations with live "Right now" sentences, term definitions, beginner-mode switch (content in `frontend/src/content/`)
 - [ ] Not yet observed: a cron-time scheduled run; full `docker compose up`
 - [ ] Backlog: demerger adjustment from NSE corporate-action ratios (flagged in UI for now)
 
 ### Phase 3 – 10
 - [ ] See the milestones in §1; each phase report updates this checklist
+- Standing rule for every phase: each new page/card/term ships with its plain-language explanation (PAGE_INTROS / EXPLAINERS / GLOSSARY)

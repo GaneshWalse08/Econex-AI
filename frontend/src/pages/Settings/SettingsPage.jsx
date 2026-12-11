@@ -1,4 +1,5 @@
 import { useSelector } from 'react-redux';
+import PageIntro, { BeginnerToggle } from '../../components/help/PageIntro.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
 import { selectAuth } from '../../redux/slices/authSlice.js';
 import { formatDateTimeIST } from '../../utils/format.js';
@@ -13,9 +14,12 @@ export default function SettingsPage() {
   ];
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold text-white">Settings</h1>
+      <PageIntro page="settings" title="Settings" />
       <Card>
-        <CardHeader title="Account" subtitle="Investor preferences and consent controls arrive with the profiling module (Phase 6)" />
+        <CardHeader title="Learning mode" subtitle="Plain-language help on every page" explain="learningMode" action={<BeginnerToggle />} />
+      </Card>
+      <Card>
+        <CardHeader title="Account" subtitle="Investor preferences and consent controls arrive with the profiling module (Phase 6)" explain="account" />
         <dl className="divide-y divide-white/5 text-sm">
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between py-2.5">

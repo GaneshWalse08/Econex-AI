@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn.js';
+import Explain from '../help/Explain.jsx';
 
 export function Card({ className, children, ...props }) {
   return (
@@ -8,14 +9,21 @@ export function Card({ className, children, ...props }) {
   );
 }
 
-export function CardHeader({ title, subtitle, action }) {
+/**
+ * Card title row. `explain` = key in content/explainers.js → adds the plain-language
+ * explanation under the title; `reading` = optional sentence about the current numbers.
+ */
+export function CardHeader({ title, subtitle, action, explain, reading }) {
   return (
-    <header className="mb-4 flex items-start justify-between gap-4">
-      <div>
-        <h2 className="text-sm font-semibold text-slate-100">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
-      </div>
-      {action}
-    </header>
+    <>
+      <header className={cn('flex items-start justify-between gap-4', explain ? 'mb-3' : 'mb-4')}>
+        <div>
+          <h2 className="text-sm font-semibold text-slate-100">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
+        </div>
+        {action}
+      </header>
+      {explain && <Explain id={explain} reading={reading} />}
+    </>
   );
 }

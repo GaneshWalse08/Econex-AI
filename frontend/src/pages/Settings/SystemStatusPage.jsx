@@ -1,4 +1,5 @@
 import { EmptyState, ErrorState, LoadingState } from '../../components/feedback/States.jsx';
+import PageIntro from '../../components/help/PageIntro.jsx';
 import SystemHealthCard from '../../components/SystemHealthCard.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
@@ -10,11 +11,11 @@ export default function SystemStatusPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold text-white">System status</h1>
+      <PageIntro page="systemStatus" title="System status" />
       <div className="grid gap-6 lg:grid-cols-2">
         <SystemHealthCard />
         <Card>
-          <CardHeader title="Model registry" subtitle="Models appear here only after training and evaluation" />
+          <CardHeader title="Model registry" subtitle="Models appear here only after training and evaluation" explain="modelRegistry" />
           {loading && <LoadingState />}
           {error && <ErrorState message={error.message} onRetry={reload} />}
           {data && data.count === 0 && <EmptyState title="No trained models yet" description={data.note} />}
