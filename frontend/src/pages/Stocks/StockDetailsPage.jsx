@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, ListChecks } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ExternalLink, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import PriceChart, { DEFAULT_LAYERS } from '../../charts/PriceChart.jsx';
@@ -178,14 +178,21 @@ export default function StockDetailsPage() {
                   <RiskLevels risk={t.risk} levels={t.supportResistance} now={quote?.last ?? t.lastClose} />
                 </section>
                 {t.signals?.length > 0 && (
-                  <section className="border-t border-white/5 pt-5">
-                    <CardHeader title="What the indicators say now" subtitle="Latest readings in plain sentences. Not a prediction or advice." explain="signals" />
-                    <ul className="grid gap-2 md:grid-cols-2">
-                      {t.signals.map((sg) => (
-                        <li key={sg.indicator} className="rounded-lg bg-ink-900/60 px-3 py-2 text-sm"><span className="font-medium text-slate-100">{sg.indicator}</span> <span className="text-slate-300">{sg.text}</span></li>
-                      ))}
-                    </ul>
-                  </section>
+                  <details className="group rounded-xl border border-white/5 bg-ink-900/40 px-4 py-3">
+                    <summary className="flex cursor-pointer list-none select-none items-center justify-between gap-3 text-sm font-medium text-slate-200 hover:text-white [&::-webkit-details-marker]:hidden">
+                      <span>What the indicators say now <span className="font-normal text-slate-500">· {t.signals.length} readings in plain sentences</span></span>
+                      <ChevronDown className="size-4 text-slate-400 transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
+                    <div className="mt-4">
+                      <Explain id="signals" />
+                      <ul className="grid gap-2 md:grid-cols-2">
+                        {t.signals.map((sg) => (
+                          <li key={sg.indicator} className="rounded-lg bg-ink-900/60 px-3 py-2 text-sm"><span className="font-medium text-slate-100">{sg.indicator}</span> <span className="text-slate-300">{sg.text}</span></li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-[11px] text-slate-500">Latest readings of common chart tools. Not a prediction or advice.</p>
+                    </div>
+                  </details>
                 )}
               </div>
             )}
