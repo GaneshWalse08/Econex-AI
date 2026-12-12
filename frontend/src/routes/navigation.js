@@ -38,8 +38,6 @@ export const navGroups = [
     items: [
       { path: '/esg', label: 'ESG Rankings', icon: Leaf, phase: 3, module: 'M3' },
       { path: '/esg/sectors', label: 'ESG by Sector', icon: PieChart, phase: 3, module: 'M3' },
-      { path: '/esg/compare', label: 'Compare Companies', icon: Columns3, phase: 3, module: 'M3' },
-      { path: '/esg/methods', label: 'Scoring Methods', icon: Sigma, phase: 3, module: 'M3' },
       { path: '/esg/reliability', label: 'Data Reliability', icon: ShieldCheck, phase: 3, module: 'M3' },
       { path: '/esg/prediction', label: 'ESG Prediction', icon: ChartNoAxesCombined, phase: 4, module: 'M4' },
       { path: '/greenwashing', label: 'Greenwashing Analyzer', icon: TriangleAlert, phase: 4, module: 'M5' },
@@ -71,6 +69,14 @@ export const navGroups = [
       { path: '/models', label: 'Model Evaluation', icon: BrainCircuit, phase: 9, module: 'MLOps' },
       { path: '/settings', label: 'Settings', icon: Settings, phase: 1, module: 'Account' },
       { path: '/system', label: 'System Status', icon: Gauge, phase: 1, module: 'Ops' },
+    ],
+  },
+  {
+    // Secondary ESG tools: useful for checking the score, not main features, so they sit last.
+    label: 'More ESG tools',
+    items: [
+      { path: '/esg/compare', label: 'Compare Companies', icon: Columns3, phase: 3, module: 'M3' },
+      { path: '/esg/methods', label: 'Scoring Methods', icon: Sigma, phase: 3, module: 'M3' },
     ],
   },
 ];
