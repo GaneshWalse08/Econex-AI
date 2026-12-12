@@ -71,8 +71,8 @@ describe('routing & forms', () => {
   });
 
   test('future-phase modules render an honest planned page, not fake data', async () => {
-    renderWithProviders(<AppRouter />, { route: '/esg', preloadedState: authed });
-    expect(await screen.findByRole('heading', { name: 'ESG Rankings' })).toBeInTheDocument();
-    expect(screen.getByText(/Planned · Phase 3/)).toBeInTheDocument();
+    renderWithProviders(<AppRouter />, { route: '/greenwashing', preloadedState: authed });
+    expect(await screen.findByRole('heading', { name: 'Greenwashing Analyzer' })).toBeInTheDocument();
+    expect(screen.getByText(/Planned · Phase 4/)).toBeInTheDocument();
   });
 });

@@ -42,9 +42,7 @@ export default function StockExplorerPage() {
 
   return (
     <div className="space-y-6">
-      <PageIntro page="stockExplorer" title="Stock explorer">
-        <p className="mt-1 text-xs text-slate-500">ESG filters arrive with the ESG module (Phase 3).</p>
-      </PageIntro>
+      <PageIntro page="stockExplorer" title="Stock explorer" />
 
       <div className="flex flex-wrap gap-3" role="search">
         <label className="relative min-w-[240px] flex-1">

@@ -1,0 +1,25 @@
+{
+  "status": "UNVERIFIED. No field is mapped yet. Fill each field from a REAL BRSR XBRL filing: run `python -m src.esg.pipeline inspect-xbrl <file>`, find the element that holds the company-wide figure, write its name and unit here, and set verified to true only after checking the value against the PDF report.",
+  "taxonomy": null,
+  "fields": {
+    "revenueCr": null,
+    "scope1Emissions": null,
+    "scope2Emissions": null,
+    "energyTotal": null,
+    "energyRenewable": null,
+    "waterWithdrawal": null,
+    "wasteGenerated": null,
+    "wasteRecovered": null,
+    "employeesTotal": null,
+    "employeesWomen": null,
+    "ltifr": null,
+    "fatalities": null,
+    "turnoverRate": null,
+    "boardSize": null,
+    "independentDirectors": null,
+    "womenDirectors": null,
+    "finesPenalties": null,
+    "dataBreaches": null
+  },
+  "example": { "element": "NameOfTheElementFromInspectOutput", "unit": "GJ", "verified": false }
+}

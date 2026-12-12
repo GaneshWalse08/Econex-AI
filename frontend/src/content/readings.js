@@ -208,3 +208,67 @@ export function drawdownReading(row) {
   if (d > -1) return 'The price is at, or very close to, its best price in our data.';
   return `The price is ${absPct(d)} below its best closing price in our data. ₹10,000 of shares bought at that best price would be worth about ${rupees0(tenThousand(d))} now.`;
 }
+
+// ── Financial health & ESG (Phase 3) ─────────────────────────────────────────
+
+/** Where a 0–100 peer-relative score sits, in words. */
+export function scoreBand(score) {
+  if (!isNum(score)) return null;
+  if (score >= 70) return 'well above average for similar companies';
+  if (score >= 55) return 'a little above average for similar companies';
+  if (score > 45) return 'about average for similar companies';
+  if (score > 30) return 'a little below average for similar companies';
+  return 'well below average for similar companies';
+}
+
+/** Peer-relative component value (z-like: 0 = average). */
+export function componentWord(v) {
+  if (!isNum(v)) return null;
+  if (v >= 0.5) return 'better than most peers';
+  if (v > -0.5) return 'about average';
+  return 'weaker than most peers';
+}
+
+const FQ_PARTS = { profitability: 'profit', stability: 'safety from debt', growth: 'growth', valuation: 'price for what it earns' };
+
+export function financialQualityReading(fq) {
+  if (!fq || !isNum(fq.score)) return null;
+  const parts = Object.entries(fq.components ?? {}).filter(([, v]) => isNum(v));
+  const best = parts.length ? parts.reduce((a, b) => (b[1] > a[1] ? b : a)) : null;
+  const worst = parts.length ? parts.reduce((a, b) => (b[1] < a[1] ? b : a)) : null;
+  let s = `Financial health is ${formatNumber(fq.score, 0)} out of 100: ${scoreBand(fq.score)}.`;
+  if (best && worst && best[0] !== worst[0]) {
+    s += ` Its strongest side is ${FQ_PARTS[best[0]]}; its weakest is ${FQ_PARTS[worst[0]]}.`;
+  }
+  return s;
+}
+
+export function esgScoreReading(latest) {
+  if (!latest) return null;
+  if (!latest.rated) {
+    return `Not rated for ${latest.fiscalYear}: the company reported ${formatNumber((latest.completeness ?? 0) * 100, 0)}% of the information we score, which is too little to compare fairly.`;
+  }
+  if (!isNum(latest.esgScore)) return null;
+  const p = latest.pillars ?? {};
+  const named = [['E', 'environment'], ['S', 'people'], ['G', 'how it is run']]
+    .filter(([k]) => isNum(p[k]?.adjusted));
+  const best = named.length ? named.reduce((a, b) => (p[b[0]].adjusted > p[a[0]].adjusted ? b : a)) : null;
+  let s = `ESG score ${formatNumber(latest.esgScore, 0)} out of 100 for ${latest.fiscalYear}: ${scoreBand(latest.esgScore)}.`;
+  if (best) s += ` Its strongest part is ${best[1]} (${best[0]} ${formatNumber(p[best[0]].adjusted, 0)}).`;
+  if (isNum(latest.rank) && isNum(latest.rankOf)) s += ` Rank ${latest.rank} of ${latest.rankOf} companies with data.`;
+  return s;
+}
+
+export function reliabilityReading(q) {
+  if (!q || !isNum(q.reliabilityScore)) return null;
+  const meaning = q.band === 'High' ? 'you can lean on these numbers'
+    : q.band === 'Medium' ? 'usable, but check the warnings' : 'treat these numbers with caution';
+  const warnings = (q.issues ?? []).filter((i) => i.severity === 'warning').length;
+  return `Data reliability ${formatNumber(q.reliabilityScore, 0)} out of 100 (${q.band}): ${meaning}.${warnings ? ` ${warnings} warning${warnings > 1 ? 's' : ''} to check.` : ''}`;
+}
+
+export function coverageReading(cov) {
+  if (!cov || !isNum(cov.universe)) return null;
+  if (!cov.withData) return `No company has ESG data loaded yet (0 of ${cov.universe}). Nothing is scored until real reports are loaded.`;
+  return `${cov.withData} of ${cov.universe} companies have ESG data loaded; ${cov.rated} reported enough to be rated.`;
+}

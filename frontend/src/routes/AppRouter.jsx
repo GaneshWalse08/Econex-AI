@@ -18,6 +18,8 @@ const MarketOverviewPage = lazy(() => import('../pages/Market/MarketOverviewPage
 const MoversPage = lazy(() => import('../pages/Market/MoversPage.jsx'));
 const StockExplorerPage = lazy(() => import('../pages/Stocks/StockExplorerPage.jsx'));
 const StockDetailsPage = lazy(() => import('../pages/Stocks/StockDetailsPage.jsx'));
+const EsgRankingsPage = lazy(() => import('../pages/Esg/EsgRankingsPage.jsx'));
+const ReliabilityPage = lazy(() => import('../pages/Esg/ReliabilityPage.jsx'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage.jsx'));
 const SystemStatusPage = lazy(() => import('../pages/Settings/SystemStatusPage.jsx'));
 
@@ -26,6 +28,8 @@ const implemented = {
   '/market': MarketOverviewPage,
   '/market/movers': MoversPage,
   '/stocks': StockExplorerPage,
+  '/esg': EsgRankingsPage,
+  '/esg/reliability': ReliabilityPage,
   '/settings': SettingsPage,
   '/system': SystemStatusPage,
 };

@@ -86,7 +86,37 @@ export const GLOSSARY = {
   earningsGrowth: 'Earnings growth: how much more (or less) profit the company made compared with a year ago.',
   freeCashFlow: 'Free cash flow is the cash left after the company paid its running costs and its investments (like new factories). A minus sign means it spent more cash than it brought in.',
   dividendYield: 'Dividend yield: the cash the company pays its shareholders each year, as a % of the share price. 2% = about ₹2 a year for every ₹100 of shares you hold.',
-  providerAggregated: 'These numbers are calculated by the data provider (Yahoo Finance). ECONEX will calculate its own from company reports later.',
+  providerAggregated: 'These numbers are calculated by the data provider (Yahoo Finance). ECONEX calculates its own versions from the yearly statements in “Financial health”.',
+
+  // ── Our own ratios (Phase 3) ────────────────────────────────────────────────
+  fiscalYear: 'A fiscal year is a company’s accounting year. In India it usually runs from 1 April to 31 March, so “FY26” means April 2025 to March 2026.',
+  annual: 'Annual data: these numbers come from the company’s yearly results, so they change only once a year.',
+  consolidated: 'Consolidated means the parent company and all the companies it owns, added together, like one family’s total income instead of one person’s.',
+  standalone: 'Standalone means only the parent company itself, without the other companies it owns.',
+  roce: 'ROCE (return on capital employed) shows how much business profit the company makes from ALL the money working in it, borrowed and owned. ROCE 20% = ₹20 profit a year for every ₹100 used in the business.',
+  interestCover: 'Interest cover = business profit ÷ interest the company pays on its loans. 10 means profit is 10 times the interest bill, so paying the interest is easy. Below about 2 is tight.',
+  cagr: 'CAGR (compound annual growth rate) is the average growth per year over several years. Sales going from ₹100 to ₹133 in 3 years is a CAGR of about 10% a year.',
+  dividendPayout: 'Dividend payout: the share of the year’s profit that the company paid out to shareholders as cash. 30% = ₹30 paid out for every ₹100 of profit.',
+  financialQuality: 'Financial health score (0–100): ECONEX’s summary of how profitable, stable, growing and reasonably priced a company is, COMPARED WITH companies of the same type. 50 = about average for its group.',
+  zScore: 'Compared with peers: we measure how far a company is above or below the average of similar companies. 0 = average, positive = better than most, negative = worse than most.',
+
+  // ── ESG (Phase 3) ───────────────────────────────────────────────────────────
+  esg: 'ESG stands for Environmental, Social and Governance. It looks at how a company treats nature (E), people (S), and how honestly and carefully it is run (G).',
+  esgScore: 'ESG score (0–100): how a company’s reported environment, people and governance numbers compare with similar companies. 50 = about average for its group. It does NOT say whether the share price will go up.',
+  pillarE: 'E (Environmental): pollution, energy use, water use and waste, measured per ₹1 crore of sales so big and small companies can be compared.',
+  pillarS: 'S (Social): how the company treats people: women in the workforce, worker safety and how often people leave.',
+  pillarG: 'G (Governance): how the company is run: independent and women directors on the board, fines paid, and customer data leaks.',
+  brsr: 'BRSR (Business Responsibility and Sustainability Report) is a yearly report that SEBI, India’s market regulator, requires from the 1,000 largest listed companies. It contains their environment, people and governance numbers.',
+  percentile: 'Percentile: where a company stands in its group. 80th percentile = it did better than about 80 out of 100 similar companies on that item.',
+  peerGroup: 'Peer group: the companies we compare against. Usually companies of the same type (sector); if fewer than 5 of them reported, we compare with all companies instead.',
+  completeness: 'Completeness: how much of the information we score the company actually reported. 100% = everything; 40% = less than half.',
+  confidence: 'Confidence: how much weight you can put on the score, based on how complete, recent and independently checked the data is. It is shown NEXT TO the score and never changes it.',
+  reliability: 'Data reliability: how much you can TRUST a company’s ESG numbers (complete? recent? checked by someone independent? consistent?). It is separate from how GOOD the numbers are.',
+  assurance: 'Assurance means an independent firm checked the company’s numbers. “Reasonable” is a thorough check, “limited” is a lighter check, “none” means nobody outside the company checked them.',
+  intensity: 'Intensity: an amount divided by the company’s sales, e.g. tonnes of emissions per ₹1 crore of sales. This lets a small and a big company be compared fairly.',
+  scope12: 'Scope 1 emissions come from fuel the company burns itself (boilers, vehicles). Scope 2 come from the electricity it buys. Together they show its own climate impact.',
+  shrinkage: 'When a company reported only a little, we pull its score toward the typical score of its group, so it is not ranked very high or very low on just a few numbers.',
+  xbrl: 'XBRL is a computer-readable format for company filings. Numbers in XBRL can be read automatically, which avoids copying mistakes.',
 
   // ── Platform ────────────────────────────────────────────────────────────────
   dataQuality: 'A data warning means something in the raw data looks wrong, for example a price drop caused by a company splitting into two. Numbers around that date may be misleading.',

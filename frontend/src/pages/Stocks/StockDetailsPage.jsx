@@ -5,6 +5,8 @@ import { DrawdownChart, MacdChart, RsiChart } from '../../charts/IndicatorCharts
 import PriceChart from '../../charts/PriceChart.jsx';
 import ReturnsBars from '../../charts/ReturnsBars.jsx';
 import DataFooter from '../../components/feedback/DataFooter.jsx';
+import EsgCompanyCard from '../../components/esg/EsgCompanyCard.jsx';
+import FinancialHealthCard from '../../components/fundamentals/FinancialHealthCard.jsx';
 import ChartGuide from '../../components/help/ChartGuide.jsx';
 import Explain from '../../components/help/Explain.jsx';
 import PageIntro from '../../components/help/PageIntro.jsx';
@@ -223,7 +225,7 @@ export default function StockDetailsPage() {
               <Stat term="dividendYield" label="Dividend yield" plain="Yearly cash paid to shareholders, as % of price" hint="Indicated annual dividend per share ÷ current price, computed by ECONEX from provider rupee amounts" value={formatRatioPct(f.dividendYield, 2)} />
             </dl>
           ) : <p className="text-sm text-slate-500">No fundamentals stored for this company yet.</p>}
-          <DataFooter source="Yahoo Finance key statistics" asOf={fundamentals?.asOf} asOfLabel="Fetched" freshness="EOD" note="ROCE and our own ratio calculations arrive in Phase 3" />
+          <DataFooter source="Yahoo Finance key statistics" asOf={fundamentals?.asOf} asOfLabel="Fetched" freshness="EOD" note="Provider figures, last 12 months. ECONEX’s own year-by-year ratios are in “Financial health”." />
         </Card>
         <Card className="lg:col-span-2">
           <CardHeader title="About the company" explain="about" />
@@ -243,6 +245,9 @@ export default function StockDetailsPage() {
           </dl>
         </Card>
       </div>
+
+      <FinancialHealthCard symbol={symbol} />
+      <EsgCompanyCard symbol={symbol} />
     </div>
   );
 }

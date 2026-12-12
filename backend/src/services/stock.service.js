@@ -6,6 +6,10 @@ import { PROVIDER_LABEL } from './market.service.js';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Two kinds of documents share financialfundamentals; always filter by source.
+const KEY_STATS = 'yahoo_key_statistics';
+const OUR_STATEMENTS = 'econex_statements';
+
 const RANGE_DAYS = { '1W': 7, '1M': 31, '3M': 92, '6M': 183, '1Y': 366, '3Y': 3 * 366, '5Y': 5 * 366, MAX: null };
 
 /** Paginated, filterable list of universe stocks with their latest quote. */
@@ -38,7 +42,7 @@ export async function getStock(symbol) {
     const [company, quote, fundamentals] = await Promise.all([
       Company.findOne({ symbol }, { _id: 0 }).lean(),
       Quote.findOne({ symbol }, { _id: 0 }).lean(),
-      FinancialFundamental.findOne({ symbol }, { _id: 0 }).sort({ asOf: -1 }).lean(),
+      FinancialFundamental.findOne({ symbol, source: KEY_STATS }, { _id: 0 }).sort({ asOf: -1 }).lean(),
     ]);
     if (!company && !quote) throw ApiError.notFound(`Unknown symbol: ${symbol}`);
     return {
@@ -49,9 +53,27 @@ export async function getStock(symbol) {
 }
 
 export async function getFundamentals(symbol) {
-  const doc = await FinancialFundamental.findOne({ symbol }, { _id: 0 }).sort({ asOf: -1 }).lean();
+  const doc = await FinancialFundamental.findOne({ symbol, source: KEY_STATS }, { _id: 0 }).sort({ asOf: -1 }).lean();
   if (!doc) throw ApiError.notFound(`No fundamentals stored for ${symbol}`);
   return { data: doc, meta: { source: 'Yahoo Finance key statistics (provider aggregation)', asOf: doc.asOf, freshness: 'EOD' } };
+}
+
+/** Our own ratios per fiscal year (newest first) and the Financial Quality score of the latest year. */
+export async function getFinancials(symbol) {
+  return getOrSet(`stock:${symbol}:financials`, 6 * 3600, async () => {
+    const years = await FinancialFundamental.find({ symbol, source: OUR_STATEMENTS }, { _id: 0, source: 0 })
+      .sort({ periodEnd: -1 }).lean();
+    if (!years.length) throw ApiError.notFound(`No financial statements stored for ${symbol}`);
+    const latest = years.find((y) => y.isLatest) ?? years[0];
+    return {
+      data: { symbol, currency: latest.currency, financialQuality: latest.financialQuality ?? null, years },
+      meta: {
+        source: 'ECONEX ratios from annual statements published on Yahoo Finance (consolidated)',
+        asOf: latest.asOf, asOfKind: 'datetime', freshness: 'ANNUAL', periodEnd: latest.periodEnd,
+        note: 'Annual figures. Verify against the company annual report before relying on them.',
+      },
+    };
+  });
 }
 
 export async function getHistory(symbol, range) {

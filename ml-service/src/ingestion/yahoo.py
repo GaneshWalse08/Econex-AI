@@ -150,3 +150,25 @@ def fetch_profiles(tickers: list[str], workers: int = 4) -> dict[str, dict]:
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = pool.map(fetch_profile, tickers)
     return {p["ticker"]: p for p in results if p}
+
+
+def fetch_statements(ticker: str) -> dict | None:
+    """Annual income statement, balance sheet and cash-flow statement (consolidated, as published
+    on Yahoo). Returns {"income", "balance", "cashflow", "currency"} or None. `currency` is the
+    REPORTING currency, which is not always INR (e.g. Infosys reports in USD)."""
+    try:
+        t = yf.Ticker(ticker)
+        out = {"income": t.income_stmt, "balance": t.balance_sheet, "cashflow": t.cashflow}
+        out["currency"] = (t.info or {}).get("financialCurrency")
+    except Exception as exc:  # provider hiccup for one symbol must not stop the batch
+        log.warning("statements %s failed: %s", ticker, exc)
+        return None
+    if all(out[k] is None or out[k].empty for k in ("income", "balance", "cashflow")):
+        return None
+    return out
+
+
+def fetch_statements_many(tickers: list[str], workers: int = 4) -> dict[str, dict]:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(fetch_statements, tickers))
+    return {t: r for t, r in zip(tickers, results) if r}

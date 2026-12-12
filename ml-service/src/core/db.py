@@ -16,6 +16,10 @@ HISTORICAL_PRICES = "historicalprices"
 MARKET_SNAPSHOTS = "marketsnapshots"
 FUNDAMENTALS = "financialfundamentals"
 DATA_SOURCES = "datasourcemetadata"
+ESG_METRICS = "esgmetrics"
+ESG_SCORES = "esgscores"
+ESG_REPORTS = "esgreports"
+ESG_QUALITY = "esgdataquality"
 
 TIMESERIES_OPTIONS = {"timeField": "date", "metaField": "meta", "granularity": "hours"}
 
@@ -45,4 +49,10 @@ def ensure_collections(db: Database) -> None:
     # Snapshots are short-term operational data: expire after 30 days.
     db[MARKET_SNAPSHOTS].create_index("createdAt", expireAfterSeconds=30 * 24 * 3600, name="ttl_createdAt")
     db[FUNDAMENTALS].create_index([("symbol", 1), ("source", 1), ("asOfDate", 1)], unique=True)
+    db[FUNDAMENTALS].create_index([("source", 1), ("isLatest", 1)])
     db[DATA_SOURCES].create_index("source", unique=True)
+    db[ESG_METRICS].create_index([("symbol", 1), ("fiscalYear", 1)], unique=True)
+    db[ESG_SCORES].create_index([("symbol", 1), ("fiscalYear", 1), ("methodologyVersion", 1)], unique=True)
+    db[ESG_SCORES].create_index([("methodologyVersion", 1), ("isLatest", 1), ("esgScore", -1)])
+    db[ESG_QUALITY].create_index([("symbol", 1), ("fiscalYear", 1)], unique=True)
+    db[ESG_REPORTS].create_index("sha256", unique=True)

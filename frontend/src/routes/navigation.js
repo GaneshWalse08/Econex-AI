@@ -4,8 +4,12 @@ import {
   WandSparkles, Layers, BrainCircuit,
 } from 'lucide-react';
 
-/** Highest completed development phase; nav items from later phases show a "P#" tag. */
-export const CURRENT_PHASE = 2;
+/**
+ * Highest phase whose pages are built and wired to real APIs; nav items from later phases show a
+ * "P#" tag. (Phase 3's ESG pages are built but show honest empty states until BRSR reports are
+ * loaded; see docs/phase-reports/PHASE-3-esg-intelligence.md.)
+ */
+export const CURRENT_PHASE = 3;
 
 /**
  * Single source of truth for the sidebar AND the router. `phase` = the roadmap phase that

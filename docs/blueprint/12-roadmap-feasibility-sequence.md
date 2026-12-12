@@ -74,6 +74,17 @@ Legend: [x] done and verified · [ ] not started · [~] in progress
 - [ ] Not yet observed: a cron-time scheduled run; full `docker compose up`
 - [ ] Backlog: demerger adjustment from NSE corporate-action ratios (flagged in UI for now)
 
-### Phase 3 – 10
+### Phase 3 — ESG intelligence  (built 2026-12-12; NOT complete until real BRSR data is loaded)
+- [x] Our own ratios from annual statements (146 companies, 585 company-years) + sector-relative Financial health score ([datasheet](../datasets/D3-financial-statements.md))
+- [x] ESG methodology config `esg-v1.0` (14 indicators, versioned), scoring engine (percentiles, completeness, shrinkage, confidence, rank)
+- [x] Data reliability engine M20 (7 checks, bands, plain-language issues), stored separately from ESG
+- [x] File-based BRSR ingestion: CSV transcription template, XBRL inspector, verified-only mapping (no guessed element names)
+- [x] Backend `/api/esg/*`, `/api/stocks/:symbol/financials`, weekly `fundamentals` and `esg_score` jobs
+- [x] Frontend: ESG Rankings, Data Reliability, Financial health and ESG cards on the stock page, with beginner explanations
+- [x] Tests: ML 62, backend 43, frontend 30; real-data fundamentals audit; ESG end-to-end on a temporary database; browser screenshots
+- [ ] **Blocked:** automated NSE BRSR download refused, so BRSR files must be supplied (≈30-company pilot)
+- [ ] Verify the XBRL mapping on a real filing, load the pilot, audit the scores, write the ESG datasheet, then mark Phase 3 Done
+
+### Phase 4 – 10
 - [ ] See the milestones in §1; each phase report updates this checklist
 - Standing rule for every phase: each new page/card/term ships with its plain-language explanation (PAGE_INTROS / EXPLAINERS / GLOSSARY)

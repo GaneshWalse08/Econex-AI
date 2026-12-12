@@ -32,5 +32,6 @@ export const mlClient = {
   technicals: (symbol, range) => call('post', '/ml/stocks/technicals', { symbol, range }, { timeout: 20000 }),
   // Ingestion can take minutes (full history rebuild); only background jobs call this.
   ingest: (job) => call('post', `/ml/ingest/market/${job}`, undefined, { timeout: env.ML_INGEST_TIMEOUT_MS }),
+  esgMethodology: () => call('get', '/ml/esg/methodology'),
   ingestStatus: () => call('get', '/ml/ingest/market/status'),
 };

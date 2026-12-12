@@ -48,11 +48,15 @@ const snapshotSchema = new mongoose.Schema(
   { ...readOnly, collection: 'marketsnapshots' },
 );
 const fundamentalSchema = new mongoose.Schema(
-  { symbol: String, source: String, asOfDate: String, asOf: Date, metrics: mongoose.Schema.Types.Mixed },
+  {
+    symbol: String, source: String, asOfDate: String, asOf: Date, metrics: mongoose.Schema.Types.Mixed,
+    // source "econex_statements": one document per fiscal year with our own ratios
+    fiscalYear: String, periodEnd: Date, sector: String, isLatest: Boolean, currency: String,
+  },
   { ...readOnly, collection: 'financialfundamentals' },
 );
 const dataSourceSchema = new mongoose.Schema(
-  { source: String, provider: String, lastRunAt: Date, lastSuccessAt: Date },
+  { source: String, provider: String, lastRunAt: Date, lastSuccessAt: Date, lastRecordCount: Number },
   { ...readOnly, collection: 'datasourcemetadata' },
 );
 

@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 from src.core import db as dbm
 from src.core.config import Settings, get_settings
 from src.core.security import require_internal_key
+from src.esg import pipeline as esg_pipeline
+from src.fundamentals import pipeline as fundamentals_pipeline
 from src.ingestion import market_pipeline as pipeline
 from src.market import prices as price_repo
 from src.market.technicals_service import build_technicals, visible_start
@@ -20,8 +22,8 @@ from src.market.universe import load_universe
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/ml", tags=["market"], dependencies=[Depends(require_internal_key)])
 
-JobName = Literal["history", "history_full", "quotes", "eod", "profiles"]
-_locks = {name: threading.Lock() for name in ("history", "history_full", "quotes", "eod", "profiles")}
+JobName = Literal["history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score"]
+_locks = {name: threading.Lock() for name in ("history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score")}
 _status: dict[str, dict] = {}
 
 
@@ -36,6 +38,10 @@ def _run(job: str, settings: Settings) -> dict:
         return pipeline.run_quotes(db, uni)[0]
     if job == "eod":
         return pipeline.run_eod(db, uni)
+    if job == "fundamentals":
+        return fundamentals_pipeline.run_fundamentals(db, uni)
+    if job == "esg_score":
+        return esg_pipeline.run_score(db, uni)
     return pipeline.run_profiles(db, uni)
 
 

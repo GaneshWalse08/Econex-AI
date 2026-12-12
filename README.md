@@ -26,7 +26,8 @@ ECONEX AI combines Indian equity market data, transparent ESG scoring from SEBI 
 | 0 Research & architecture | ✅ Done ([blueprint](docs/blueprint/00-INDEX.md), [report](docs/phase-reports/PHASE-0-research-and-architecture.md)) |
 | 1 Foundation | ✅ Done ([report](docs/phase-reports/PHASE-1-foundation.md)) |
 | 2 Market intelligence | ✅ Done ([report](docs/phase-reports/PHASE-2-market-intelligence.md), [datasheet](docs/datasets/D1-D2-market-data.md)) |
-| 3–10 | Planned — see [roadmap](docs/blueprint/12-roadmap-feasibility-sequence.md) |
+| 3 ESG intelligence | 🟡 Built and tested; waiting for real BRSR reports before ESG scores go live ([report](docs/phase-reports/PHASE-3-esg-intelligence.md), [datasheet](docs/datasets/D3-financial-statements.md)) |
+| 4–10 | Planned — see [roadmap](docs/blueprint/12-roadmap-feasibility-sequence.md) |
 
 ## Quick start (local, without Docker)
 
@@ -42,6 +43,7 @@ python -m venv .venv
 .venv\Scripts\activate                  # Windows   (source .venv/bin/activate on macOS/Linux)
 pip install -r requirements-dev.txt
 python -m src.ingestion.market_pipeline bootstrap   # first time only: loads 10y prices + quotes + profiles (~11 min on Atlas M0)
+python -m src.fundamentals.pipeline                 # our own ratios + financial health from annual statements (~1 min)
 uvicorn main:app --reload --port 8000
 
 # Optional: Redis for scheduled market refresh + shared cache

@@ -2,12 +2,13 @@ import { formatDateIST, formatDateTimeIST } from '../../utils/format.js';
 import Term from '../help/Term.jsx';
 import Badge from '../ui/Badge.jsx';
 
-const freshnessTone = { LIVE: 'success', DELAYED: 'warning', EOD: 'neutral', DEMO: 'danger' };
-const freshnessTerm = { EOD: 'eod', DELAYED: 'delayed' };
+const freshnessTone = { LIVE: 'success', DELAYED: 'warning', EOD: 'neutral', ANNUAL: 'neutral', DEMO: 'danger' };
+const freshnessTerm = { EOD: 'eod', DELAYED: 'delayed', ANNUAL: 'annual' };
 const freshnessText = {
   LIVE: 'Live',
   DELAYED: 'Delayed',
   EOD: 'End of day',
+  ANNUAL: 'Annual data',
   DEMO: 'Demo data',
 };
 

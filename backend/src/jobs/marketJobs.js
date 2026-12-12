@@ -19,6 +19,10 @@ export const SCHEDULES = [
   { id: 'eod-evening', job: 'eod', pattern: '30 18 * * 1-5' },
   { id: 'history-monthly-rebuild', job: 'history_full', pattern: '0 7 1 * *' },
   { id: 'profiles-weekly', job: 'profiles', pattern: '0 8 * * 6' },
+  // Annual statements change a few times a year (results season); weekly is plenty.
+  { id: 'fundamentals-weekly', job: 'fundamentals', pattern: '30 8 * * 6' },
+  // Re-scores ESG from whatever BRSR files are loaded (cheap; files are loaded manually via the ML CLI).
+  { id: 'esg-score-weekly', job: 'esg_score', pattern: '0 9 * * 6' },
 ];
 
 let queue = null;
@@ -28,7 +32,7 @@ let worker = null;
 export async function runMarketJob(job) {
   const res = await mlClient.ingest(job);
   if (res.status !== 'completed') throw new Error(res.error || `Job ${job} failed`);
-  await Promise.all([delByPrefix('market:'), delByPrefix('stock:'), delByPrefix('stocks:')]);
+  await Promise.all([delByPrefix('market:'), delByPrefix('stock:'), delByPrefix('stocks:'), delByPrefix('esg:')]);
   emitMarketUpdated({ job, at: new Date().toISOString() });
   return res;
 }
