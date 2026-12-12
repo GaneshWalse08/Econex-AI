@@ -151,34 +151,3 @@ def inspect_xbrl(path: Path) -> dict:
 
 def load_mapping(path: Path | None = None) -> dict:
     return json.loads(Path(path or MAPPING_PATH).read_text(encoding="utf-8"))
-
-
-def xbrl_record(path: Path, symbol: str, fiscal_year: str, period_end: date, mapping: dict, method: dict,
-                assurance: str | None = None) -> tuple[dict, list[str]]:
-    """Reads ONLY fields that have a verified mapping. Uses non-dimensional facts whose period ends on
-    `period_end` (the company-wide figure for that year, not a breakdown or the previous year)."""
-    info = inspect_xbrl(path)
-    want = period_end.isoformat()
-    rec = {"symbol": symbol.upper(), "fiscalYear": fiscal_year.upper(), "periodEnd": period_end, "raw": {}, "sources": {},
-           "assurance": assurance}
-    notes: list[str] = []
-    for field, m in mapping.get("fields", {}).items():
-        if not m or not m.get("element") or not m.get("verified"):
-            continue
-        cands = [f for f in info["facts"] if f["element"] == m["element"] and f["periodEnd"] == want and not f["dimensional"]]
-        if not cands:
-            notes.append(f"{field}: no fact {m['element']} for period ending {want}")
-            continue
-        vals = {f["value"] for f in cands}
-        if len(vals) > 1:
-            notes.append(f"{field}: {len(vals)} different values for {m['element']}; skipped, check the filing")
-            continue
-        try:
-            original = _parse_number(cands[0]["value"])
-            rec["raw"][field] = to_canonical(field, original, m.get("unit"), method)
-        except ValueError as exc:
-            notes.append(f"{field}: {exc}")
-            continue
-        rec["sources"][field] = {"originalValue": original, "originalUnit": m.get("unit"), "file": path.name,
-                                 "element": m["element"], "context": cands[0]["context"]}
-    return rec, notes

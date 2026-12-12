@@ -111,6 +111,11 @@ export default function EsgCompanyCard({ symbol }) {
             <Term k="completeness">Reported overall</Term> {pct(latest.completeness)} · <Term k="confidence">Confidence</Term> {pct(latest.confidence)}
           </p>
           <p className="mt-1 text-xs text-slate-400"><Term k="assurance">Independent check</Term>: {latest.assurance ?? 'none'}</p>
+          {latest.reportingBoundary && (
+            <p className="mt-1 text-xs text-slate-400">
+              <Term k="reportingBoundary">Report covers</Term>: {/consolidated/i.test(latest.reportingBoundary) ? 'the whole group (consolidated)' : 'this company only (standalone)'}
+            </p>
+          )}
           {latest.revenueBasis && !latest.revenueBasis.startsWith('BRSR') && (
             <p role="note" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{latest.revenueBasis}</p>
           )}
@@ -124,6 +129,11 @@ export default function EsgCompanyCard({ symbol }) {
           {latest.missingIndicators?.length > 0 && (
             <p className="text-xs text-slate-500">
               Not reported or not loaded: {latest.missingIndicators.map((k) => labels[k]?.label ?? k).join(', ')}. These are left out of the score, not counted as zero.
+            </p>
+          )}
+          {latest.excludedIndicators?.length > 0 && (
+            <p role="note" className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+              Left out until checked: {latest.excludedIndicators.map((k) => labels[k]?.label ?? k).join(', ')}. The reported number looks impossible (far from every other company, or too small for the company’s number of employees), so it is probably a unit mistake. We do not rank it as best or worst; the reasons are listed under “How much can you trust these numbers?”.
             </p>
           )}
 

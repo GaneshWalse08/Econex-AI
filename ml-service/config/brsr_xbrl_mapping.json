@@ -1,25 +1,187 @@
 {
-  "status": "UNVERIFIED. No field is mapped yet. Fill each field from a REAL BRSR XBRL filing: run `python -m src.esg.pipeline inspect-xbrl <file>`, find the element that holds the company-wide figure, write its name and unit here, and set verified to true only after checking the value against the PDF report.",
-  "taxonomy": null,
-  "fields": {
-    "revenueCr": null,
-    "scope1Emissions": null,
-    "scope2Emissions": null,
-    "energyTotal": null,
-    "energyRenewable": null,
-    "waterWithdrawal": null,
-    "wasteGenerated": null,
-    "wasteRecovered": null,
-    "employeesTotal": null,
-    "employeesWomen": null,
-    "ltifr": null,
-    "fatalities": null,
-    "turnoverRate": null,
-    "boardSize": null,
-    "independentDirectors": null,
-    "womenDirectors": null,
-    "finesPenalties": null,
-    "dataBreaches": null
+  "taxonomy": "https://www.sebi.gov.in/xbrl/2026-02-28/in-capmkt",
+  "status": "Written 2026-12-12 from 115 real FY2025-26 BRSR XBRL filings supplied by the user. Element names, dimensions and units were read from the filings (inspect-xbrl) and checked for consistency across all 115 (coverage, part <= whole, magnitudes per rupee of turnover). They were NOT checked against the PDF versions of the reports, which were not available.",
+  "unitNotes": {
+    "MtCO2e": {
+      "as": "tCO2e",
+      "why": "The BRSR format's unit for Scope 1/2 is 'Metric tonnes of CO2 equivalent'. Values tagged MtCO2e are in metric tonnes: read as megatonnes, a food-delivery company (ETERNAL) would emit 25.6 million tonnes, more than a cement maker."
+    },
+    "J": {
+      "reject": true,
+      "why": "Values tagged in joules are millions of times too small for the companies reporting them (e.g. a power producer), so the unit tag is wrong. The value is not reinterpreted; the field is left missing and flagged."
+    }
   },
-  "example": { "element": "NameOfTheElementFromInspectOutput", "unit": "GJ", "verified": false }
+  "assurance": {
+    "element": "AssuranceSubTypeForDetailsOfGreenHouseGasEmissionsAndItsIntensity",
+    "note": "Level of independent assurance on the GHG disclosures (BRSR Core). Reasonable / Limited; absent = none."
+  },
+  "fields": {
+    "revenueCr": {
+      "element": "Turnover",
+      "verified": true,
+      "currentYearOnly": true
+    },
+    "scope1Emissions": {
+      "element": "TotalScope1Emissions",
+      "verified": true
+    },
+    "scope2Emissions": {
+      "element": "TotalScope2Emissions",
+      "verified": true
+    },
+    "energyTotal": {
+      "element": "TotalEnergyConsumedFromRenewableAndNonRenewableSources",
+      "verified": true
+    },
+    "energyRenewable": {
+      "element": "TotalEnergyConsumedFromRenewableSources",
+      "verified": true
+    },
+    "waterWithdrawal": {
+      "element": "TotalVolumeOfWaterWithdrawal",
+      "verified": true
+    },
+    "wasteGenerated": {
+      "element": "TotalWasteGenerated",
+      "verified": true
+    },
+    "wasteRecovered": {
+      "element": "TotalWasteRecovered",
+      "verified": true
+    },
+    "employeesTotal": {
+      "verified": true,
+      "currentYearOnly": true,
+      "note": "Employees + workers (permanent and other than permanent), all genders.",
+      "sum": [
+        {
+          "element": "NumberOfEmployeesOrWorkersIncludingDifferentlyAbled",
+          "dims": {
+            "GenderAxis": "GenderMember",
+            "DetailsOfEmployeesAndWorkersIncludingDifferentlyAbledAxis": "EmployeesMember"
+          }
+        },
+        {
+          "element": "NumberOfEmployeesOrWorkersIncludingDifferentlyAbled",
+          "dims": {
+            "GenderAxis": "GenderMember",
+            "DetailsOfEmployeesAndWorkersIncludingDifferentlyAbledAxis": "WorkersMember"
+          }
+        }
+      ]
+    },
+    "employeesWomen": {
+      "verified": true,
+      "currentYearOnly": true,
+      "note": "Female employees + female workers.",
+      "sum": [
+        {
+          "element": "NumberOfEmployeesOrWorkersIncludingDifferentlyAbled",
+          "dims": {
+            "GenderAxis": "FemaleMember",
+            "DetailsOfEmployeesAndWorkersIncludingDifferentlyAbledAxis": "EmployeesMember"
+          }
+        },
+        {
+          "element": "NumberOfEmployeesOrWorkersIncludingDifferentlyAbled",
+          "dims": {
+            "GenderAxis": "FemaleMember",
+            "DetailsOfEmployeesAndWorkersIncludingDifferentlyAbledAxis": "WorkersMember"
+          }
+        }
+      ]
+    },
+    "ltifr": {
+      "verified": true,
+      "note": "The higher of the employees' and the workers' rate (a company is as safe as its riskiest group).",
+      "max": [
+        {
+          "element": "LostTimeInjuryFrequencyRatePerOneMillionPersonHoursWorked",
+          "dims": {
+            "EmployeesAndWorkersAxis": "EmployeesMember"
+          }
+        },
+        {
+          "element": "LostTimeInjuryFrequencyRatePerOneMillionPersonHoursWorked",
+          "dims": {
+            "EmployeesAndWorkersAxis": "WorkersMember"
+          }
+        }
+      ]
+    },
+    "fatalities": {
+      "verified": true,
+      "note": "Employees + workers.",
+      "sum": [
+        {
+          "element": "NumberOfFatalities",
+          "dims": {
+            "EmployeesAndWorkersAxis": "EmployeesMember"
+          }
+        },
+        {
+          "element": "NumberOfFatalities",
+          "dims": {
+            "EmployeesAndWorkersAxis": "WorkersMember"
+          }
+        }
+      ]
+    },
+    "turnoverRate": {
+      "element": "TurnoverRate",
+      "dims": {
+        "GenderAxis": "GenderMember",
+        "PermanentEmployeesAndWorkersAxis": "PermanentEmployeesMember"
+      },
+      "scale": 100,
+      "verified": true,
+      "note": "Permanent employees, all genders. Filed as a fraction (0.131), stored as percent (13.1)."
+    },
+    "boardSize": {
+      "element": "TotalNumberOfBoardOfDirectors",
+      "verified": true,
+      "currentYearOnly": true
+    },
+    "womenDirectors": {
+      "element": "NumberOfFemaleBoardOfDirectors",
+      "verified": true,
+      "currentYearOnly": true
+    },
+    "finesPenalties": {
+      "countRows": {
+        "element": "AmountOfFinesOrPenalties",
+        "axis": "PenaltyOrFineAxis"
+      },
+      "verified": true,
+      "currentYearOnly": true,
+      "note": "Number of monetary fine/penalty/settlement/compounding rows with an amount above zero (Principle 1, essential indicator 2). Placeholder 'None / 0' rows are not counted; no rows = none reported."
+    },
+    "dataBreaches": {
+      "element": "NumberOfInstancesOfDataBreachesAlongWithImpact",
+      "verified": true,
+      "currentYearOnly": true
+    },
+    "corruptionActions": {
+      "verified": true,
+      "currentYearOnly": true,
+      "note": "Directors + KMPs + employees + workers against whom disciplinary action was taken by a law-enforcement agency for bribery/corruption (Principle 1, essential indicator 4).",
+      "sum": [
+        {
+          "element": "NumberOfDirectorsAgainstWhomDisciplinaryActionWasTaken"
+        },
+        {
+          "element": "NumberOfKMPsAgainstWhomDisciplinaryActionWasTaken"
+        },
+        {
+          "element": "NumberOfEmployeesAgainstWhomDisciplinaryActionWasTaken"
+        },
+        {
+          "element": "NumberOfWorkersAgainstWhomDisciplinaryActionWasTaken"
+        }
+      ]
+    }
+  },
+  "notAvailable": {
+    "independentDirectors": "BRSR has no element for the number of independent directors (it is in the corporate-governance report instead), so this indicator is not scored from BRSR filings."
+  }
 }

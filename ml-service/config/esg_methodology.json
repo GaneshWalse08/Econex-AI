@@ -1,68 +1,279 @@
 {
-  "version": "esg-v1.0",
+  "version": "esg-v1.1",
   "status": "Experimental research methodology. Weights are documented choices, not an industry standard.",
-  "pillarWeights": { "E": 0.35, "S": 0.30, "G": 0.35 },
-  "winsorPercentiles": [5, 95],
+  "pillarWeights": {
+    "E": 0.35,
+    "S": 0.3,
+    "G": 0.35
+  },
+  "winsorPercentiles": [
+    5,
+    95
+  ],
   "minPeersForSector": 5,
   "minCompletenessToRank": 0.3,
-  "controversyDeduction": { "maxPoints": 15, "halfLifeMonths": 12, "active": false, "note": "Controversy detection arrives in Phase 4; until then the deduction is 0 for every company." },
+  "controversyDeduction": {
+    "maxPoints": 15,
+    "halfLifeMonths": 12,
+    "active": false,
+    "note": "Controversy detection arrives in Phase 4; until then the deduction is 0 for every company."
+  },
   "rawFields": {
-    "revenueCr":           { "unit": "₹ crore",  "label": "Revenue (turnover)" },
-    "scope1Emissions":     { "unit": "tCO2e",    "label": "Scope 1 emissions (direct, from own fuel burning)" },
-    "scope2Emissions":     { "unit": "tCO2e",    "label": "Scope 2 emissions (from electricity bought)" },
-    "energyTotal":         { "unit": "GJ",       "label": "Total energy used" },
-    "energyRenewable":     { "unit": "GJ",       "label": "Energy from renewable sources" },
-    "waterWithdrawal":     { "unit": "kL",       "label": "Water withdrawn" },
-    "wasteGenerated":      { "unit": "tonnes",   "label": "Waste generated" },
-    "wasteRecovered":      { "unit": "tonnes",   "label": "Waste recycled, re-used or recovered" },
-    "employeesTotal":      { "unit": "people",   "label": "Total employees and workers" },
-    "employeesWomen":      { "unit": "people",   "label": "Women employees and workers" },
-    "ltifr":               { "unit": "per million hours", "label": "Lost-time injury frequency rate (employees)" },
-    "fatalities":          { "unit": "count",    "label": "Work-related deaths (employees and workers)" },
-    "turnoverRate":        { "unit": "%",        "label": "Permanent employee turnover rate" },
-    "boardSize":           { "unit": "people",   "label": "Board of directors size" },
-    "independentDirectors":{ "unit": "people",   "label": "Independent directors" },
-    "womenDirectors":      { "unit": "people",   "label": "Women directors" },
-    "finesPenalties":      { "unit": "count",    "label": "Monetary fines or penalties paid (Principle 1)" },
-    "dataBreaches":        { "unit": "count",    "label": "Data breaches involving customer data (Principle 9)" }
+    "revenueCr": {
+      "unit": "₹ crore",
+      "label": "Revenue (turnover)"
+    },
+    "scope1Emissions": {
+      "unit": "tCO2e",
+      "label": "Scope 1 emissions (direct, from own fuel burning)"
+    },
+    "scope2Emissions": {
+      "unit": "tCO2e",
+      "label": "Scope 2 emissions (from electricity bought)"
+    },
+    "energyTotal": {
+      "unit": "GJ",
+      "label": "Total energy used"
+    },
+    "energyRenewable": {
+      "unit": "GJ",
+      "label": "Energy from renewable sources"
+    },
+    "waterWithdrawal": {
+      "unit": "kL",
+      "label": "Water withdrawn"
+    },
+    "wasteGenerated": {
+      "unit": "tonnes",
+      "label": "Waste generated"
+    },
+    "wasteRecovered": {
+      "unit": "tonnes",
+      "label": "Waste recycled, re-used or recovered"
+    },
+    "employeesTotal": {
+      "unit": "people",
+      "label": "Total employees and workers"
+    },
+    "employeesWomen": {
+      "unit": "people",
+      "label": "Women employees and workers"
+    },
+    "ltifr": {
+      "unit": "per million hours",
+      "label": "Lost-time injury frequency rate (higher of employees and workers)"
+    },
+    "fatalities": {
+      "unit": "count",
+      "label": "Work-related deaths (employees and workers)"
+    },
+    "turnoverRate": {
+      "unit": "%",
+      "label": "Permanent employee turnover rate"
+    },
+    "boardSize": {
+      "unit": "people",
+      "label": "Board of directors size"
+    },
+    "womenDirectors": {
+      "unit": "people",
+      "label": "Women directors"
+    },
+    "finesPenalties": {
+      "unit": "count",
+      "label": "Monetary fines or penalties paid (Principle 1)"
+    },
+    "dataBreaches": {
+      "unit": "count",
+      "label": "Data breaches involving customer data (Principle 9)"
+    },
+    "corruptionActions": {
+      "unit": "count",
+      "label": "Directors, KMPs, employees and workers disciplined for bribery or corruption"
+    }
   },
   "indicators": [
-    { "key": "ghgIntensity",          "pillar": "E", "weight": 0.25, "direction": "lower",  "unit": "tCO2e per ₹ crore",
-      "label": "Greenhouse-gas emissions per ₹ crore of revenue", "plain": "How much climate-warming gas the company released for every ₹1 crore it earned. Lower is better." },
-    { "key": "energyIntensity",       "pillar": "E", "weight": 0.15, "direction": "lower",  "unit": "GJ per ₹ crore",
-      "label": "Energy used per ₹ crore of revenue", "plain": "How much energy the company used for every ₹1 crore it earned. Lower is better." },
-    { "key": "renewableShare",        "pillar": "E", "weight": 0.20, "direction": "higher", "unit": "%",
-      "label": "Share of energy from renewable sources", "plain": "Out of all the energy it used, how much came from sources like solar, wind or hydro. Higher is better." },
-    { "key": "waterIntensity",        "pillar": "E", "weight": 0.15, "direction": "lower",  "unit": "kL per ₹ crore",
-      "label": "Water withdrawn per ₹ crore of revenue", "plain": "How much water the company took for every ₹1 crore it earned. Lower is better." },
-    { "key": "wasteIntensity",        "pillar": "E", "weight": 0.10, "direction": "lower",  "unit": "tonnes per ₹ crore",
-      "label": "Waste generated per ₹ crore of revenue", "plain": "How much waste the company produced for every ₹1 crore it earned. Lower is better." },
-    { "key": "wasteRecoveredShare",   "pillar": "E", "weight": 0.15, "direction": "higher", "unit": "%",
-      "label": "Share of waste recycled or recovered", "plain": "Out of all its waste, how much was recycled, re-used or recovered instead of thrown away. Higher is better." },
-    { "key": "womenWorkforceShare",   "pillar": "S", "weight": 0.30, "direction": "higher", "unit": "%",
-      "label": "Women in the workforce", "plain": "What percentage of the company’s employees and workers are women. Higher is better." },
-    { "key": "ltifr",                 "pillar": "S", "weight": 0.25, "direction": "lower",  "unit": "per million hours",
-      "label": "Lost-time injury rate", "plain": "How often workers got hurt badly enough to miss work. Lower is safer." },
-    { "key": "fatalityRate",          "pillar": "S", "weight": 0.25, "direction": "lower",  "unit": "per 10,000 people",
-      "label": "Work-related deaths per 10,000 people", "plain": "How many people died because of their work, for every 10,000 people employed. Lower is safer." },
-    { "key": "turnoverRate",          "pillar": "S", "weight": 0.20, "direction": "lower",  "unit": "%",
-      "label": "Employee turnover rate", "plain": "What percentage of permanent employees left during the year. Lower usually means people stay longer." },
-    { "key": "independentDirectorShare", "pillar": "G", "weight": 0.35, "direction": "higher", "unit": "%",
-      "label": "Independent directors on the board", "plain": "What percentage of the board are independent (not company insiders), who can question management. Higher is better." },
-    { "key": "womenDirectorShare",    "pillar": "G", "weight": 0.25, "direction": "higher", "unit": "%",
-      "label": "Women on the board", "plain": "What percentage of the board of directors are women. Higher is better." },
-    { "key": "finesPenalties",        "pillar": "G", "weight": 0.20, "direction": "lower",  "unit": "count",
-      "label": "Fines or penalties paid", "plain": "How many times the company paid a fine or penalty to a regulator or court during the year. Lower is better." },
-    { "key": "dataBreaches",          "pillar": "G", "weight": 0.20, "direction": "lower",  "unit": "count",
-      "label": "Customer data breaches", "plain": "How many times customer data leaked or was stolen during the year. Lower is better." }
+    {
+      "key": "ghgIntensity",
+      "pillar": "E",
+      "weight": 0.25,
+      "direction": "lower",
+      "unit": "tCO2e per ₹ crore",
+      "label": "Greenhouse-gas emissions per ₹ crore of revenue",
+      "plain": "How much climate-warming gas the company released for every ₹1 crore it earned. Lower is better."
+    },
+    {
+      "key": "energyIntensity",
+      "pillar": "E",
+      "weight": 0.15,
+      "direction": "lower",
+      "unit": "GJ per ₹ crore",
+      "label": "Energy used per ₹ crore of revenue",
+      "plain": "How much energy the company used for every ₹1 crore it earned. Lower is better."
+    },
+    {
+      "key": "renewableShare",
+      "pillar": "E",
+      "weight": 0.2,
+      "direction": "higher",
+      "unit": "%",
+      "label": "Share of energy from renewable sources",
+      "plain": "Out of all the energy it used, how much came from sources like solar, wind or hydro. Higher is better."
+    },
+    {
+      "key": "waterIntensity",
+      "pillar": "E",
+      "weight": 0.15,
+      "direction": "lower",
+      "unit": "kL per ₹ crore",
+      "label": "Water withdrawn per ₹ crore of revenue",
+      "plain": "How much water the company took for every ₹1 crore it earned. Lower is better."
+    },
+    {
+      "key": "wasteIntensity",
+      "pillar": "E",
+      "weight": 0.1,
+      "direction": "lower",
+      "unit": "tonnes per ₹ crore",
+      "label": "Waste generated per ₹ crore of revenue",
+      "plain": "How much waste the company produced for every ₹1 crore it earned. Lower is better."
+    },
+    {
+      "key": "wasteRecoveredShare",
+      "pillar": "E",
+      "weight": 0.15,
+      "direction": "higher",
+      "unit": "%",
+      "label": "Share of waste recycled or recovered",
+      "plain": "Out of all its waste, how much was recycled, re-used or recovered instead of thrown away. Higher is better."
+    },
+    {
+      "key": "womenWorkforceShare",
+      "pillar": "S",
+      "weight": 0.3,
+      "direction": "higher",
+      "unit": "%",
+      "label": "Women in the workforce",
+      "plain": "What percentage of the company’s employees and workers are women. Higher is better."
+    },
+    {
+      "key": "ltifr",
+      "pillar": "S",
+      "weight": 0.25,
+      "direction": "lower",
+      "unit": "per million hours",
+      "label": "Lost-time injury rate",
+      "plain": "How often people got hurt badly enough to miss work, per million hours worked (the worse of employees and workers). Lower is safer."
+    },
+    {
+      "key": "fatalityRate",
+      "pillar": "S",
+      "weight": 0.25,
+      "direction": "lower",
+      "unit": "per 10,000 people",
+      "label": "Work-related deaths per 10,000 people",
+      "plain": "How many people died because of their work, for every 10,000 people employed. Lower is safer."
+    },
+    {
+      "key": "turnoverRate",
+      "pillar": "S",
+      "weight": 0.2,
+      "direction": "lower",
+      "unit": "%",
+      "label": "Employee turnover rate",
+      "plain": "What percentage of permanent employees left during the year. Lower usually means people stay longer."
+    },
+    {
+      "key": "womenDirectorShare",
+      "pillar": "G",
+      "weight": 0.35,
+      "direction": "higher",
+      "unit": "%",
+      "label": "Women on the board",
+      "plain": "What percentage of the board of directors are women. Higher is better."
+    },
+    {
+      "key": "finesPenalties",
+      "pillar": "G",
+      "weight": 0.25,
+      "direction": "lower",
+      "unit": "count",
+      "label": "Fines or penalties paid",
+      "plain": "How many monetary fines, penalties or settlements the company reported paying to a regulator or court during the year. Lower is better."
+    },
+    {
+      "key": "dataBreaches",
+      "pillar": "G",
+      "weight": 0.2,
+      "direction": "lower",
+      "unit": "count",
+      "label": "Customer data breaches",
+      "plain": "How many times customer data leaked or was stolen during the year. Lower is better."
+    },
+    {
+      "key": "corruptionActions",
+      "pillar": "G",
+      "weight": 0.2,
+      "direction": "lower",
+      "unit": "count",
+      "label": "Disciplinary actions for bribery or corruption",
+      "plain": "How many of the company’s directors, managers, employees or workers faced disciplinary action by law-enforcement agencies for bribery or corruption. Lower is better."
+    }
   ],
   "reliability": {
-    "weights": { "completeness": 0.25, "freshness": 0.15, "assurance": 0.20, "unitConsistency": 0.10, "internalConsistency": 0.15, "plausibility": 0.10, "sourceType": 0.05 },
-    "assuranceScores": { "reasonable": 100, "limited": 70, "none": 30 },
-    "sourceTypeScores": { "xbrl": 100, "manual": 80 },
+    "weights": {
+      "completeness": 0.25,
+      "freshness": 0.15,
+      "assurance": 0.2,
+      "unitConsistency": 0.1,
+      "internalConsistency": 0.15,
+      "plausibility": 0.1,
+      "sourceType": 0.05
+    },
+    "assuranceScores": {
+      "reasonable": 100,
+      "limited": 70,
+      "none": 30
+    },
+    "sourceTypeScores": {
+      "xbrl": 100,
+      "manual": 80
+    },
     "freshnessFullMonths": 12,
     "freshnessZeroMonths": 36,
     "plausibilityJumpFactor": 3,
-    "unitOutlierZ": 3.5
+    "unitOutlierZ": 3.5,
+    "headcountFloors": {
+      "_note": "Physical minimums per employee per year. A figure below the floor cannot be true for a company with that many people (usually a wrong unit, or 'not measured' filed as 0). It is flagged and the intensity built from it is left out of the score. Only applied when headcount is reported.",
+      "waterWithdrawal": {
+        "perEmployee": 1.0,
+        "unit": "kl",
+        "excludes": [
+          "waterIntensity"
+        ],
+        "why": "less than 1,000 litres per person per year (about 4 litres per working day) is below drinking and washroom use alone"
+      },
+      "energyTotal": {
+        "perEmployee": 0.5,
+        "unit": "GJ",
+        "excludes": [
+          "energyIntensity"
+        ],
+        "why": "less than 0.5 GJ (about 140 kWh) per person per year is less than one office desk uses"
+      },
+      "scope1And2": {
+        "perEmployee": 0.05,
+        "unit": "tCO2e",
+        "excludes": [
+          "ghgIntensity"
+        ],
+        "onlyIfRenewableShareBelow": 50,
+        "why": "less than 50 kg CO2e per person per year means under about 70 kWh of grid electricity per person, which is not possible for a staffed company that uses mostly non-renewable energy"
+      }
+    },
+    "capWhenExcluded": 74
+  },
+  "changes": {
+    "esg-v1.1": "2026-12-12, before any score was published: independent-director share replaced by bribery/corruption disciplinary actions, because BRSR filings do not contain the number of independent directors. LTIFR is the higher of the employee and worker rates. Companies are ranked within one BRSR reporting cycle (the Indian financial year in which their reporting period ends), so calendar-year reporters are compared with April–March reporters. An indicator flagged as a probable unit error is left out of the score (counted as not disclosed) until checked. Headcount floors: water, energy or emissions that are physically impossible for the company's own number of employees are flagged and left out of the score. Reliability is capped at 74 (Medium) when any item had to be left out as a probable error."
   }
 }

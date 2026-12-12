@@ -16,7 +16,7 @@ beforeEach(() => vi.clearAllMocks());
 
 // Synthetic fixtures (shapes match the API), not company data.
 const methodology = {
-  data: { esg: { version: 'esg-v1.0', status: 'Experimental.', pillarWeights: { E: 0.35, S: 0.3, G: 0.35 },
+  data: { esg: { version: 'esg-v1.1', status: 'Experimental.', pillarWeights: { E: 0.35, S: 0.3, G: 0.35 },
     indicators: [{ key: 'ghgIntensity', pillar: 'E', weight: 1, label: 'Greenhouse-gas emissions per ₹ crore', unit: 'tCO2e per ₹ crore', plain: 'Lower is better.' }],
     rawFields: { energyTotal: { unit: 'GJ', label: 'Total energy used' } } } },
   meta: {},
@@ -80,13 +80,14 @@ describe('ESG pages and cards', () => {
         company: { symbol: 'TCS' }, hasData: true,
         latest: { fiscalYear: 'FY25', rated: true, esgScore: 61.4, completeness: 0.9, confidence: 0.72, assurance: 'limited',
           periodEnd: '2025-03-31T00:00:00Z', revenueBasis: 'BRSR (as reported in the filing)', missingIndicators: [],
+          excludedIndicators: ['waterIntensity'], reportingBoundary: 'Standalone basis',
           pillars: { E: { adjusted: 55, completeness: 1 }, S: { adjusted: 72, completeness: 0.8 }, G: { adjusted: 58, completeness: 1 } },
           indicatorScores: [{ key: 'ghgIntensity', pillar: 'E', percentile: 80, value: 1.5, peerGroup: 'sector:Information Technology' }] },
         reliability: { reliabilityScore: 81, band: 'High', issues: [] },
         reported: { raw: { energyTotal: 3600 }, sources: { energyTotal: { file: 'brsr.pdf', page: '41' } } },
         history: [],
       },
-      meta: { methodologyVersion: 'esg-v1.0', source: 'BRSR', freshness: 'ANNUAL' },
+      meta: { methodologyVersion: 'esg-v1.1', source: 'BRSR', freshness: 'ANNUAL' },
     });
     esgService.methodology.mockResolvedValue(methodology);
     renderWithProviders(<EsgCompanyCard symbol="TCS" />);
@@ -95,6 +96,8 @@ describe('ESG pages and cards', () => {
     expect(screen.getByText('Greenhouse-gas emissions per ₹ crore')).toBeInTheDocument();
     expect(screen.getByText('brsr.pdf · page 41')).toBeInTheDocument();
     expect(screen.getByText(/Data reliability 81 out of 100 \(High\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Left out until checked/)).toBeInTheDocument();
+    expect(screen.getByText(/this company only \(standalone\)/)).toBeInTheDocument();
   });
 
   test('financial health card: score, years, “not meaningful” for financial firms, foreign-currency note', async () => {

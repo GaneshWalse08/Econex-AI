@@ -22,7 +22,9 @@ _UNITS: dict[str, tuple[str, float]] = {
     "₹ million": ("money", 0.1), "inr million": ("money", 0.1),
     "₹": ("money", 1e-7), "inr": ("money", 1e-7), "rupees": ("money", 1e-7),
     # emissions → tCO2e
-    "tco2e": ("ghg", 1), "tonnes co2e": ("ghg", 1), "t co2e": ("ghg", 1), "ktco2e": ("ghg", 1e3), "mtco2e": ("ghg", 1e6),
+    "tco2e": ("ghg", 1), "tonnes co2e": ("ghg", 1), "t co2e": ("ghg", 1), "ktco2e": ("ghg", 1e3),
+    # "MtCO2e" is deliberately absent: it means METRIC tonnes in BRSR filings but megatonnes elsewhere.
+    "megatonnes co2e": ("ghg", 1e6),
     # energy → GJ
     "gj": ("energy", 1), "mj": ("energy", 1e-3), "tj": ("energy", 1e3), "kwh": ("energy", 0.0036),
     "mwh": ("energy", 3.6), "gwh": ("energy", 3600),
@@ -88,10 +90,10 @@ def derive_indicators(raw: dict[str, float | None]) -> dict[str, float | None]:
         "ltifr": g("ltifr"),
         "fatalityRate": _ratio(g("fatalities"), g("employeesTotal"), 10_000),
         "turnoverRate": g("turnoverRate"),
-        "independentDirectorShare": _ratio(g("independentDirectors"), g("boardSize"), 100),
         "womenDirectorShare": _ratio(g("womenDirectors"), g("boardSize"), 100),
         "finesPenalties": g("finesPenalties"),
         "dataBreaches": g("dataBreaches"),
+        "corruptionActions": g("corruptionActions"),
     }
 
 
@@ -99,7 +101,6 @@ def derive_indicators(raw: dict[str, float | None]) -> dict[str, float | None]:
 _PART_WHOLE = [
     ("energyRenewable", "energyTotal", "Renewable energy is larger than total energy."),
     ("employeesWomen", "employeesTotal", "Women employees are more than total employees."),
-    ("independentDirectors", "boardSize", "Independent directors are more than the whole board."),
     ("womenDirectors", "boardSize", "Women directors are more than the whole board."),
     ("wasteRecovered", "wasteGenerated", "Recovered waste is larger than waste generated (possible if old waste was "
                                          "also processed, but worth checking)."),

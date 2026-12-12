@@ -3,20 +3,21 @@ from datetime import date
 
 import pytest
 
-from src.esg import ingest
+from src.esg import brsr_xbrl, ingest
+from src.esg.pipeline import match_symbol, reporting_cycle, resolve_revenue
 from src.esg.metrics import consistency_checks, derive_indicators, load_methodology, to_canonical
-from src.esg.reliability import assess, freshness_score, unit_outliers
+from src.esg.reliability import assess, freshness_score, headcount_floor_checks, unit_outliers
 from src.esg.scoring import indicator_scores, score_year
 
 M = load_methodology()
 FULL_RAW = {"revenueCr": 1000, "scope1Emissions": 600, "scope2Emissions": 400, "energyTotal": 50_000,
             "energyRenewable": 10_000, "waterWithdrawal": 20_000, "wasteGenerated": 500, "wasteRecovered": 250,
             "employeesTotal": 10_000, "employeesWomen": 2_500, "ltifr": 0.5, "fatalities": 1, "turnoverRate": 12,
-            "boardSize": 10, "independentDirectors": 5, "womenDirectors": 2, "finesPenalties": 0, "dataBreaches": 0}
+            "boardSize": 10, "womenDirectors": 2, "finesPenalties": 0, "dataBreaches": 0, "corruptionActions": 0}
 
 
 def test_methodology_weights_are_valid():
-    assert M["version"] == "esg-v1.0"
+    assert M["version"] == "esg-v1.1"
     assert sum(M["pillarWeights"].values()) == pytest.approx(1)
 
 
@@ -38,7 +39,8 @@ def test_derive_indicators():
     assert ind["renewableShare"] == pytest.approx(20)
     assert ind["womenWorkforceShare"] == pytest.approx(25)
     assert ind["fatalityRate"] == pytest.approx(1.0)
-    assert ind["independentDirectorShare"] == pytest.approx(50)
+    assert ind["womenDirectorShare"] == pytest.approx(20)
+    assert ind["corruptionActions"] == 0
     assert ind["finesPenalties"] == 0  # a disclosed zero is a value
 
 
@@ -87,12 +89,41 @@ def test_missing_is_not_zero_and_completeness_is_weighted():
 def test_low_disclosure_is_not_rated():
     cos = [_co(f"C{i}", "X", 1 + i) for i in range(6)]
     sparse = {k: None for k in FULL_RAW}
-    sparse.update({"boardSize": 10, "independentDirectors": 6})
+    sparse.update({"boardSize": 10, "womenDirectors": 3})
     cos.append({"symbol": "SPARSE", "sector": "X", "indicators": derive_indicators(sparse), "raw": sparse})
     out = score_year(cos, M)
     assert out["SPARSE"]["rated"] is False and out["SPARSE"]["esgScore"] is None
     assert "rank" not in out["SPARSE"]
     assert out["C0"]["rated"] and out["C0"]["rank"] >= 1 and 0 <= out["C0"]["esgScore"] <= 100
+
+
+def test_flagged_unit_outlier_is_excluded_not_ranked_best():
+    cos = [_co(f"C{i}", "X", 1 + i) for i in range(6)]
+    odd = _co("ODD", "X", 1, waterWithdrawal=0.001)  # absurdly low: would be "best" if scored
+    odd["excluded"] = ["waterIntensity"]
+    out = score_year(cos + [odd], M)["ODD"]
+    assert "waterIntensity" in out["excludedIndicators"] and "waterIntensity" not in out["missingIndicators"]
+    assert all(d["key"] != "waterIntensity" for d in out["indicatorScores"])
+    assert out["pillars"]["E"]["completeness"] == pytest.approx(0.85)
+
+
+def test_headcount_floors_catch_impossible_values():
+    floors = M["reliability"]["headcountFloors"]
+    raw = {**FULL_RAW, "waterWithdrawal": 0.0}                 # 'not measured' filed as zero
+    checked, failed = headcount_floor_checks(raw, derive_indicators(raw), floors)
+    assert checked == 3 and [f for f, _, _ in failed] == ["waterWithdrawal"]
+    raw = {**FULL_RAW, "energyTotal": 400, "energyRenewable": 0, "scope1Emissions": 20, "scope2Emissions": 60}
+    failed = {f: keys for f, keys, _ in headcount_floor_checks(raw, derive_indicators(raw), floors)[1]}
+    assert failed == {"energyTotal": ["energyIntensity"], "scope1And2": ["ghgIntensity"]}
+    # near-zero emissions are possible on fully renewable power: not flagged
+    raw = {**FULL_RAW, "energyRenewable": 50_000, "scope1Emissions": 10, "scope2Emissions": 0}
+    assert headcount_floor_checks(raw, derive_indicators(raw), floors) == (2, [])  # emissions check not applicable
+    assert headcount_floor_checks({**FULL_RAW, "employeesTotal": None, "waterWithdrawal": 0}, {}, floors) == (0, [])
+    c = {**_co("A", "X", 1, waterWithdrawal=0.0), "periodEnd": date(2025, 3, 31), "sourceType": "xbrl"}
+    q = assess(c, M, date(2026, 1, 1), None, [], unit_checked=True)
+    assert q["subScores"]["plausibility"] == pytest.approx(100 * 2 / 3, abs=0.06)  # 1 of 3 headcount checks failed
+    assert q["excludedIndicators"] == ["waterIntensity"] and any(i["type"] == "implausible" for i in q["issues"])
+    assert q["band"] == "Medium" and q["reliabilityScore"] <= 74  # cannot be "High" with an excluded item
 
 
 def test_confidence_is_beside_the_score_not_inside_it():
@@ -117,15 +148,23 @@ def test_unit_outlier_detection():
 
 def test_reliability_assessment():
     c = {**_co("A", "X", 1), "periodEnd": date(2025, 3, 31), "sourceType": "manual"}
-    prev = {**c["indicators"], "ghgIntensity": c["indicators"]["ghgIntensity"] * 10}
+    prev = {**c["raw"], "scope1Emissions": c["raw"]["scope1Emissions"] * 10}  # previous year's RAW values
     q = assess(c, M, date(2026, 1, 1), prev, [], unit_checked=True)
     assert q["subScores"]["completeness"] == 100
     assert q["subScores"]["assurance"] == 70
     assert q["subScores"]["plausibility"] < 100
     assert any(i["type"] == "jump" for i in q["issues"])
     assert q["band"] in ("High", "Medium", "Low")
-    q2 = assess(c, M, date(2026, 1, 1), None, None, unit_checked=False)
-    assert set(q2["notComputed"]) == {"plausibility", "unitConsistency"}
+    assert sum(i["type"] == "jump" for i in q["issues"]) == 1
+    # a different revenue basis between years must not look like a jump: revenue itself is not compared
+    q3 = assess(c, M, date(2026, 1, 1), {**c["raw"], "revenueCr": 50}, [], unit_checked=True)
+    assert q3["subScores"]["plausibility"] == 100
+    q2 = assess({**c, "extraIssues": [{"type": "period", "severity": "warning", "message": "18 months"}]},
+                M, date(2026, 1, 1), None, None, unit_checked=False)
+    assert any(i["type"] == "period" for i in q2["issues"])
+    assert set(q2["notComputed"]) == {"unitConsistency"}  # headcount checks still give plausibility
+    q4 = assess({**c, "raw": {**c["raw"], "employeesTotal": None}}, M, date(2026, 1, 1), None, None, unit_checked=False)
+    assert set(q4["notComputed"]) == {"plausibility", "unitConsistency"}
 
 
 def test_csv_template_roundtrip_and_validation():
@@ -146,37 +185,132 @@ def test_csv_template_roundtrip_and_validation():
     assert len(errs) == 4  # duplicate, not a number, wrong unit, unknown symbol
 
 
-XBRL = """<?xml version="1.0"?>
-<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:t="http://example.test/taxonomy">
-  <xbrli:context id="CY"><xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
-  <xbrli:context id="PY"><xbrli:period><xbrli:startDate>2023-04-01</xbrli:startDate><xbrli:endDate>2024-03-31</xbrli:endDate></xbrli:period></xbrli:context>
-  <xbrli:context id="CY_Plant"><xbrli:entity><xbrli:segment><x>1</x></xbrli:segment></xbrli:entity><xbrli:period><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
-  <xbrli:unit id="GJ"><xbrli:measure>GJ</xbrli:measure></xbrli:unit>
-  <t:TotalEnergy contextRef="CY" unitRef="GJ" decimals="0">1200</t:TotalEnergy>
-  <t:TotalEnergy contextRef="PY" unitRef="GJ" decimals="0">1100</t:TotalEnergy>
-  <t:TotalEnergy contextRef="CY_Plant" unitRef="GJ" decimals="0">300</t:TotalEnergy>
+XBRL = """<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+            xmlns:c="http://example.test/capmkt">
+  <xbrli:context id="DCY"><xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="ICY"><xbrli:period><xbrli:instant>2025-03-31</xbrli:instant></xbrli:period></xbrli:context>
+  <xbrli:context id="DPY"><xbrli:period><xbrli:startDate>2023-04-01</xbrli:startDate><xbrli:endDate>2024-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="EmpF"><xbrli:entity><xbrli:segment>
+    <xbrldi:explicitMember dimension="c:GenderAxis">c:FemaleMember</xbrldi:explicitMember>
+    <xbrldi:explicitMember dimension="c:KindAxis">c:EmployeesMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:instant>2025-03-31</xbrli:instant></xbrli:period></xbrli:context>
+  <xbrli:context id="WrkF"><xbrli:entity><xbrli:segment>
+    <xbrldi:explicitMember dimension="c:GenderAxis">c:FemaleMember</xbrldi:explicitMember>
+    <xbrldi:explicitMember dimension="c:KindAxis">c:WorkersMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:instant>2025-03-31</xbrli:instant></xbrli:period></xbrli:context>
+  <xbrli:context id="EmpAll"><xbrli:entity><xbrli:segment>
+    <xbrldi:explicitMember dimension="c:KindAxis">c:EmployeesMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="WrkAll"><xbrli:entity><xbrli:segment>
+    <xbrldi:explicitMember dimension="c:KindAxis">c:WorkersMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="Fine1"><xbrli:entity><xbrli:segment>
+    <xbrldi:typedMember dimension="c:PenaltyOrFineAxis"><c:d>1</c:d></xbrldi:typedMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:context id="Fine2"><xbrli:entity><xbrli:segment>
+    <xbrldi:typedMember dimension="c:PenaltyOrFineAxis"><c:d>2</c:d></xbrldi:typedMember></xbrli:segment></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2024-04-01</xbrli:startDate><xbrli:endDate>2025-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+  <xbrli:unit id="INR"><xbrli:measure>iso4217:INR</xbrli:measure></xbrli:unit>
+  <xbrli:unit id="MtCO2e"><xbrli:measure>c:MtCO2e</xbrli:measure></xbrli:unit>
+  <xbrli:unit id="J"><xbrli:measure>c:J</xbrli:measure></xbrli:unit>
+  <xbrli:unit id="pure"><xbrli:measure>xbrli:pure</xbrli:measure></xbrli:unit>
+  <c:NSESymbol contextRef="DCY">tcs</c:NSESymbol>
+  <c:NameOfTheCompany contextRef="DCY">Test Company Limited</c:NameOfTheCompany>
+  <c:ReportingBoundary contextRef="DCY">Standalone</c:ReportingBoundary>
+  <c:DateOfStartOfFinancialYear contextRef="DCY">2024-04-01</c:DateOfStartOfFinancialYear>
+  <c:DateOfEndOfFinancialYear contextRef="DCY">2025-03-31</c:DateOfEndOfFinancialYear>
+  <c:DateOfStartOfPreviousYear contextRef="DCY">2023-04-01</c:DateOfStartOfPreviousYear>
+  <c:DateOfEndOfPreviousYear contextRef="DCY">2024-03-31</c:DateOfEndOfPreviousYear>
+  <c:Turnover contextRef="DCY" unitRef="INR">50000000000</c:Turnover>
+  <c:Turnover contextRef="DPY" unitRef="INR">40000000000</c:Turnover>
+  <c:Scope1 contextRef="DCY" unitRef="MtCO2e">1200</c:Scope1>
+  <c:Scope1 contextRef="DPY" unitRef="MtCO2e">1100</c:Scope1>
+  <c:Energy contextRef="DCY" unitRef="J">999</c:Energy>
+  <c:Headcount contextRef="EmpF" unitRef="pure">300</c:Headcount>
+  <c:Headcount contextRef="WrkF" unitRef="pure">200</c:Headcount>
+  <c:Ltifr contextRef="EmpAll" unitRef="pure">0.2</c:Ltifr>
+  <c:Ltifr contextRef="WrkAll" unitRef="pure">0.9</c:Ltifr>
+  <c:Fine contextRef="Fine1" unitRef="INR">250000</c:Fine>
+  <c:Fine contextRef="Fine2" unitRef="INR">0</c:Fine>
+  <c:Attrition contextRef="DCY" unitRef="pure">0.12</c:Attrition>
 </xbrli:xbrl>"""
 
+TEST_MAPPING = {
+    "assurance": {"element": "AssuranceLevel"},
+    "unitNotes": {"MtCO2e": {"as": "tCO2e", "why": "BRSR: metric tonnes"}, "J": {"reject": True, "why": "implausible"}},
+    "fields": {
+        "revenueCr": {"element": "Turnover", "verified": True, "currentYearOnly": True},
+        "scope1Emissions": {"element": "Scope1", "verified": True},
+        "energyTotal": {"element": "Energy", "verified": True},
+        "employeesWomen": {"verified": True, "currentYearOnly": True, "sum": [
+            {"element": "Headcount", "dims": {"GenderAxis": "FemaleMember", "KindAxis": "EmployeesMember"}},
+            {"element": "Headcount", "dims": {"GenderAxis": "FemaleMember", "KindAxis": "WorkersMember"}}]},
+        "ltifr": {"verified": True, "max": [{"element": "Ltifr", "dims": {"KindAxis": "EmployeesMember"}},
+                                            {"element": "Ltifr", "dims": {"KindAxis": "WorkersMember"}}]},
+        "finesPenalties": {"verified": True, "currentYearOnly": True,
+                           "countRows": {"element": "Fine", "axis": "PenaltyOrFineAxis"}},
+        "turnoverRate": {"element": "Attrition", "scale": 100, "verified": True},
+        "dataBreaches": {"element": "Breaches", "verified": False},
+    }}
 
-def test_xbrl_inspect_and_only_verified_mappings_are_read(tmp_path):
+
+def test_brsr_xbrl_extract(tmp_path):
     f = tmp_path / "filing.xml"
     f.write_text(XBRL, encoding="utf-8")
-    info = ingest.inspect_xbrl(f)
-    assert len(info["facts"]) == 3 and info["contexts"]["CY_Plant"]["dimensional"]
-    unverified = {"fields": {"energyTotal": {"element": "TotalEnergy", "unit": "GJ", "verified": False}}}
-    rec, _ = ingest.xbrl_record(f, "TCS", "FY25", date(2025, 3, 31), unverified, M)
-    assert rec["raw"] == {}
-    verified = {"fields": {"energyTotal": {"element": "TotalEnergy", "unit": "GJ", "verified": True}}}
-    rec, notes = ingest.xbrl_record(f, "TCS", "FY25", date(2025, 3, 31), verified, M)
-    assert rec["raw"] == {"energyTotal": 1200} and notes == []  # current year, company-wide context only
+    x = brsr_xbrl.extract(f, TEST_MAPPING, M)
+    assert x["identity"]["NSESymbol"] == "tcs" and x["periodEnd"] == date(2025, 3, 31) and x["periodMonths"] == 12
+    raw = x["raw"]
+    assert raw["revenueCr"] == pytest.approx(5000)          # ₹5,000 crore
+    assert raw["scope1Emissions"] == pytest.approx(1200)    # MtCO2e in BRSR = metric tonnes, NOT megatonnes
+    assert "energyTotal" not in raw and any("rejected" in p for p in x["problems"])  # unit J refused
+    assert raw["employeesWomen"] == 500                     # dimensional facts summed, exact dims only
+    assert raw["ltifr"] == pytest.approx(0.9)               # the higher of employees / workers
+    assert raw["finesPenalties"] == 1                       # the zero-amount placeholder row is not counted
+    assert raw["turnoverRate"] == pytest.approx(12)         # fraction → percent
+    assert "dataBreaches" not in raw                        # unverified rule is never read
+    assert x["previousRaw"] == {"scope1Emissions": pytest.approx(1100)}  # revenue is current-year only
+    assert x["assurance"] == "none"                         # no assurance statement in the filing
 
 
-def test_shipped_mapping_has_no_guessed_elements():
+def test_resolve_revenue_scale_rule():
+    assert resolve_revenue(5000, 5e10, 4800)[0] == 5000
+    # crore figure filed under a rupee tag: accepted only when the annual statements confirm it
+    v, basis, issue = resolve_revenue(0.0136592, 136592, 150000)
+    assert v == 136592 and "confirmed" in basis and issue
+    v, basis, issue = resolve_revenue(0.0324931, 324931, 32000)  # 10× off: not trusted
+    assert v == 32000 and "statements" in basis and issue
+    assert resolve_revenue(0.01, 100000, None)[0] is None
+    assert resolve_revenue(None, None, 900)[0] == 900
+
+
+def test_reporting_cycle_groups_calendar_year_reporters_with_april_march():
+    assert reporting_cycle(date(2026, 3, 31), "FY26") == "FY26"
+    assert reporting_cycle(date(2025, 12, 31), "FY25") == "FY26"   # Jan–Dec 2025 filed in the FY26 cycle
+    assert reporting_cycle(date(2025, 3, 31), "FY25") == "FY25"
+    assert reporting_cycle(None, "FY24") == "FY24"
+
+
+def test_match_symbol_uses_symbol_then_exact_name():
+    names = {"TCS": "Tata Consultancy Services Limited", "VBL": "Varun Beverages Limited"}
+    assert match_symbol({"NSESymbol": "tcs"}, names) == "TCS"
+    assert match_symbol({"NameOfTheCompany": "VARUN BEVERAGES LTD."}, names) == "VBL"
+    assert match_symbol({"NameOfTheCompany": "Varun Foods Limited"}, names) is None
+    assert match_symbol({}, names) is None
+
+
+def test_shipped_mapping_is_complete_and_verified():
     m = ingest.load_mapping()
-    assert all(v is None for v in m["fields"].values())
+    assert "independentDirectors" not in m["fields"] and "independentDirectors" in m["notAvailable"]
+    raw_fields = set(M["rawFields"])
+    assert set(m["fields"]) <= raw_fields
+    for name, rule in m["fields"].items():
+        assert rule["verified"] is True, name
+        assert any(k in rule for k in ("element", "sum", "max", "countRows")), name
+    assert m["unitNotes"]["MtCO2e"]["as"] == "tCO2e" and m["unitNotes"]["J"]["reject"] is True
 
 
 def test_methodology_endpoint(client, auth):
     assert client.get("/ml/esg/methodology").status_code == 401
     body = client.get("/ml/esg/methodology", headers=auth).json()
-    assert body["esg"]["version"] == "esg-v1.0" and body["financialQuality"]["weights"]["profitability"] == 0.35
+    assert body["esg"]["version"] == "esg-v1.1" and body["financialQuality"]["weights"]["profitability"] == 0.35

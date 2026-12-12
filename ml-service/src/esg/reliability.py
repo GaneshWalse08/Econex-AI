@@ -55,10 +55,44 @@ def unit_outliers(companies: list[dict], z_limit: float, min_n: int = 5) -> dict
     return flagged
 
 
+def headcount_floor_checks(raw: dict, indicators: dict, floors: dict) -> tuple[int, list[tuple[str, list[str], str]]]:
+    """(checks applied, [(field, excluded indicator keys, plain message)]) for values impossible for
+    the company's own headcount."""
+    staff = raw.get("employeesTotal")
+    if not staff or staff <= 0:
+        return 0, []
+    checked, out = 0, []
+    for field, f in floors.items():
+        if field.startswith("_"):
+            continue
+        if field == "scope1And2":
+            if raw.get("scope1Emissions") is None or raw.get("scope2Emissions") is None:
+                continue
+            value = raw["scope1Emissions"] + raw["scope2Emissions"]
+            rs = indicators.get("renewableShare")
+            if rs is None or rs >= f.get("onlyIfRenewableShareBelow", 0):
+                continue
+            name = "Scope 1 + 2 emissions"
+        else:
+            value = raw.get(field)
+            if value is None:
+                continue
+            name = field
+        checked += 1
+        per = value / staff
+        if per < f["perEmployee"]:
+            out.append((field, f["excludes"],
+                        f"{name}: {value:,.2f} {f['unit']} for {staff:,.0f} employees is {per:.3g} {f['unit']} per person per "
+                        f"year; {f['why']}. Probably a unit mistake or 'not measured' filed as zero, so it is left out of the "
+                        "ESG score until checked."))
+    return checked, out
+
+
 def assess(company: dict, method: dict, today: date, previous: dict | None, outliers: list[str] | None,
            unit_checked: bool) -> dict:
-    """company: {symbol, periodEnd(date), raw, indicators, assurance, sourceType}.
-    previous: the same company's indicators for the previous fiscal year, if stored."""
+    """company: {symbol, periodEnd(date), raw, indicators, assurance, sourceType, extraIssues?}.
+    previous: the same company's RAW reported values for the previous year (absolute amounts, so a
+    change of revenue basis between years cannot fake a jump)."""
     cfg = method["reliability"]
     sub: dict[str, float | None] = {}
     issues: list[dict] = []
@@ -92,7 +126,8 @@ def assess(company: dict, method: dict, today: date, previous: dict | None, outl
         for k in flagged:
             issues.append({"type": "unit", "severity": "warning",
                            "message": f"{k} is far outside the range of other companies. It may be a unit mistake "
-                                      "(e.g. kWh written as GJ) or a genuinely unusual business. Check the source page."})
+                                      "(e.g. kWh written as GJ) or a genuinely unusual business. Until it is checked, it is left out of "
+                                      "the ESG score (it counts as not disclosed) rather than ranked as best or worst."})
     else:
         sub["unitConsistency"] = None
 
@@ -100,29 +135,48 @@ def assess(company: dict, method: dict, today: date, previous: dict | None, outl
     sub["internalConsistency"] = 100.0 * (1 - len(problems) / applied) if applied else None
     issues += [{"type": "inconsistent", "severity": "warning", "message": m} for m in problems]
 
+    floor_checked, floors = headcount_floor_checks(company["raw"], company["indicators"], cfg.get("headcountFloors", {}))
+    labels = method.get("rawFields", {})
+    for field, _, msg in floors:
+        label = labels.get(field, {}).get("label")
+        issues.append({"type": "implausible", "severity": "warning", "field": field,
+                       "message": msg.replace(f"{field}:", f"{label}:", 1) if label else msg})
+    excluded = sorted({k for _, keys, _ in floors for k in keys})
+
+    compared, jumps = floor_checked, []
     if previous:
-        compared, jumps = 0, []
         f = cfg["plausibilityJumpFactor"]
-        for k, v in company["indicators"].items():
+        for k, v in company["raw"].items():
+            if k == "revenueCr":
+                continue
             pv = previous.get(k)
             if v is None or pv is None or v <= 0 or pv <= 0:
                 continue
             compared += 1
             if v / pv > f or pv / v > f:
                 jumps.append(k)
-        sub["plausibility"] = 100.0 * (1 - len(jumps) / compared) if compared else None
-        for k in jumps:
-            issues.append({"type": "jump", "severity": "warning",
-                           "message": f"{k} changed by more than {f}× versus the previous year. This can be real (a merger, "
-                                      "a new plant) or a reporting change. Check the report's explanation."})
-    else:
-        sub["plausibility"] = None
+    sub["plausibility"] = 100.0 * (1 - (len(jumps) + len(floors)) / compared) if compared else None
+    for k in jumps:
+        name = labels.get(k, {}).get("label", k)
+        issues.append({"type": "jump", "severity": "warning", "field": k,
+                       "message": f"{name}: changed by more than {cfg['plausibilityJumpFactor']}× versus the previous year. "
+                                  "This can be real (a merger, a new plant) or a reporting change. Check the report's explanation."})
+
+    issues += company.get("extraIssues") or []
 
     sub["sourceType"] = float(cfg["sourceTypeScores"].get(company.get("sourceType") or "manual", 80))
 
     w = cfg["weights"]
     avail = {k: v for k, v in sub.items() if v is not None}
     overall = sum(w[k] * v for k, v in avail.items()) / sum(w[k] for k in avail)
+    # A company with a number we had to leave out as a probable error cannot be "High" (lean on it).
+    cap = cfg.get("capWhenExcluded")
+    excluded = sorted(set(excluded) | set(outliers or []))
+    if cap is not None and excluded and overall > cap:
+        overall = cap
+        issues.append({"type": "capped", "severity": "info",
+                       "message": f"Reliability is capped at {cap:g} because {len(excluded)} reported item(s) had to be left "
+                                  "out of the score as probable errors."})
     band = "High" if overall >= 75 else "Medium" if overall >= 50 else "Low"
     return {
         "reliabilityScore": round(overall, 1),
@@ -130,6 +184,7 @@ def assess(company: dict, method: dict, today: date, previous: dict | None, outl
         "subScores": {k: None if v is None else round(v, 1) for k, v in sub.items()},
         "notComputed": [k for k, v in sub.items() if v is None],
         "issues": issues,
+        "excludedIndicators": excluded,
         "freshnessFactor": None if sub["freshness"] is None else round(sub["freshness"] / 100, 3),
         "assessedAt": datetime.now(timezone.utc),
     }

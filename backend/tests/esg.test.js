@@ -13,7 +13,7 @@ const pillars = (e, s, g) => ({
   E: { raw: e, adjusted: e, completeness: 1 }, S: { raw: s, adjusted: s, completeness: 1 }, G: { raw: g, adjusted: g, completeness: 1 },
 });
 const score = (symbol, sector, esgScore, extra = {}) => ({
-  symbol, fiscalYear: 'FY25', methodologyVersion: 'esg-v1.0', sector, periodEnd: new Date('2025-03-31'), isLatest: true,
+  symbol, fiscalYear: 'FY25', methodologyVersion: 'esg-v1.1', sector, periodEnd: new Date('2025-03-31'), isLatest: true,
   rated: esgScore !== null, esgScore, completeness: 0.9, confidence: 0.8, reliabilityScore: 80, computedAt,
   pillars: pillars(esgScore ?? 50, 50, 50), indicatorScores: [{ key: 'ghgIntensity', percentile: 70 }], indicators: { ghgIntensity: 1 },
   ...extra,
@@ -69,7 +69,7 @@ describe('ESG endpoints', () => {
     expect(res.body.data.items[0]).toMatchObject({ esgScore: 71.2, name: 'Tata Consultancy Services' });
     expect(res.body.data.items[0].indicatorScores).toBeUndefined();
     expect(res.body.data.coverage).toMatchObject({ universe: 4, withData: 3, rated: 2 });
-    expect(res.body.meta).toMatchObject({ methodologyVersion: 'esg-v1.0', freshness: 'ANNUAL' });
+    expect(res.body.meta).toMatchObject({ methodologyVersion: 'esg-v1.1', freshness: 'ANNUAL' });
   });
 
   test('rankings filter by sector and rated, sort ascending, validate input', async () => {
@@ -104,9 +104,9 @@ describe('ESG endpoints', () => {
   });
 
   test('methodology is proxied from the ML service and degrades to 503', async () => {
-    jest.spyOn(mlHttp, 'request').mockResolvedValueOnce({ data: { esg: { version: 'esg-v1.0' } } });
+    jest.spyOn(mlHttp, 'request').mockResolvedValueOnce({ data: { esg: { version: 'esg-v1.1' } } });
     const res = await request(app).get('/api/esg/methodology').set('Cookie', cookie);
-    expect(res.body.data.esg.version).toBe('esg-v1.0');
+    expect(res.body.data.esg.version).toBe('esg-v1.1');
     clearMemoryCache();
     jest.spyOn(mlHttp, 'request').mockRejectedValueOnce(new Error('ECONNREFUSED'));
     expect((await request(app).get('/api/esg/methodology').set('Cookie', cookie)).status).toBe(503);

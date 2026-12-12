@@ -9,7 +9,7 @@ import { getOrSet } from '../utils/cache.js';
  * comparisons) but are not mixed into one ranking. Keep in step with
  * ml-service/config/esg_methodology.json (the /methodology endpoint reports the live config).
  */
-export const ESG_VERSION = 'esg-v1.0';
+export const ESG_VERSION = 'esg-v1.1';
 const SOURCE_LABEL = 'Company BRSR filings (SEBI Business Responsibility and Sustainability Report)';
 const TTL = 24 * 3600;
 

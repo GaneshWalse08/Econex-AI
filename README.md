@@ -26,7 +26,7 @@ ECONEX AI combines Indian equity market data, transparent ESG scoring from SEBI 
 | 0 Research & architecture | ✅ Done ([blueprint](docs/blueprint/00-INDEX.md), [report](docs/phase-reports/PHASE-0-research-and-architecture.md)) |
 | 1 Foundation | ✅ Done ([report](docs/phase-reports/PHASE-1-foundation.md)) |
 | 2 Market intelligence | ✅ Done ([report](docs/phase-reports/PHASE-2-market-intelligence.md), [datasheet](docs/datasets/D1-D2-market-data.md)) |
-| 3 ESG intelligence | 🟡 Built and tested; waiting for real BRSR reports before ESG scores go live ([report](docs/phase-reports/PHASE-3-esg-intelligence.md), [datasheet](docs/datasets/D3-financial-statements.md)) |
+| 3 ESG intelligence | ✅ Done: 115 companies scored from real BRSR filings, with separate data reliability ([report](docs/phase-reports/PHASE-3-esg-intelligence.md), datasheets [D3](docs/datasets/D3-financial-statements.md), [D4](docs/datasets/D4-brsr-esg.md)) |
 | 4–10 | Planned — see [roadmap](docs/blueprint/12-roadmap-feasibility-sequence.md) |
 
 ## Quick start (local, without Docker)

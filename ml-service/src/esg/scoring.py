@@ -72,10 +72,14 @@ def _peer_median(values: dict[str, float], sector_of: dict[str, str], sym: str, 
 
 
 def score_year(companies: list[dict], method: dict, freshness: dict[str, float] | None = None) -> dict[str, dict]:
-    """companies: [{symbol, sector, indicators, assurance}] for ONE fiscal year.
+    """companies: [{symbol, sector, indicators, assurance, excluded?}] for ONE reporting cycle.
+    excluded: indicator keys flagged as a probable unit/reporting error. They are NOT scored (a wrong
+    unit must not become "best in class") and count as missing for completeness.
     freshness: {symbol: 0..1} from reliability. Returns {symbol: score document body}."""
     freshness = freshness or {}
-    ind_scores, groups = indicator_scores(companies, method)
+    scoring = [{**c, "indicators": {k: (None if k in (c.get("excluded") or ()) else v) for k, v in c["indicators"].items()}}
+               for c in companies]
+    ind_scores, groups = indicator_scores(scoring, method)
     by_pillar = {p: [i for i in method["indicators"] if i["pillar"] == p] for p in method["pillarWeights"]}
     sector_of = {c["symbol"]: c.get("sector") for c in companies}
 
@@ -132,12 +136,15 @@ def score_year(companies: list[dict], method: dict, freshness: dict[str, float] 
             "controversyDeduction": deduction,
             "indicatorScores": drivers,
             "missingIndicators": [i["key"] for i in method["indicators"] if c["indicators"].get(i["key"]) is None],
+            "excludedIndicators": [k for k in (c.get("excluded") or []) if c["indicators"].get(k) is not None],
             # disclosed, but fewer than 2 companies disclosed it, so there is nobody to compare with
             "unscoredIndicators": [i["key"] for i in method["indicators"]
-                                   if c["indicators"].get(i["key"]) is not None and sym not in ind_scores[i["key"]]],
+                                   if c["indicators"].get(i["key"]) is not None and sym not in ind_scores[i["key"]]
+                                   and i["key"] not in (c.get("excluded") or [])],
             "peerCount": len(companies),
         }
-    rated_syms = sorted((s for s in out if out[s]["rated"]), key=lambda s: -out[s]["esgScore"])
+    # ties broken by symbol, exactly as the API sorts, so the rank column and the row order agree
+    rated_syms = sorted((s for s in out if out[s]["rated"]), key=lambda s: (-out[s]["esgScore"], s))
     for rank, s in enumerate(rated_syms, 1):
         out[s]["rank"] = rank
         out[s]["rankOf"] = len(rated_syms)
