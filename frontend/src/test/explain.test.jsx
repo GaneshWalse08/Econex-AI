@@ -59,14 +59,14 @@ describe('readings: plain sentences from current numbers', () => {
         bbUpper: 1330, bbLower: 1262, rsi14: 39.89, macd: -5.2, signal: -3.1, drawdownPct: -19.75 },
     ];
     const last = rows.at(-1);
-    expect(rangeReading('1Y', rows)).toBe('You are looking at the last 1 year: from 11 Dec 2025 to 11 Dec 2026 (3 trading days). Each candle is one trading day.');
+    expect(rangeReading('1Y', rows)).toBe('You are looking at the last 1 year: from 11 Dec 2025 to 11 Dec 2026 (3 trading days). Each point on the line is one day’s closing price.');
     expect(trendReading(rows)).toBe('In this period the price went down from ₹1,537.80 to ₹1,284.70 (−16.46%). Its highest closing price was ₹1,611.80 on 1 Jun 2026, and its lowest was ₹1,284.70 on 11 Dec 2026.');
-    expect(ohlcReading(last)).toBe('On 11 Dec 2026, one share started the day at ₹1,274.00 (O = Open), went as high as ₹1,291.00 (H = High), as low as ₹1,269.00 (L = Low), and finished at ₹1,284.70 (C = Close). It finished higher than it started, so that day’s candle is green. 1.38 Cr shares were traded (Vol).');
-    expect(smaReading(last, 50)).toBe('SMA 50 = ₹1,273.08. This is the average closing price of the last 50 trading days (about 2½ months). Today’s price (₹1,284.70) is 0.91% above this line. So today’s price is higher than its average over roughly the last 2½ months.');
+    expect(ohlcReading(last)).toBe('On 11 Dec 2026, one share started the day at ₹1,274.00 (O = Open), went as high as ₹1,291.00 (H = High), as low as ₹1,269.00 (L = Low), and finished at ₹1,284.70 (C = Close). It finished higher than it started. 1.38 Cr shares were traded (Vol).');
+    expect(smaReading(last, 50)).toBe('50 DMA = ₹1,273.08. This is the average closing price of the last 50 trading days (about 2½ months). Today’s price (₹1,284.70) is 0.91% above this line. So today’s price is higher than its average over roughly the last 2½ months.');
     expect(smaReading(last, 200)).toMatch(/is 2\.42% below this line\. So today’s price is lower than its average/);
-    expect(smaReading({ close: 10 }, 200)).toBe('SMA 200: not enough price history yet to work out a 200-day average.');
+    expect(smaReading({ close: 10 }, 200)).toBe('200 DMA: not enough price history yet to work out a 200-day average.');
     expect(smaSummary(last)).toMatch(/^The price is above some average lines and below others/);
-    expect(smaSummary({ close: 10, sma20: 5, sma50: 6, sma200: 7 })).toMatch(/ABOVE all its average lines/);
+    expect(smaSummary({ close: 10, sma50: 6, sma200: 7 })).toMatch(/ABOVE all its average lines/);
     expect(bollingerReading(last)).toBe('Bollinger bands: the recent “normal range” is ₹1,262.00 to ₹1,330.00. Today’s price (₹1,284.70) is comfortably inside the range.');
     expect(rsiReading(last)).toBe('RSI is 39.9: normal (between 30 and 70). The price has not been rising or falling unusually fast.');
     expect(macdReading(last)).toMatch(/blue line \(−5\.2\) is below the orange line \(−3\.1\): the recent upward push has been fading/);

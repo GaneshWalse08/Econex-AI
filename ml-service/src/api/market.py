@@ -91,7 +91,7 @@ def _jsonable(obj):
 
 class TechnicalsRequest(BaseModel):
     symbol: str = Field(min_length=1, max_length=30, pattern=r"^[A-Za-z0-9&^._-]+$")
-    range: Literal["1M", "3M", "6M", "1Y", "3Y", "5Y", "MAX"] = "1Y"
+    range: Literal["1M", "3M", "6M", "1Y", "3Y", "5Y", "10Y", "MAX"] = "1Y"
 
 
 def get_price_loader():

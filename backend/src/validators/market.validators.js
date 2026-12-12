@@ -15,11 +15,11 @@ export const listStocksQuery = z.object({
 });
 
 export const historyQuery = z.object({
-  range: z.enum(['1W', '1M', '3M', '6M', '1Y', '3Y', '5Y', 'MAX']).default('1Y'),
+  range: z.enum(['1W', '1M', '3M', '6M', '1Y', '3Y', '5Y', '10Y', 'MAX']).default('1Y'),
 });
 
 export const technicalsQuery = z.object({
-  range: z.enum(['1M', '3M', '6M', '1Y', '3Y', '5Y', 'MAX']).default('1Y'),
+  range: z.enum(['1M', '3M', '6M', '1Y', '3Y', '5Y', '10Y', 'MAX']).default('1Y'),
 });
 
 export const limitQuery = z.object({ limit: z.coerce.number().int().min(1).max(10).default(10) });

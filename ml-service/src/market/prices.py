@@ -6,7 +6,7 @@ from pymongo.database import Database
 
 from src.core import db as dbm
 
-RANGE_DAYS = {"1M": 31, "3M": 92, "6M": 183, "1Y": 366, "3Y": 3 * 366, "5Y": 5 * 366, "MAX": None}
+RANGE_DAYS = {"1M": 31, "3M": 92, "6M": 183, "1Y": 366, "3Y": 3 * 366, "5Y": 5 * 366, "10Y": 10 * 366, "MAX": None}
 WARMUP_BARS_DAYS = 420  # ≈ 290 trading days: enough for SMA200 + MACD before the visible range
 
 

@@ -2,9 +2,10 @@ import { ArrowLeft, ExternalLink, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DrawdownChart, MacdChart, RsiChart } from '../../charts/IndicatorCharts.jsx';
-import PriceChart from '../../charts/PriceChart.jsx';
+import PriceChart, { DEFAULT_LAYERS } from '../../charts/PriceChart.jsx';
 import ReturnsBars from '../../charts/ReturnsBars.jsx';
 import FinancialStatements from '../../components/company/FinancialStatements.jsx';
+import InfoTip from '../../components/company/InfoTip.jsx';
 import KeyPoints from '../../components/company/KeyPoints.jsx';
 import KeyRatios from '../../components/company/KeyRatios.jsx';
 import PeerTable from '../../components/company/PeerTable.jsx';
@@ -27,7 +28,8 @@ import { useLiveResource } from '../../hooks/useLiveResource.js';
 import { stockService } from '../../services/stock.service.js';
 import { formatNumber, formatPct, formatPrice } from '../../utils/format.js';
 
-const RANGES = ['1M', '3M', '6M', '1Y', '3Y', '5Y', 'MAX'];
+const RANGES = ['1M', '6M', '1Y', '3Y', '5Y', '10Y', 'MAX'];
+const RANGE_LABEL = { '1Y': '1Yr', '3Y': '3Yr', '5Y': '5Yr', '10Y': '10Yr', MAX: 'Max' };
 
 /** Technicals, with a fallback to plain stored history if the ML service is unavailable. */
 async function loadChart(symbol, range) {
@@ -64,6 +66,7 @@ export default function StockDetailsPage() {
   const { symbol: raw } = useParams();
   const symbol = decodeURIComponent(raw ?? '').toUpperCase();
   const [range, setRange] = useState('1Y');
+  const [layers, setLayers] = useState(DEFAULT_LAYERS);
   const [keyPointsOpen, setKeyPointsOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const overview = useLiveResource(() => stockService.overview(symbol), [symbol]);
@@ -136,19 +139,26 @@ export default function StockDetailsPage() {
       <KeyPoints symbol={symbol} name={name} open={keyPointsOpen} onClose={() => setKeyPointsOpen(false)} />
 
       <Card id="chart" className="scroll-mt-24">
-        <CardHeader
-          title="Share price"
-          subtitle={move ? `${RANGE_WORDS[range] ?? range}: ${formatPct(move.change * 100, 1)}${move.cagr != null ? ` · ${formatPct(move.cagr * 100, 1)} a year (CAGR)` : ''} · price only, dividends not included` : 'How the share price moved over time'}
-          explain="priceChart"
-          action={
-            <div className="flex gap-1 rounded-lg bg-ink-900 p-1" role="group" aria-label="Time range">
-              {RANGES.map((r) => (
-                <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} title={`Show ${RANGE_WORDS[r]}`}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium ${range === r ? 'bg-brand-500/15 text-brand-300' : 'text-slate-400 hover:text-slate-200'}`}>{r}</button>
-              ))}
+        <CardHeader title="Share price" subtitle="Price only; dividends are not included" explain="priceChart" />
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="flex rounded-lg border border-white/10 p-0.5" role="group" aria-label="Time range">
+            {RANGES.map((r) => (
+              <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} title={`Show ${RANGE_WORDS[r]}`}
+                className={`rounded-md px-3 py-1 text-xs font-medium ${range === r ? 'bg-brand-500/15 text-brand-300' : 'text-slate-400 hover:text-slate-200'}`}>{RANGE_LABEL[r] ?? r}</button>
+            ))}
+          </div>
+          {move && (
+            <div className="flex items-center gap-3 rounded-lg border border-white/10 px-3 py-1.5 text-xs tabular-nums" aria-label={`Change over ${RANGE_WORDS[range]}`}>
+              <span className={move.change >= 0 ? 'text-gain' : 'text-loss'}>{move.change >= 0 ? '▲' : '▼'} {formatPct(move.change * 100, 1)}</span>
+              {move.cagr != null && (
+                <span className="inline-flex items-center gap-1 border-l border-white/10 pl-3 text-slate-300">
+                  {formatPct(move.cagr * 100, 1)} <span className="text-[10px] uppercase tracking-wide text-slate-500">CAGR</span>
+                  <InfoTip title="CAGR" align="right">Compound annual growth rate: the steady yearly growth that would turn the first price of this range into today’s price, over {formatNumber(move.years, 1)} years.</InfoTip>
+                </span>
+              )}
             </div>
-          }
-        />
+          )}
+        </div>
         {chart.loading && <LoadingState label="Loading chart…" />}
         {chart.error && <ErrorState message={chart.error.message} onRetry={chart.reload} />}
         {!chart.loading && !chart.error && (
@@ -159,7 +169,7 @@ export default function StockDetailsPage() {
             {t?.dataQuality?.warning && (
               <p role="note" className="mb-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">Data-quality warning: {t.dataQuality.warning}</p>
             )}
-            <PriceChart rows={rows} />
+            <PriceChart rows={rows} layers={layers} onLayersChange={setLayers} />
             <ChartGuide rows={rows} range={range} hasIndicators={!!t} />
             {t && (
               <details className="mt-5 rounded-xl border border-white/5 bg-ink-900/40 px-4 py-3">

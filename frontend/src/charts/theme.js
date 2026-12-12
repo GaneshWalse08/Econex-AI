@@ -15,4 +15,5 @@ export const chartColors = {
   loss: '#d03a3c',
   neutralBand: 'rgba(148,163,184,0.55)',
   reference: 'rgba(148,163,184,0.35)',
+  volume: 'rgba(147,197,253,0.38)', // light tint of series 1: recessive bars behind the price line
 };

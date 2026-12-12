@@ -11,7 +11,7 @@ const KEY_STATS = 'yahoo_key_statistics';
 const OUR_STATEMENTS = 'econex_statements';
 const OUR_QUARTERS = 'econex_quarterly';
 
-const RANGE_DAYS = { '1W': 7, '1M': 31, '3M': 92, '6M': 183, '1Y': 366, '3Y': 3 * 366, '5Y': 5 * 366, MAX: null };
+const RANGE_DAYS = { '1W': 7, '1M': 31, '3M': 92, '6M': 183, '1Y': 366, '3Y': 3 * 366, '5Y': 5 * 366, '10Y': 10 * 366, MAX: null };
 
 /** Paginated, filterable list of universe stocks with their latest quote. */
 export async function listStocks({ search, sector, sort, order, page, limit }) {

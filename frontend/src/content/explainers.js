@@ -211,7 +211,8 @@ export const EXPLAINERS = {
     example: '₹500.00 ▲ +10.00 (+2.04%) would mean one share costs ₹500, which is ₹10 more than at the previous close.',
   },
   priceChart: {
-    what: 'This chart shows how the share price moved over time. Each small bar is one trading day. Read the guide below the chart to understand every line and number.',
+    what: 'The line is the share price at the end of each trading day; the light bars behind it are how many shares were traded that day. Use the buttons to choose how far back to look, and the tick boxes under the chart to add the 50- and 200-day averages.',
+    example: '▲ +50% with 8.4% CAGR on 5Yr = the price rose 50% in five years, which is like growing 8.4% every year.',
   },
   rsiChart: {
     what: 'RSI is a 0–100 score of how fast the price has been moving lately.',

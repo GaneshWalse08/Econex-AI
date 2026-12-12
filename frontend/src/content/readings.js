@@ -125,12 +125,12 @@ export function riskReading(risk) {
 
 export const RANGE_WORDS = {
   '1M': 'the last 1 month', '3M': 'the last 3 months', '6M': 'the last 6 months', '1Y': 'the last 1 year',
-  '3Y': 'the last 3 years', '5Y': 'the last 5 years', MAX: 'all the price history we have',
+  '3Y': 'the last 3 years', '5Y': 'the last 5 years', '10Y': 'the last 10 years', MAX: 'all the price history we have',
 };
 
 export function rangeReading(range, rows) {
   if (!rows?.length) return null;
-  return `You are looking at ${RANGE_WORDS[range] ?? range}: from ${day(rows[0].date)} to ${day(rows.at(-1).date)} (${rows.length} trading days). Each candle is one trading day.`;
+  return `You are looking at ${RANGE_WORDS[range] ?? range}: from ${day(rows[0].date)} to ${day(rows.at(-1).date)} (${rows.length} trading days). Each point on the line is one day’s closing price.`;
 }
 
 export function trendReading(rows) {
@@ -147,8 +147,8 @@ export function trendReading(rows) {
 export function ohlcReading(row) {
   if (!row || ![row.open, row.high, row.low, row.close].every(isNum)) return null;
   const diff = row.close - row.open;
-  const candle = diff > 0 ? 'It finished higher than it started, so that day’s candle is green.'
-    : diff < 0 ? 'It finished lower than it started, so that day’s candle is red.'
+  const candle = diff > 0 ? 'It finished higher than it started.'
+    : diff < 0 ? 'It finished lower than it started.'
       : 'It finished where it started.';
   const vol = isNum(row.volume) ? ` ${formatIndianCompact(row.volume)} shares were traded (Vol).` : '';
   return `On ${day(row.date)}, one share started the day at ${rupees(row.open)} (O = Open), went as high as ${rupees(row.high)} (H = High), as low as ${rupees(row.low)} (L = Low), and finished at ${rupees(row.close)} (C = Close). ${candle}${vol}`;
@@ -158,18 +158,18 @@ const SMA_SPAN = { 20: '1 month', 50: '2½ months', 200: '10 months' };
 
 export function smaReading(row, n) {
   const v = row?.[`sma${n}`];
-  if (!isNum(v)) return `SMA ${n}: not enough price history yet to work out a ${n}-day average.`;
+  if (!isNum(v)) return `${n} DMA: not enough price history yet to work out a ${n}-day average.`;
   if (!isNum(row.close)) return null;
   const pct = (row.close / v - 1) * 100;
   const rel = Math.abs(pct) < 0.1 ? 'almost exactly at' : `${absPct(pct)} ${pct > 0 ? 'above' : 'below'}`;
   const meaning = Math.abs(pct) < 0.1 ? '' : pct > 0
     ? ` So today’s price is higher than its average over roughly the last ${SMA_SPAN[n]}.`
     : ` So today’s price is lower than its average over roughly the last ${SMA_SPAN[n]}.`;
-  return `SMA ${n} = ${rupees(v)}. This is the average closing price of the last ${n} trading days (about ${SMA_SPAN[n]}). Today’s price (${rupees(row.close)}) is ${rel} this line.${meaning}`;
+  return `${n} DMA = ${rupees(v)}. This is the average closing price of the last ${n} trading days (about ${SMA_SPAN[n]}). Today’s price (${rupees(row.close)}) is ${rel} this line.${meaning}`;
 }
 
 export function smaSummary(row) {
-  const ns = [20, 50, 200].filter((n) => isNum(row?.[`sma${n}`]));
+  const ns = [50, 200].filter((n) => isNum(row?.[`sma${n}`]));
   if (!isNum(row?.close) || ns.length < 2) return null;
   const above = ns.filter((n) => row.close > row[`sma${n}`]).length;
   if (above === ns.length) return 'The price is ABOVE all its average lines. That pattern usually describes a share that has been rising.';

@@ -1,38 +1,12 @@
 import { BookOpen } from 'lucide-react';
 import { chartColors } from '../../charts/theme.js';
 import {
-  bollingerReading, ohlcReading, RANGE_WORDS, rangeReading, smaReading, smaSummary, trendReading,
+  ohlcReading, RANGE_WORDS, rangeReading, smaReading, smaSummary, trendReading,
 } from '../../content/readings.js';
 import { useBeginnerMode } from '../../hooks/useBeginnerMode.js';
 
-const RANGE_ORDER = ['1M', '3M', '6M', '1Y', '3Y', '5Y', 'MAX'];
-const SMA_COLORS = { 20: chartColors.series[0], 50: chartColors.series[1], 200: chartColors.series[2] };
-
-/** Two labelled example candles: the single hardest thing for a beginner to read. */
-function CandleDiagram() {
-  const g = chartColors.gain;
-  const r = chartColors.loss;
-  const t = { fill: '#cbd5e1', fontSize: 10 };
-  return (
-    <svg viewBox="0 0 280 130" className="h-auto w-full max-w-[280px]" role="img"
-      aria-label="Example: a green candle where the price closed higher than it opened, and a red candle where it closed lower. The thin lines show the day's high and low.">
-      {/* green candle */}
-      <line x1="55" y1="12" x2="55" y2="112" stroke={g} strokeWidth="2" />
-      <rect x="43" y="32" width="24" height="58" rx="3" fill={g} />
-      <text x="72" y="14" {...t}>High (top of line)</text>
-      <text x="72" y="36" {...t}>Close (end of day)</text>
-      <text x="72" y="92" {...t}>Open (start of day)</text>
-      <text x="72" y="114" {...t}>Low (bottom of line)</text>
-      <text x="40" y="128" fill={g} fontSize="10">Green = up day</text>
-      {/* red candle */}
-      <line x1="225" y1="18" x2="225" y2="106" stroke={r} strokeWidth="2" />
-      <rect x="213" y="34" width="24" height="50" rx="3" fill={r} />
-      <text x="208" y="38" {...t} textAnchor="end">Open</text>
-      <text x="208" y="86" {...t} textAnchor="end">Close</text>
-      <text x="200" y="128" fill={r} fontSize="10">Red = down day</text>
-    </svg>
-  );
-}
+const RANGE_ORDER = ['1M', '6M', '1Y', '3Y', '5Y', '10Y', 'MAX'];
+const SMA_COLORS = { 50: chartColors.series[1], 200: chartColors.series[2] };
 
 function Section({ title, children }) {
   return (
@@ -53,7 +27,6 @@ export default function ChartGuide({ rows, range, hasIndicators }) {
   const last = rows?.at(-1);
   if (!last) return null;
   const summary = hasIndicators ? smaSummary(last) : null;
-  const bb = hasIndicators ? bollingerReading(last) : null;
 
   return (
     <details key={String(beginner)} open={beginner} className="mt-4 rounded-xl border border-sky-400/15 bg-sky-400/[0.04] p-4" data-testid="chart-guide">
@@ -66,7 +39,7 @@ export default function ChartGuide({ rows, range, hasIndicators }) {
           {trendReading(rows) && <p>{trendReading(rows)}</p>}
         </Section>
 
-        <Section title="2. The time buttons (1M, 3M, 6M, 1Y, 3Y, 5Y, MAX)">
+        <Section title="2. The time buttons (1M, 6M, 1Yr, 3Yr, 5Yr, 10Yr, Max)">
           <p>They choose how far back the chart goes. You are now on <span className="font-semibold text-sky-300">{range}</span>.</p>
           <ul className="space-y-0.5">
             {RANGE_ORDER.map((k) => (
@@ -75,24 +48,24 @@ export default function ChartGuide({ rows, range, hasIndicators }) {
               </li>
             ))}
           </ul>
-          <p className="text-slate-400">Short ranges show recent detail. Long ranges show the big picture.</p>
+          <p className="text-slate-400">Short ranges show recent detail. Long ranges show the big picture. The box next to the buttons shows how much the price changed over the range and, for a year or more, the yearly rate (CAGR).</p>
         </Section>
 
-        <Section title="3. Reading one candle (one day)">
-          <CandleDiagram />
-          <p className="text-slate-400">The thick part (body) is between the opening and closing price. The thin line shows the highest and lowest price of that day.</p>
+        <Section title="3. The line and the bars">
+          <p>The <span style={{ color: chartColors.series[0] }}>blue line</span> is the price of one share at the end of each trading day (right-hand scale, in ₹).</p>
+          <p>The light bars behind it are the <span className="text-slate-100">volume</span>: how many shares changed hands that day (left-hand scale; L = lakh, Cr = crore). A very tall bar marks an unusually busy day, often after news or results.</p>
         </Section>
 
-        <Section title="4. The numbers above the chart (O · H · L · C · Vol)">
+        <Section title="4. The numbers above the chart">
           {ohlcReading(last) && <p>{ohlcReading(last)}</p>}
-          <p className="text-slate-400">Move your mouse over the chart (or touch it) to see these numbers for any other day.</p>
+          <p className="text-slate-400">Move your mouse over the chart (or touch it) to see the price, averages and volume for any other day.</p>
         </Section>
 
         {hasIndicators && (
-          <Section title="5. The coloured lines (SMA 20, SMA 50, SMA 200)">
-            <p>SMA means “simple moving average”: the average price over the last few days. It smooths out the daily ups and downs so you can see the general direction. The number next to each SMA button is today’s value of that line.</p>
+          <Section title="5. 50 DMA and 200 DMA (tick boxes under the chart)">
+            <p>DMA means “day moving average”: the average closing price over the last 50 or 200 trading days. It smooths out the daily ups and downs so you can see the general direction. Tick a box to draw that line.</p>
             <ul className="space-y-1">
-              {[20, 50, 200].map((n) => (
+              {[50, 200].map((n) => (
                 <li key={n} className="flex gap-2">
                   <span className="mt-1.5 h-0.5 w-3 shrink-0 rounded" style={{ background: SMA_COLORS[n] }} aria-hidden />
                   <span>{smaReading(last, n)}</span>
@@ -100,23 +73,15 @@ export default function ChartGuide({ rows, range, hasIndicators }) {
               ))}
             </ul>
             {summary && <p className="font-medium text-slate-200">{summary}</p>}
-            <p className="text-slate-400">Click an SMA button above the chart to show or hide that line.</p>
           </Section>
         )}
 
-        {hasIndicators && (
-          <Section title="6. The dashed lines (Bollinger bands)">
-            <p>Turn them on with the “Bollinger bands” button. They draw a “normal high” and a “normal low” around the 20-day average. Most days the price stays between them. When prices get jumpy, the gap gets wider.</p>
-            {bb && <p>{bb}</p>}
-          </Section>
-        )}
-
-        <Section title={hasIndicators ? '7. Other things on the chart' : '5. Other things on the chart'}>
+        <Section title={hasIndicators ? '6. Other things on the chart' : '5. Other things on the chart'}>
           <ul className="ml-4 list-disc space-y-1">
-            <li>The bars at the very bottom show <span className="text-slate-100">volume</span>: how many shares were traded each day. Green bar = the price closed the same or higher than the day before; red = it closed lower.</li>
             <li>The coloured box on the right edge shows the <span className="text-slate-100">latest price</span>, and the dotted line across the chart marks the same price.</li>
-            <li>The numbers on the right side are prices in ₹; the dates run along the bottom.</li>
+            <li>Prices are on the right side, volume on the left side, and the dates run along the bottom.</li>
             <li>The small “TV” logo belongs to TradingView, the company that made the chart tool. It is not part of the data.</li>
+            <li>More tools (RSI, MACD, Bollinger bands, risk) are in “Technical details” below.</li>
           </ul>
         </Section>
       </div>
