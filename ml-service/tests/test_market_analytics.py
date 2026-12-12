@@ -80,3 +80,15 @@ def test_price_breaks_flags_demerger_style_drop_only():
     breaks = an.price_breaks(close)
     assert breaks == [{"date": "2025-10-14", "changePct": round((395.5 / 660.8 - 1) * 100, 2)}]
     assert an.price_breaks(close.iloc[:4]) == []
+
+
+def test_price_ranges_windows_dates_and_short_history():
+    idx = pd.date_range("2025-01-01", periods=400, freq="D")
+    high = pd.Series(range(100, 500), index=idx, dtype=float)
+    low = high - 5
+    low.iloc[10] = 1.0                                   # all-time low, more than a year ago
+    r = an.price_ranges(high, low)
+    assert r["1W"]["high"] == 499 and r["1W"]["highDate"] == idx[-1].date().isoformat()
+    assert r["52W"]["low"] == high.loc[idx[-1] - pd.Timedelta(days=365):].min() - 5
+    assert r["ALL"]["low"] == 1.0 and r["ALL"]["lowDate"] == idx[10].date().isoformat()
+    assert r["3Y"] is None and r["5Y"] is None           # longer than the history: not estimated

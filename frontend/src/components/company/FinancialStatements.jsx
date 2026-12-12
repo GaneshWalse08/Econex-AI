@@ -5,6 +5,7 @@ import {
 } from '../../content/statementRows.js';
 import { formatRatioPct } from '../../utils/format.js';
 import InfoTip from './InfoTip.jsx';
+import QuarterBars from './QuarterBars.jsx';
 import StatementTable from './StatementTable.jsx';
 import { monthYear, moneyUnit } from './format.js';
 
@@ -63,6 +64,7 @@ export default function FinancialStatements({ fin, meta, performance }) {
   return (
     <>
       <Section id="quarters" title="Quarterly results" subtitle={`Consolidated · ${unitNote}`} explain="quarterlyResults" footer={footer}>
+        {quarters.length > 0 && <QuarterBars quarters={quarters} financial={financial} unit={unit} />}
         {quarters.length ? (
           <StatementTable currency={fin.currency} caption="Quarterly results" unit={unit} highlightLast
             columns={quarters.map((q) => ({ key: q.periodEnd, label: monthYear(q.periodEnd), q }))}

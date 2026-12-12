@@ -1,14 +1,15 @@
 import { ArrowLeft, ExternalLink, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { DrawdownChart, MacdChart, RsiChart } from '../../charts/IndicatorCharts.jsx';
 import PriceChart, { DEFAULT_LAYERS } from '../../charts/PriceChart.jsx';
-import ReturnsBars from '../../charts/ReturnsBars.jsx';
 import FinancialStatements from '../../components/company/FinancialStatements.jsx';
 import InfoTip from '../../components/company/InfoTip.jsx';
 import KeyPoints from '../../components/company/KeyPoints.jsx';
 import KeyRatios from '../../components/company/KeyRatios.jsx';
 import PeerTable from '../../components/company/PeerTable.jsx';
+import PerformanceTiles from '../../components/company/PerformanceTiles.jsx';
+import PriceRanges from '../../components/company/PriceRanges.jsx';
+import RiskLevels from '../../components/company/RiskLevels.jsx';
 import ProsCons from '../../components/company/ProsCons.jsx';
 import SectionNav from '../../components/company/SectionNav.jsx';
 import Shareholding from '../../components/company/Shareholding.jsx';
@@ -23,7 +24,7 @@ import Term from '../../components/help/Term.jsx';
 import Change from '../../components/market/Change.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
-import { drawdownReading, macdReading, performanceReading, quoteReading, RANGE_WORDS, riskReading, rsiReading } from '../../content/readings.js';
+import { performanceReading, quoteReading, RANGE_WORDS, riskReading } from '../../content/readings.js';
 import { useLiveResource } from '../../hooks/useLiveResource.js';
 import { stockService } from '../../services/stock.service.js';
 import { formatNumber, formatPct, formatPrice } from '../../utils/format.js';
@@ -51,15 +52,6 @@ function rangeChange(rows) {
   const change = last.close / first.close - 1;
   const years = (new Date(last.date) - new Date(first.date)) / (365.25 * 86400000);
   return { change, cagr: years >= 0.99 ? (last.close / first.close) ** (1 / years) - 1 : null, years };
-}
-
-function Stat({ label, value, term, plain }) {
-  return (
-    <div className="flex justify-between gap-3 py-1.5 text-sm">
-      <dt className="text-slate-400">{term ? <Term k={term}>{label}</Term> : label}{plain && <span className="block text-[11px] text-slate-500">{plain}</span>}</dt>
-      <dd className="tabular-nums text-slate-100">{value}</dd>
-    </div>
-  );
 }
 
 export default function StockDetailsPage() {
@@ -172,41 +164,30 @@ export default function StockDetailsPage() {
             <PriceChart rows={rows} layers={layers} onLayersChange={setLayers} />
             <ChartGuide rows={rows} range={range} hasIndicators={!!t} />
             {t && (
-              <details className="mt-5 rounded-xl border border-white/5 bg-ink-900/40 px-4 py-3">
-                <summary className="cursor-pointer text-sm font-medium text-slate-200">Technical details: past returns, risk and indicators</summary>
-                <div className="mt-4 space-y-6">
-                  <div>
-                    <CardHeader title="Historical performance" subtitle="Growth of money invested earlier (dividends included)" explain="performance" reading={performanceReading(t.performance, t.risk)} />
-                    <ReturnsBars performance={t.performance} />
-                  </div>
-                  <div className="grid gap-6 lg:grid-cols-3">
-                    <div><RsiChart rows={rows} /><Explain id="rsiChart" reading={rsiReading(rows.at(-1))} spacing="mt-2" /></div>
-                    <div><MacdChart rows={rows} /><Explain id="macdChart" reading={macdReading(rows.at(-1))} spacing="mt-2" /></div>
-                    <div><DrawdownChart rows={rows} /><Explain id="drawdownChart" reading={drawdownReading(rows.at(-1))} spacing="mt-2" /></div>
-                  </div>
-                  <div className="grid gap-6 lg:grid-cols-2">
-                    <div>
-                      <CardHeader title="Risk & levels" explain="risk" reading={riskReading(t.risk)} />
-                      <dl className="divide-y divide-white/5">
-                        <Stat term="realisedVol" label="Volatility, last 1 year" value={t.risk.realizedVol1yPct != null ? `${formatNumber(t.risk.realizedVol1yPct)}%` : '—'} />
-                        <Stat term="drawdown" label="Max drawdown (1Y)" value={formatPct(t.risk.maxDrawdown1yPct)} />
-                        <Stat term="drawdown" label="Current drawdown" value={formatPct(t.risk.currentDrawdownPct)} />
-                        <Stat term="support" label="Support (estimate)" value={t.supportResistance.support.map(formatPrice).join(', ') || '—'} />
-                        <Stat term="resistance" label="Resistance (estimate)" value={t.supportResistance.resistance.map(formatPrice).join(', ') || '—'} />
-                      </dl>
-                      <p className="mt-2 text-[11px] text-slate-500">Support/resistance: {t.supportResistance.method}. Heuristic levels, not predictions.</p>
-                    </div>
-                    <div>
-                      <CardHeader title="What the indicators say now" subtitle="Latest readings in plain sentences. Not a prediction or advice." explain="signals" />
-                      <ul className="space-y-2">
-                        {t.signals.map((s) => (
-                          <li key={s.indicator} className="rounded-lg bg-ink-900/60 px-3 py-2 text-sm"><span className="font-medium text-slate-100">{s.indicator}</span> <span className="text-slate-300">{s.text}</span></li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </details>
+              <div className="mt-6 space-y-6">
+                <section className="border-t border-white/5 pt-5">
+                  <CardHeader title="Historical performance" subtitle="Total return over each period, dividends included, and the yearly rate (CAGR) for a year or more" explain="performance" reading={performanceReading(t.performance, t.risk)} />
+                  <PerformanceTiles performance={t.performance} />
+                </section>
+                <section className="border-t border-white/5 pt-5">
+                  <CardHeader title="Price ranges" subtitle="Today’s low and high, and the lowest and highest prices over past periods" explain="priceRanges" />
+                  <PriceRanges ranges={t.priceRanges} quote={quote} />
+                </section>
+                <section className="border-t border-white/5 pt-5">
+                  <CardHeader title="Risk & levels" subtitle="How bumpy the price has been, how far it has fallen, and nearby price levels" explain="risk" reading={riskReading(t.risk)} />
+                  <RiskLevels risk={t.risk} levels={t.supportResistance} now={quote?.last ?? t.lastClose} />
+                </section>
+                {t.signals?.length > 0 && (
+                  <section className="border-t border-white/5 pt-5">
+                    <CardHeader title="What the indicators say now" subtitle="Latest readings in plain sentences. Not a prediction or advice." explain="signals" />
+                    <ul className="grid gap-2 md:grid-cols-2">
+                      {t.signals.map((sg) => (
+                        <li key={sg.indicator} className="rounded-lg bg-ink-900/60 px-3 py-2 text-sm"><span className="font-medium text-slate-100">{sg.indicator}</span> <span className="text-slate-300">{sg.text}</span></li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
             )}
             <DataFooter meta={chart.data.meta} />
           </>

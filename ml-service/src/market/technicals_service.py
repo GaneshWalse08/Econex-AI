@@ -91,9 +91,12 @@ def build_technicals(prices: pd.DataFrame, visible_from) -> dict:
         "signals": describe_signals(close, last),
         "crossEvents": events,
         "supportResistance": ta.support_resistance(prices["high"], prices["low"], prices["close"]),
+        "priceRanges": analytics.price_ranges(prices["high"], prices["low"]),
         "performance": analytics.period_returns(prices["adjClose"] if "adjClose" in prices else prices["close"]),
         "risk": {
             "realizedVol20dPct": analytics.realized_vol(prices["close"], 20),
+            "atr14": _num(last["atr14"]),
+            "atr14Pct": _num(last["atr14"] / close * 100) if close else None,
             "realizedVol1yPct": analytics.realized_vol(prices["close"], min(252, len(prices) - 1)) if len(prices) > 30 else None,
             "maxDrawdown1yPct": _num(analytics.drawdown(window["close"]).min()) if len(window) else None,
             "currentDrawdownPct": _num(dd.iloc[-1]),

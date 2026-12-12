@@ -232,8 +232,9 @@ export const EXPLAINERS = {
     example: '1Y +10% means ₹10,000 invested one year ago would be about ₹11,000 today. Dividends (cash paid by the company) are included.',
     how: [
       '1W = 1 week, 1M = 1 month, 3M = 3 months, 6M = 6 months, 1Y = 1 year, 3Y = 3 years, 5Y = 5 years, MAX = since the first price in our data.',
-      'Green bar = money grew. Red bar = money shrank.',
-      'For 1 year or more, hover a bar to see the average yearly growth (CAGR).',
+      'Green ▲ = money grew. Red ▼ = money shrank.',
+      'For 1 year or more, the “a year” line is the average yearly growth (CAGR).',
+      '“₹10,000 →” shows what ₹10,000 invested at the start of that period would be worth today.',
     ],
     careful: 'Past results do not promise future results.',
   },
@@ -247,8 +248,20 @@ export const EXPLAINERS = {
     why: 'Two shares can give the same return while one is a calm ride and the other a roller-coaster. These numbers show which kind this is.',
     how: [
       'Volatility: bigger % = bigger daily jumps up and down.',
-      'Support = a recent “floor” price; resistance = a recent “ceiling” price. Both are rough guesses from past prices.',
+      'Average daily move: roughly how many rupees the price moves in a normal day.',
+      'Support = a recent “floor” price; resistance = a recent “ceiling” price. Both are rough guesses from past prices. The % shows how far each is from today’s price.',
     ],
+    careful: 'All of these describe the past. A share that was calm can become bumpy, and a support level can break.',
+  },
+  priceRanges: {
+    what: 'The lowest and highest price of the share today and over past periods, with the day each happened.',
+    example: 'Past 52 weeks: low ₹1,000 (Mar 2026), high ₹1,600 (Jul 2026), today ₹1,300 = today’s price is about halfway between them and 19% below the high.',
+    why: 'It shows quickly whether the share is near its recent top, its recent bottom, or somewhere in between.',
+    how: [
+      'The white dot on each line is today’s price. Left end = the period’s low, right end = its high.',
+      '“vs high” is how far today’s price is below that period’s highest price.',
+    ],
+    careful: 'Being near a low does not mean the price will bounce, and being near a high does not mean it will fall.',
   },
   keyStats: {
     what: 'The company’s main money numbers: how big it is, how much it sells, how much profit it makes, and how much it has borrowed.',

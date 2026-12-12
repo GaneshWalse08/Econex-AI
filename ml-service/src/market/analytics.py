@@ -80,6 +80,31 @@ def drawdown(close: pd.Series) -> pd.Series:
 PERIODS = {"1W": 7, "1M": 30, "3M": 91, "6M": 182, "1Y": 365, "3Y": 3 * 365, "5Y": 5 * 365}
 
 
+RANGE_WINDOWS = {"1W": 7, "1M": 30, "3M": 91, "6M": 182, "52W": 365, "3Y": 3 * 365, "5Y": 5 * 365}
+
+
+def price_ranges(high: pd.Series, low: pd.Series) -> dict[str, dict]:
+    """Lowest low and highest high (with the day each happened) over calendar look-back windows,
+    plus "ALL" over the stored history. A window longer than the history is None, never estimated."""
+    out: dict[str, dict | None] = {}
+    if high.dropna().empty or low.dropna().empty:
+        return out
+    end = high.index[-1]
+    first = high.index[0]
+
+    def one(h: pd.Series, lo: pd.Series) -> dict:
+        h, lo = h.dropna(), lo.dropna()
+        return {"low": float(lo.min()), "lowDate": lo.idxmin().date().isoformat(),
+                "high": float(h.max()), "highDate": h.idxmax().date().isoformat(),
+                "from": h.index[0].date().isoformat()}
+
+    for label, days in RANGE_WINDOWS.items():
+        start = end - timedelta(days=days)
+        out[label] = None if start < first else one(high.loc[start:], low.loc[start:])
+    out["ALL"] = one(high, low)
+    return out
+
+
 def period_returns(close: pd.Series) -> dict[str, dict]:
     """Return over calendar look-back windows, using the last bar on/before the start date.
     For windows ≥ 1Y the annualised (CAGR) figure is added. Returns None if history is too short."""

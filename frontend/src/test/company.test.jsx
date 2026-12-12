@@ -4,6 +4,9 @@ import FinancialStatements from '../components/company/FinancialStatements.jsx';
 import KeyPoints from '../components/company/KeyPoints.jsx';
 import KeyRatios from '../components/company/KeyRatios.jsx';
 import PeerTable from '../components/company/PeerTable.jsx';
+import PerformanceTiles from '../components/company/PerformanceTiles.jsx';
+import PriceRanges from '../components/company/PriceRanges.jsx';
+import RiskLevels from '../components/company/RiskLevels.jsx';
 import ProsCons from '../components/company/ProsCons.jsx';
 import Shareholding from '../components/company/Shareholding.jsx';
 import { formatCell, moneyUnit } from '../components/company/format.js';
@@ -151,5 +154,41 @@ describe('company page pieces', () => {
     stockService.profile.mockRejectedValue({ status: 404, message: 'No BRSR report loaded' });
     renderWithProviders(<KeyPoints symbol="NEW" name="New Co" open onClose={() => {}} />);
     expect(await screen.findByText(/No BRSR report is loaded for this company yet/)).toBeInTheDocument();
+  });
+
+  test('price ranges: today, past periods with dates, and short history says so', () => {
+    const ranges = {
+      '1W': { low: 90, lowDate: '2026-12-08', high: 110, highDate: '2026-12-10' },
+      '3Y': null,
+      ALL: { low: 20, lowDate: '2017-01-23', high: 150, highDate: '2026-01-05' },
+    };
+    renderWithProviders(<PriceRanges ranges={ranges} quote={{ last: 100, dayLow: 98, dayHigh: 102 }} />);
+    expect(screen.getByText('₹98.00')).toBeInTheDocument();
+    expect(screen.getByText('10 Dec 2026')).toBeInTheDocument();
+    expect(screen.getByText('−9.1%')).toBeInTheDocument();           // 100 vs 110
+    expect(screen.getByText('−33.3%')).toBeInTheDocument();          // 100 vs 150
+    expect(screen.getAllByText('Not enough price history for this period.').length).toBeGreaterThan(0);
+  });
+
+  test('risk & levels: distances from today and missing values as dashes', () => {
+    const risk = { realizedVol1yPct: 24.2, realizedVol20dPct: 30, atr14: 29.34, atr14Pct: 2.3, maxDrawdown1yPct: -27.3, currentDrawdownPct: null };
+    renderWithProviders(<RiskLevels risk={risk} levels={{ support: [95], resistance: [], method: 'swing points' }} now={100} />);
+    expect(screen.getByText('24.2%')).toBeInTheDocument();
+    expect(screen.getByText('Bumpier than its 1-year normal')).toBeInTheDocument();
+    expect(screen.getByText('−5.0% from today')).toBeInTheDocument();
+    expect(screen.getByText('None found in the last 120 trading days.')).toBeInTheDocument();
+    expect(screen.getByText('−27.3%')).toBeInTheDocument();
+  });
+
+  test('performance tiles: return, CAGR for a year or more, and ₹10,000 example', () => {
+    renderWithProviders(<PerformanceTiles performance={{
+      '1M': { returnPct: -3.8, annualizedPct: null, from: '2026-11-11' },
+      '3Y': { returnPct: 33.1, annualizedPct: 10, from: '2023-12-11' },
+      '5Y': { returnPct: null, annualizedPct: null, from: null },
+    }} />);
+    expect(screen.getByText('▼ −3.8%')).toBeInTheDocument();
+    expect(screen.getByText('+10.0% a year')).toBeInTheDocument();
+    expect(screen.getByText('₹13,310')).toBeInTheDocument();
+    expect(screen.getByText(/Not shown \(price history too short\): 5 years/)).toBeInTheDocument();
   });
 });
