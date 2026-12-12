@@ -61,6 +61,11 @@ def rsi(close: pd.Series, n: int = 14) -> pd.Series:
     return out.where(avg_gain.notna())
 
 
+def momentum(close: pd.Series, n: int = 20) -> pd.Series:
+    """Momentum as rate of change (%): close today vs close n trading days ago, (C_t / C_{t-n} − 1) × 100."""
+    return (close / close.shift(n) - 1) * 100
+
+
 def macd(close: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9) -> pd.DataFrame:
     """MACD line = EMA(fast) - EMA(slow); signal = EMA(signal) of MACD; histogram = MACD - signal."""
     line = ema(close, fast) - ema(close, slow)
@@ -121,6 +126,7 @@ def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
     out["ema12"] = ema(close, 12)
     out["ema26"] = ema(close, 26)
     out["rsi14"] = rsi(close, 14)
+    out["roc20"] = momentum(close, 20)
     out = out.join(macd(close)).join(bollinger(close))
     out["atr14"] = atr(df["high"], df["low"], close, 14)
     out["volSma20"] = sma(df["volume"].astype(float), 20)

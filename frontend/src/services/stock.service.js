@@ -10,5 +10,6 @@ export const stockService = {
   financials: (symbol) => requestWithMeta(api.get(`/stocks/${enc(symbol)}/financials`)),
   overview: (symbol) => requestWithMeta(api.get(`/stocks/${enc(symbol)}/overview`)),
   profile: (symbol) => requestWithMeta(api.get(`/stocks/${enc(symbol)}/profile`)),
+  benchmark: (symbol, range) => requestWithMeta(api.get(`/stocks/${enc(symbol)}/benchmark`, { params: { range } })),
   peers: (symbol) => requestWithMeta(api.get(`/stocks/${enc(symbol)}/peers`)),
 };

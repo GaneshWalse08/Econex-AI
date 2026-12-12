@@ -31,11 +31,16 @@ beforeAll(async () => {
     { symbol: 'EMPTY', name: 'No ESG Data Ltd', sector: 'Power', inUniverse: true },
   ]);
   await db.collection('esgscores').insertMany([
-    score('TCS', 'Information Technology', 71.2, { rank: 1 }),
-    score('INFY', 'Information Technology', 64.0, { rank: 2 }),
+    score('TCS', 'Information Technology', 71.2, { rank: 1, methodScores: { weighted: 71.2, equal: 60, pca: 70 } }),
+    score('INFY', 'Information Technology', 64.0, { rank: 2, methodScores: { weighted: 64, equal: 65, pca: 61 } }),
     score('NTPC', 'Power', null, { rated: false, notRatedReason: 'Only 20% disclosed' }),
     score('TCS', 'Information Technology', 66.0, { fiscalYear: 'FY24', periodEnd: new Date('2024-03-31'), isLatest: false }),
     score('TCS', 'Information Technology', 10, { methodologyVersion: 'esg-v0.9' }), // other version: never mixed in
+  ]);
+  await db.collection('esgmethodcomparisons').insertMany([
+    { reportingCycle: 'FY24', methodologyVersion: 'esg-v1.1', ratedCompanies: 1 },
+    { reportingCycle: 'FY25', methodologyVersion: 'esg-v1.1', ratedCompanies: 2, selected: 'weighted',
+      agreement: [{ a: 'weighted', b: 'equal', spearman: -1 }] },
   ]);
   await db.collection('esgdataquality').insertMany([
     { symbol: 'TCS', fiscalYear: 'FY25', sector: 'Information Technology', isLatest: true, reliabilityScore: 82, band: 'High', issues: [] },
@@ -101,6 +106,39 @@ describe('ESG endpoints', () => {
     expect(res.body.data.bands).toEqual({ High: 1, Low: 1 });
     const low = await request(app).get('/api/esg/reliability?band=Low').set('Cookie', cookie);
     expect(low.body.data.items).toHaveLength(1);
+  });
+
+  test('rankings can be ordered by the equal-weight or PCA score', async () => {
+    const eq = await request(app).get('/api/esg/rankings?method=equal&include=rated').set('Cookie', cookie);
+    expect(eq.body.data.items.map((i) => i.symbol)).toEqual(['INFY', 'TCS']);
+    expect(eq.body.data.method).toBe('equal');
+    const pca = await request(app).get('/api/esg/rankings?method=pca&include=rated').set('Cookie', cookie);
+    expect(pca.body.data.items.map((i) => i.symbol)).toEqual(['TCS', 'INFY']);
+    expect((await request(app).get('/api/esg/rankings?method=magic').set('Cookie', cookie)).status).toBe(400);
+  });
+
+  test('method comparison returns the latest reporting cycle', async () => {
+    const res = await request(app).get('/api/esg/methods').set('Cookie', cookie);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ reportingCycle: 'FY25', ratedCompanies: 2, selected: 'weighted' });
+  });
+
+  test('sector summary: rated count, median, best and weakest', async () => {
+    const res = await request(app).get('/api/esg/sectors').set('Cookie', cookie);
+    const it = res.body.data.items.find((i) => i.sector === 'Information Technology');
+    expect(it).toMatchObject({ companies: 2, rated: 2, median: 67.6, best: { symbol: 'TCS' }, weakest: { symbol: 'INFY' } });
+    const power = res.body.data.items.find((i) => i.sector === 'Power');
+    expect(power).toMatchObject({ companies: 1, rated: 0, median: null, best: null });
+  });
+
+  test('compare: 2 to 4 companies side by side, unknown symbols marked, input validated', async () => {
+    const res = await request(app).get('/api/esg/compare?symbols=tcs,INFY,NOPE').set('Cookie', cookie);
+    expect(res.status).toBe(200);
+    expect(res.body.data.companies.map((c) => c.company.symbol)).toEqual(['TCS', 'INFY', 'NOPE']);
+    expect(res.body.data.companies[2]).toMatchObject({ hasData: false, unknown: true });
+    expect(res.body.data.companies[0].history[0].basis).toBe('filing');
+    expect((await request(app).get('/api/esg/compare?symbols=TCS').set('Cookie', cookie)).status).toBe(400);
+    expect((await request(app).get('/api/esg/compare?symbols=A,B,C,D,E').set('Cookie', cookie)).status).toBe(400);
   });
 
   test('methodology is proxied from the ML service and degrades to 503', async () => {

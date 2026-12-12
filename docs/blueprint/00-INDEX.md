@@ -26,3 +26,4 @@
 - **Honesty markers.** `VERIFY` marks a fact about an external dataset or API (size, licence, rate limit) that must be re-checked at download time. Until then, treat the figure as an expectation, not a fact.
 - **Data freshness labels.** The UI shows one label for every market value: `LIVE`, `DELAYED`, `END-OF-DAY` or `DEMO`. The prototype's main source is Yahoo Finance via `yfinance`, which is unofficial and delayed. Nothing from it is ever labelled `LIVE`.
 - **Regulatory note.** ECONEX AI is an academic research prototype. It is not a SEBI-registered Investment Adviser or Research Analyst. Every recommendation screen carries a disclaimer, and the system never executes trades.
+- [13. Alignment with the frozen 10-module scope](13-ten-module-alignment.md)

@@ -180,8 +180,8 @@ export default function EsgCompanyCard({ symbol }) {
                 <tbody className="divide-y divide-white/5 tabular-nums">
                   {history.map((h) => (
                     <tr key={h.fiscalYear}>
-                      <td className="py-1.5 text-slate-300">{h.fiscalYear}</td>
-                      <td className="py-1.5 text-right text-slate-100">{h.rated ? Math.round(h.esgScore) : 'Not rated'}</td>
+                      <td className="py-1.5 text-slate-300">{h.fiscalYear}{h.basis === 'prior_year_column' && <sup title="From the previous-year column of the next year's BRSR report">*</sup>}</td>
+                      <td className="py-1.5 text-right text-slate-100">{h.rated ? Math.round(h.esgScore) : h.basis === 'prior_year_column' ? 'No overall' : 'Not rated'}</td>
                       {['E', 'S', 'G'].map((p) => <td key={p} className="py-1.5 text-right text-slate-300">{h.pillars?.[p]?.adjusted != null ? Math.round(h.pillars[p].adjusted) : '—'}</td>)}
                       <td className="py-1.5 text-right text-slate-300">{h.reliabilityScore != null ? Math.round(h.reliabilityScore) : '—'}</td>
                     </tr>
@@ -189,6 +189,11 @@ export default function EsgCompanyCard({ symbol }) {
                 </tbody>
               </table>
               <p className="mt-1 text-[11px] text-slate-500">Each year is compared with the companies that reported that same year.</p>
+              {history.some((h) => h.basis === 'prior_year_column') && (
+                <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                  * From the previous-year column printed in the next year’s BRSR report (no separate report loaded). Governance and headcount-based items are printed only for the current year, so there is no overall ESG score for that year and its S score rests on fewer items (not comparable); E is comparable when the same items were reported. Its turnover is not printed either: per-₹-crore items use this year’s turnover scaled by the change in yearly revenue.
+                </p>
+              )}
             </div>
           )}
         </div>

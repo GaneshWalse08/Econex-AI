@@ -2,7 +2,9 @@ import { ArrowLeft, ChevronDown, ExternalLink, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import PriceChart, { DEFAULT_LAYERS } from '../../charts/PriceChart.jsx';
+import BenchmarkChart from '../../components/company/BenchmarkChart.jsx';
 import FinancialStatements from '../../components/company/FinancialStatements.jsx';
+import IndicatorValues from '../../components/company/IndicatorValues.jsx';
 import InfoTip from '../../components/company/InfoTip.jsx';
 import KeyPoints from '../../components/company/KeyPoints.jsx';
 import KeyRatios from '../../components/company/KeyRatios.jsx';
@@ -13,6 +15,7 @@ import RiskLevels from '../../components/company/RiskLevels.jsx';
 import ProsCons from '../../components/company/ProsCons.jsx';
 import SectionNav from '../../components/company/SectionNav.jsx';
 import Shareholding from '../../components/company/Shareholding.jsx';
+import WatchlistButton from '../../components/company/WatchlistButton.jsx';
 import EsgCompanyCard from '../../components/esg/EsgCompanyCard.jsx';
 import DataFooter from '../../components/feedback/DataFooter.jsx';
 import { ErrorState, LoadingState } from '../../components/feedback/States.jsx';
@@ -64,6 +67,7 @@ export default function StockDetailsPage() {
   const overview = useLiveResource(() => stockService.overview(symbol), [symbol]);
   const chart = useLiveResource(() => loadChart(symbol, range), [symbol, range]);
   const fin = useLiveResource(() => stockService.financials(symbol), [symbol]);
+  const bench = useLiveResource(() => stockService.benchmark(symbol, range), [symbol, range]);
 
   if (overview.loading) return <LoadingState label={`Loading ${symbol}…`} />;
   if (overview.error) return <ErrorState message={overview.error.message} onRetry={overview.reload} />;
@@ -96,6 +100,7 @@ export default function StockDetailsPage() {
                 </a>
               )}
             </div>
+            <div className="mt-3"><WatchlistButton symbol={symbol} /></div>
           </div>
           {quote && (
             <div className="text-right">
@@ -170,6 +175,12 @@ export default function StockDetailsPage() {
                   <PerformanceTiles performance={t.performance} />
                 </section>
                 <section className="border-t border-white/5 pt-5">
+                  <CardHeader title="Compared with the market" subtitle={`What ₹100 became over ${RANGE_WORDS[range]}: this share vs NIFTY 50 and its sector index (price only)`} explain="benchmark" />
+                  {bench.loading && <LoadingState label="Loading comparison…" />}
+                  {bench.error && <ErrorState message={bench.error.message} onRetry={bench.reload} />}
+                  {bench.data && <BenchmarkChart data={bench.data.data} />}
+                </section>
+                <section className="border-t border-white/5 pt-5">
                   <CardHeader title="Price ranges" subtitle="Today’s low and high, and the lowest and highest prices over past periods" explain="priceRanges" />
                   <PriceRanges ranges={t.priceRanges} quote={quote} />
                 </section>
@@ -191,6 +202,11 @@ export default function StockDetailsPage() {
                         ))}
                       </ul>
                       <p className="mt-2 text-[11px] text-slate-500">Latest readings of common chart tools. Not a prediction or advice.</p>
+                      <div className="mt-4 border-t border-white/5 pt-4">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-300">Indicator values</p>
+                        <Explain id="indicatorValues" />
+                        <IndicatorValues latest={t.latest} risk={t.risk} close={t.lastClose} />
+                      </div>
                     </div>
                   </details>
                 )}

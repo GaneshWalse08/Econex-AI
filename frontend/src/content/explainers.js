@@ -14,6 +14,41 @@
  */
 
 export const PAGE_INTROS = {
+  watchlist: {
+    summary: 'Your own short list of companies you want to keep an eye on, with their latest price in one place.',
+    steps: [
+      'Open any company page and press “Add to watchlist”.',
+      'Each row shows the latest closing price and how much it changed since the day before.',
+      'Click a company to open its full page; press Remove to take it off your list.',
+      'Adding a company is not a buy. ECONEX never buys or sells anything for you.',
+    ],
+  },
+  esgSectors: {
+    summary: 'How each type of business does on ESG: how many companies are rated, the typical (median) score, and the best and weakest company in each group.',
+    steps: [
+      'Median = the middle company: half the group scored higher, half lower.',
+      'Companies are compared with their own type of business when it has at least 5 companies; smaller groups are compared with all companies. So a sector’s median says how its companies did against those peers.',
+      'Click a company name to see why it scored that way.',
+    ],
+  },
+  esgCompare: {
+    summary: 'Put 2 to 4 companies side by side and compare their ESG scores, the three parts (E, S, G), how much they reported, and how their scores changed over the years.',
+    steps: [
+      'Type a company symbol (for example TCS) and press Add. Add at least two.',
+      'Each column is one company. Higher bars are better on that part.',
+      '“Reported” = how much of the information the company actually gave. A score built on less information deserves less trust.',
+      'Click a company name to see every number behind its score.',
+    ],
+  },
+  esgMethods: {
+    summary: 'The ESG score depends on how much each item counts (its “weight”). This page scores every company three ways (our configured weights, equal weights, and weights worked out from the data with PCA) and shows how much the ranking changes.',
+    steps: [
+      'Agreement close to 1.00 means the three ways give almost the same order of companies.',
+      '“Top-10 in common” = how many of the 10 best companies are the same under both methods.',
+      'The PCA table shows which items the data-driven method leans on.',
+      'The box at the end explains which method ECONEX uses and why.',
+    ],
+  },
   dashboard: {
     summary: 'This page tells you, in one screen, how the Indian share market did on its last trading day.',
     steps: [
@@ -396,6 +431,43 @@ export const EXPLAINERS = {
     ],
     careful: 'The score compares companies with each other. It does not measure “good” in an absolute sense.',
   },
+  esgWeighting: {
+    what: 'Choose how the list is ordered: by our configured weights (the official ECONEX score), by equal weights, or by weights worked out from the data (PCA).',
+    example: 'If a company is 5th with our weights and 9th with equal weights, its rank depends partly on how much each item counts.',
+    careful: 'The rank number (#) and the ESG score always stay the official configured-weight ones. The other two are shown only for comparison.',
+  },
+  esgSectors: {
+    what: 'One row per type of business: how many companies have data, how many are rated, the middle (median) score, and the best and weakest rated company.',
+    example: 'IT · 13 companies · 12 rated · median 52 means a typical IT company scores about average compared with other IT companies.',
+    careful: 'Large sectors (5 or more companies) are compared within themselves, so their medians stay near 50. Small sectors are compared with all companies, so their medians can be far from 50. This table is not a fair way to say one sector is “greener” than another.',
+  },
+  esgCompare: {
+    what: 'The latest ESG scores of the companies you picked, side by side.',
+    example: 'TCS E 70 vs INFY E 64: on environment items, TCS did better than INFY compared with other IT companies.',
+    careful: 'Companies from different sectors are each compared with their own sector, so their scores show “how good for its type”, not a direct head-to-head.',
+  },
+  esgTrend: {
+    what: 'How the Environment and Social scores changed from the previous year to the latest year, shown only when both years are built from the same items.',
+    example: 'E 41 → 48 means the company moved up compared with the same group of companies.',
+    how: [
+      'The earlier year comes from the previous-year column printed inside the latest BRSR report. No separate older report was loaded.',
+      'Governance items and headcount-based items (women in the workforce, deaths per 10,000 people) are printed only for the current year. So the earlier year has no overall ESG score, and its Social score rests on fewer items: it is marked “not comparable”.',
+    ],
+    careful: 'The earlier year’s turnover is not printed in the report, so per-₹-crore items for that year use an estimate (this year’s turnover scaled by the change in yearly revenue). It is labelled wherever it is used.',
+  },
+  esgMethodAgreement: {
+    what: 'How similar the company rankings are under each pair of methods.',
+    example: 'Rank agreement 0.98 and 7 of the top 10 in common: the methods mostly agree, but a few companies near the top swap places.',
+    how: [
+      'Rank agreement (Spearman) runs from −1 to 1. 1 = exactly the same order, 0 = no relation.',
+      'Average rank move = how many places a company moves on average when you switch methods.',
+    ],
+  },
+  esgPca: {
+    what: 'PCA (principal component analysis) finds the patterns in which items tend to move together, and gives more weight to items that are part of strong patterns.',
+    example: 'If energy use and emissions always rise together, PCA treats them as one strong pattern and weights both higher.',
+    careful: 'PCA rewards items that move together, not items that matter most. A rare but serious item like fatal accidents can end up with little weight.',
+  },
   esgCoverage: {
     what: 'How many of the companies in ECONEX have their yearly BRSR sustainability report loaded so far.',
     example: '30 of 146 means 30 companies can be compared; the other 116 have no ESG data here yet.',
@@ -422,6 +494,19 @@ export const EXPLAINERS = {
   },
   about: {
     what: 'What this company does, in its own words (from the data provider).',
+  },
+  benchmark: {
+    what: 'This company’s share price compared with the whole market (NIFTY 50) and with its own type of business (sector index), all starting at 100 on the first day of the chosen period.',
+    example: 'If the company line ends at 130 and NIFTY 50 at 115, ₹100 in the share became about ₹130 while ₹100 in the market became about ₹115.',
+    how: [
+      'Every line starts at 100, so you compare the shape, not the price.',
+      'Above the NIFTY 50 line = the share did better than the market over this period.',
+    ],
+    careful: 'Price only: dividends are left out on both sides. Doing better in the past does not mean it will do better in the future.',
+  },
+  indicatorValues: {
+    what: 'The exact latest number of every chart tool ECONEX calculates, in one table.',
+    careful: 'These are descriptions of past prices, not predictions or buy/sell signals.',
   },
   indicatorGlossary: {
     what: 'Simple meanings of the chart tools used on this page.',
@@ -451,6 +536,12 @@ export const MODULE_ABOUT = {
   '/esg/reliability': 'Checks how much you can TRUST a company’s ESG information: is it complete, recent and checked by someone independent? This is kept separate from the ESG score itself.',
   '/greenwashing': '“Greenwashing” means a company claiming to be more eco-friendly than it really is. This module compares companies’ green claims with evidence. A claim without proof is not automatically called greenwashing.',
   '/esg/controversies': 'Tracks bad news about companies, like pollution accidents, fines or worker disputes, and how it affects their ESG picture.',
+  '/watchlist': 'Your own list of companies to keep an eye on.',
+  '/esg/sectors': 'How each type of business does on ESG: rated companies, the typical score, and the best and weakest company.',
+  '/esg/compare': 'Put 2 to 4 companies side by side on ESG.',
+  '/esg/methods': 'Shows how the ESG ranking changes with three ways of weighting the items: configured, equal and data-driven (PCA).',
+  '/esg/prediction': 'Estimates where a company’s ESG score is heading next year from its past reports, using three models (linear regression, random forest, XGBoost) that are compared fairly. Shown with how sure the models are; never a guarantee.',
+  '/news/impact': 'Tests whether adding news to price data helps explain what a share does next, by comparing a “price only” model with a “price + news” model on data they never saw. If news does not help, the page says so.',
   '/news': 'Reads financial news and tells you if the news about a company is mostly positive, negative or neutral. Good news does not guarantee a price rise.',
   '/macro': 'Explains how big economic events, like RBI interest-rate changes, inflation or the Budget, relate to the market.',
   '/forecasting': 'Estimates of future risk and return made by statistical and AI models, always shown with how uncertain they are and compared with simple methods.',

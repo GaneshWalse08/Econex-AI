@@ -20,6 +20,10 @@ const StockExplorerPage = lazy(() => import('../pages/Stocks/StockExplorerPage.j
 const StockDetailsPage = lazy(() => import('../pages/Stocks/StockDetailsPage.jsx'));
 const EsgRankingsPage = lazy(() => import('../pages/Esg/EsgRankingsPage.jsx'));
 const ReliabilityPage = lazy(() => import('../pages/Esg/ReliabilityPage.jsx'));
+const EsgSectorsPage = lazy(() => import('../pages/Esg/EsgSectorsPage.jsx'));
+const EsgComparePage = lazy(() => import('../pages/Esg/EsgComparePage.jsx'));
+const EsgMethodsPage = lazy(() => import('../pages/Esg/EsgMethodsPage.jsx'));
+const WatchlistPage = lazy(() => import('../pages/Watchlist/WatchlistPage.jsx'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage.jsx'));
 const SystemStatusPage = lazy(() => import('../pages/Settings/SystemStatusPage.jsx'));
 
@@ -30,6 +34,10 @@ const implemented = {
   '/stocks': StockExplorerPage,
   '/esg': EsgRankingsPage,
   '/esg/reliability': ReliabilityPage,
+  '/esg/sectors': EsgSectorsPage,
+  '/esg/compare': EsgComparePage,
+  '/esg/methods': EsgMethodsPage,
+  '/watchlist': WatchlistPage,
   '/settings': SettingsPage,
   '/system': SystemStatusPage,
 };

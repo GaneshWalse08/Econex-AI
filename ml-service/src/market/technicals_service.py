@@ -45,6 +45,11 @@ def describe_signals(close: float, row: pd.Series) -> list[dict]:
         text = ("The price has recently been gaining speed upward (MACD line above its signal line)." if m > s
                 else "The recent upward push has been fading (MACD line below its signal line).")
         out.append({"indicator": "MACD (momentum)", "value": _num(m), "text": text})
+    r = row.get("roc20")
+    if r is not None and not math.isnan(r):
+        out.append({"indicator": "Momentum (20-day change)", "value": _num(r),
+                    "text": f"The price is {abs(r):.1f}% {'higher' if r >= 0 else 'lower'} than 20 trading days ago "
+                            "(about one month)."})
     up, lo = row.get("bbUpper"), row.get("bbLower")
     if up is not None and lo is not None and not (math.isnan(up) or math.isnan(lo)) and up > lo:
         pct_b = (close - lo) / (up - lo)
@@ -73,7 +78,7 @@ def build_technicals(prices: pd.DataFrame, visible_from) -> dict:
     close = float(last["close"])
 
     cols = ["open", "high", "low", "close", "volume", "sma20", "sma50", "sma100", "sma200", "ema12", "ema26",
-            "rsi14", "macd", "signal", "hist", "bbUpper", "bbMid", "bbLower", "atr14", "volSma20"]
+            "rsi14", "roc20", "macd", "signal", "hist", "bbUpper", "bbMid", "bbLower", "atr14", "volSma20"]
     series = [{"date": d.date().isoformat(), **{c: _num(r[c]) for c in cols}, "drawdownPct": _num(dd.loc[d])}
               for d, r in visible.iterrows()]
     crosses = frame["cross50_200"]
@@ -112,7 +117,7 @@ def build_technicals(prices: pd.DataFrame, visible_from) -> dict:
         },
         "methodology": {
             "returns": "Period returns use Yahoo adjusted close (dividends/splits adjusted). Windows ≥1Y also show CAGR.",
-            "indicators": "SMA, EMA (SMA-seeded), RSI/ATR (Wilder smoothing), MACD(12,26,9), Bollinger(20, 2σ population).",
+            "indicators": "SMA, EMA (SMA-seeded), RSI/ATR (Wilder smoothing), MACD(12,26,9), Bollinger(20, 2σ population), Momentum = 20-day rate of change, historical volatility = annualised std of daily log returns.",
             "drawdown": "Drawdown = close / running maximum close − 1, over the stored history.",
         },
     }

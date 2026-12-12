@@ -14,3 +14,4 @@ export const overview = async (req, res) => send(res, await companies.getOvervie
 export const profile = async (req, res) => send(res, await companies.getProfile(sym(req)));
 export const peers = async (req, res) => send(res, await companies.getPeers(sym(req)));
 export const technicals = async (req, res) => send(res, await stocks.getTechnicals(sym(req), req.validated.query.range));
+export const benchmark = async (req, res) => send(res, await stocks.getBenchmark(sym(req), req.validated.query.range));

@@ -5,6 +5,7 @@ import ReliabilityBadge from '../../components/esg/ReliabilityBadge.jsx';
 import ScoreMeter from '../../components/esg/ScoreMeter.jsx';
 import DataFooter from '../../components/feedback/DataFooter.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../components/feedback/States.jsx';
+import Explain from '../../components/help/Explain.jsx';
 import PageIntro from '../../components/help/PageIntro.jsx';
 import Term from '../../components/help/Term.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -24,6 +25,7 @@ const COLUMNS = [
   { key: 'reliabilityScore', label: 'Reliability', term: 'reliability' },
 ];
 
+const METHODS = [['weighted', 'Configured weights'], ['equal', 'Equal weights'], ['pca', 'PCA weights']];
 const pct = (v) => (typeof v === 'number' ? `${Math.round(v * 100)}%` : '—');
 
 /** Honest empty state: what ESG data is, why there is none yet, and what loads it. */
@@ -82,8 +84,10 @@ export default function EsgRankingsPage() {
   const [include, setInclude] = useState('all');
   const [sort, setSort] = useState({ key: 'esgScore', order: 'desc' });
   const [page, setPage] = useState(1);
-  const params = { sector: sector || undefined, include, sort: sort.key, order: sort.order, page, limit: 50 };
-  const res = useAsync(() => esgService.rankings(params), [sector, include, sort.key, sort.order, page]);
+  const [method, setMethod] = useState('weighted');
+  const params = { sector: sector || undefined, include, sort: sort.key, order: sort.order, page, limit: 50, method };
+  const res = useAsync(() => esgService.rankings(params), [sector, include, sort.key, sort.order, page, method]);
+  const alt = method !== 'weighted' ? METHODS.find(([v]) => v === method)[1] : null;
   const d = res.data?.data;
   const toggleSort = (key) => {
     setPage(1);
@@ -119,7 +123,16 @@ export default function EsgRankingsPage() {
                   className={`rounded-md px-2.5 py-1 text-xs font-medium ${include === v ? 'bg-brand-500/15 text-brand-300' : 'text-slate-400 hover:text-slate-200'}`}>{l}</button>
               ))}
             </div>
+            <label className="inline-flex items-center gap-2 text-xs text-slate-400">
+              Order by
+              <select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); setSort({ key: 'esgScore', order: 'desc' }); }}
+                className="rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none">
+                {METHODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </label>
+            <Link to="/esg/methods" className="self-center text-xs text-sky-300 hover:text-sky-200">Compare the methods →</Link>
           </div>
+          {alt && <Explain id="esgWeighting" spacing="mb-4" />}
           {d.items.length === 0 ? <EmptyState title="No companies match these filters" /> : (
             <>
               <div className="-mx-5 overflow-x-auto">
@@ -138,6 +151,7 @@ export default function EsgRankingsPage() {
                           )}
                         </th>
                       ))}
+                      {alt && <th className="px-3 py-2 font-medium last:pr-5">{alt} score</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
@@ -158,6 +172,7 @@ export default function EsgRankingsPage() {
                         ))}
                         <td className="px-3 py-2.5 tabular-nums text-slate-300">{pct(r.completeness)}</td>
                         <td className="py-2.5 pl-3 pr-5"><ReliabilityBadge band={r.reliabilityBand} score={r.reliabilityScore} term={false} /></td>
+                        {alt && <td className="w-36 px-3 py-2.5 pr-5">{r.rated ? <ScoreMeter value={r.methodScores?.[method]} label={`${r.symbol} ${alt}`} /> : '—'}</td>}
                       </tr>
                     ))}
                   </tbody>

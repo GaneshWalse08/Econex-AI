@@ -83,3 +83,11 @@ def test_support_resistance_levels_bracket_last_close():
     sr = ta.support_resistance(close + 0.5, close - 0.5, close, window=2, lookback=13)
     assert all(level > close.iloc[-1] for level in sr["resistance"])
     assert all(level < close.iloc[-1] for level in sr["support"])
+
+
+def test_momentum_rate_of_change_hand_computed():
+    s = pd.Series([100.0, 102, 104, 110, 99], index=pd.date_range("2024-01-01", periods=5))
+    m = ta.momentum(s, 3)
+    assert m.iloc[:3].isna().all()  # no look-ahead, no back-fill
+    assert m.iloc[3] == pytest.approx(10.0)  # 110 / 100 − 1
+    assert m.iloc[4] == pytest.approx((99 / 102 - 1) * 100)

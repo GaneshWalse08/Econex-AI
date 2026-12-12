@@ -29,6 +29,7 @@ from src.core.config import get_settings
 from src.esg import brsr_xbrl, ingest
 from src.esg.metrics import derive_indicators, load_methodology
 from src.esg.reliability import assess, unit_outliers
+from src.esg.methods import compare_methods
 from src.esg.scoring import score_year
 from src.fundamentals.pipeline import SOURCE as FUNDAMENTALS_SOURCE
 from src.fundamentals.statements import fiscal_year_label
@@ -175,6 +176,36 @@ def reporting_cycle(period_end: date | None, fiscal_year: str) -> str:
     return f"FY{str(period_end.year + 1 if period_end.month >= 4 else period_end.year)[2:]}"
 
 
+PRIOR_BASIS = "prior_year_column"
+
+
+def _prior_fy(fy: str) -> str | None:
+    return f"FY{int(fy[2:]) - 1:02d}" if fy[2:].isdigit() else None
+
+
+def prior_year_records(metrics: list[dict], have: set[tuple[str, str]], statement_rev: dict[tuple[str, str], float]) -> list[dict]:
+    """Every BRSR filing also reports the PREVIOUS year for most environment and safety items. Those
+    figures become a prior-year record, unless a real filing for that year is loaded (it wins).
+    BRSR gives turnover only for the current year, so the prior-year turnover is
+        current BRSR turnover × (prior ÷ current consolidated revenue from the annual statements),
+    which keeps the filing's own basis (often standalone); without both statement years it stays
+    missing and per-₹-crore items are not computed. Governance items are current-year only in BRSR."""
+    out = []
+    for m in metrics:
+        prev = m.get("previousRaw") or {}
+        fy = _prior_fy(m["fiscalYear"])
+        if not prev or not fy or (m["symbol"], fy) in have:
+            continue
+        cur_rev = (m.get("raw") or {}).get("revenueCr")
+        a, b = statement_rev.get((m["symbol"], fy)), statement_rev.get((m["symbol"], m["fiscalYear"]))
+        pe = _as_date(m.get("periodEnd"))
+        out.append({**m, "fiscalYear": fy, "raw": {**prev, "revenueCr": cur_rev * a / b if cur_rev and a and b else None},
+                    "periodEnd": pe.replace(year=pe.year - 1) if pe else None, "previousRaw": None, "assurance": None,
+                    "sourceType": PRIOR_BASIS, "periodMonths": 12, "filingProblems": [],
+                    "derivedFrom": f"{m['fiscalYear']} BRSR filing, previous-year column"})
+    return out
+
+
 def run_score(db: Database, uni: Universe, today: date | None = None) -> dict:
     dbm.ensure_collections(db)
     method = load_methodology()
@@ -184,14 +215,27 @@ def run_score(db: Database, uni: Universe, today: date | None = None) -> dict:
     if not metrics:
         return {"companyYears": 0, "message": "No BRSR data loaded yet. Load files with ingest-csv or ingest-xbrl first."}
     revenue_fb = _revenue_fallback(db)
+    metrics = metrics + prior_year_records(metrics, {(m["symbol"], m["fiscalYear"]) for m in metrics}, revenue_fb)
 
     by_year: dict[str, list[dict]] = defaultdict(list)
     for m in metrics:
         raw = dict(m.get("raw") or {})
         original = ((m.get("sources") or {}).get("revenueCr") or {}).get("originalValue")
-        raw["revenueCr"], basis, revenue_issue = resolve_revenue(raw.get("revenueCr"), original,
-                                                                 revenue_fb.get((m["symbol"], m["fiscalYear"])))
+        prior = m.get("sourceType") == PRIOR_BASIS
+        if prior:
+            basis = ("Prior-year turnover estimated as this year's BRSR turnover scaled by the change in consolidated "
+                     "revenue (annual statements)") if raw.get("revenueCr") else None
+            revenue_issue = None
+        else:
+            raw["revenueCr"], basis, revenue_issue = resolve_revenue(raw.get("revenueCr"), original,
+                                                                     revenue_fb.get((m["symbol"], m["fiscalYear"])))
         extra = [{"type": "revenue", "severity": "warning", "message": revenue_issue}] if revenue_issue else []
+        if prior:
+            extra.append({"type": "source", "severity": "info", "message": (
+                f"Figures for {m['fiscalYear']} come from the previous-year column of the {m['derivedFrom'].split()[0]} "
+                "BRSR filing. Governance and headcount-based items (women in the workforce, deaths per 10,000 people) are "
+                "reported only for the current year, so this year has no overall ESG score and its Social score rests on "
+                "fewer items. The Environment score is comparable when the same items were reported in both years.")})
         extra += [{"type": "filing", "severity": "warning", "message": p} for p in m.get("filingProblems") or []]
         if m.get("periodMonths") and m["periodMonths"] != 12:
             extra.append({"type": "period", "severity": "warning",
@@ -201,7 +245,8 @@ def run_score(db: Database, uni: Universe, today: date | None = None) -> dict:
             "symbol": m["symbol"], "sector": sectors[m["symbol"]], "fiscalYear": m["fiscalYear"],
             "periodEnd": _as_date(m.get("periodEnd")), "raw": raw, "indicators": derive_indicators(raw),
             "assurance": m.get("assurance"), "sourceType": m.get("sourceType"), "revenueBasis": basis,
-            "previousRaw": m.get("previousRaw"), "extraIssues": extra, "reportingBoundary": m.get("reportingBoundary")})
+            "previousRaw": m.get("previousRaw"), "extraIssues": extra, "reportingBoundary": m.get("reportingBoundary"),
+            "basis": PRIOR_BASIS if prior else "filing"})
 
     def fy_key(fy: str) -> int:
         return int(fy[2:]) if fy[2:].isdigit() else -1
@@ -209,7 +254,7 @@ def run_score(db: Database, uni: Universe, today: date | None = None) -> dict:
     years_sorted = sorted(by_year, key=fy_key)
     previous: dict[str, dict] = {}
     now = datetime.now(timezone.utc)
-    score_ops, quality_ops = [], []
+    score_ops, quality_ops, method_ops = [], [], []
     latest_fy: dict[str, str] = {}
     for cycle in years_sorted:
         companies = by_year[cycle]
@@ -221,8 +266,20 @@ def run_score(db: Database, uni: Universe, today: date | None = None) -> dict:
                    for c in companies}
         for c in companies:
             c["excluded"] = sorted(set(outliers.get(c["symbol"], [])) | set(quality[c["symbol"]]["excludedIndicators"]))
-        scores = score_year(companies, method, {s: (q["freshnessFactor"] if q["freshnessFactor"] is not None else 1.0)
-                                                for s, q in quality.items()})
+        fresh = {s: (q["freshnessFactor"] if q["freshnessFactor"] is not None else 1.0) for s, q in quality.items()}
+        scores = score_year(companies, method, fresh)
+        for c in companies:  # prior-year column: no governance data, so never an overall score or rank
+            if c["basis"] == PRIOR_BASIS:
+                sc = scores[c["symbol"]]
+                sc.update({"rated": False, "esgScore": None, "rank": None, "rankOf": None, "notRatedReason": (
+                    "Built from the previous-year column of the next year's BRSR filing. Governance and headcount-based "
+                    "items are reported only for the current year, so there is no overall score; the Environment score "
+                    "is the comparable part.")})
+        method_scores, comparison = ({}, None)
+        if any(sc["rated"] for sc in scores.values()):
+            method_scores, comparison = compare_methods(companies, method, fresh, scores)
+            method_ops.append(UpdateOne({"reportingCycle": cycle, "methodologyVersion": method["version"]},
+                                        {"$set": {**comparison, "computedAt": now}}, upsert=True))
         for c in companies:
             sym = c["symbol"]
             fy = c["fiscalYear"]
@@ -232,15 +289,19 @@ def run_score(db: Database, uni: Universe, today: date | None = None) -> dict:
             score_ops.append(UpdateOne({**key, "methodologyVersion": method["version"]}, {"$set": {
                 **scores[sym], "sector": c["sector"], "periodEnd": pe_dt, "indicators": c["indicators"],
                 "revenueBasis": c["revenueBasis"], "assurance": c["assurance"] or "none",
-                "reportingBoundary": c.get("reportingBoundary"), "reportingCycle": cycle,
+                "reportingBoundary": c.get("reportingBoundary"), "reportingCycle": cycle, "basis": c["basis"],
+                "methodScores": method_scores.get(sym),
                 "reliabilityScore": quality[sym]["reliabilityScore"], "reliabilityBand": quality[sym]["band"],
                 "computedAt": now}}, upsert=True))
             quality_ops.append(UpdateOne(key, {"$set": {**quality[sym], "sector": c["sector"], "periodEnd": pe_dt,
                                                          "methodologyVersion": method["version"]}}, upsert=True))
             previous[sym] = c["raw"]
-            latest_fy[sym] = fy
+            if c["basis"] != PRIOR_BASIS or sym not in latest_fy:
+                latest_fy[sym] = fy
     db[dbm.ESG_SCORES].bulk_write(score_ops)
     db[dbm.ESG_QUALITY].bulk_write(quality_ops)
+    if method_ops:
+        db[dbm.ESG_METHODS].bulk_write(method_ops)
     db[dbm.ESG_SCORES].update_many({"methodologyVersion": method["version"]}, {"$set": {"isLatest": False}})
     db[dbm.ESG_SCORES].bulk_write([UpdateOne({"symbol": s, "fiscalYear": fy, "methodologyVersion": method["version"]},
                                              {"$set": {"isLatest": True}}) for s, fy in latest_fy.items()])

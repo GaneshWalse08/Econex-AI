@@ -64,3 +64,7 @@ report's turnover shares exclude subsidiaries. Paid-up capital ÷ shares outstan
 - Only one BRSR year is loaded. The filings' prior-year column is used only for the year-on-year check.
 - Standalone and consolidated filings are mixed (as filed). Banks' BRSR turnover is gross income, which is 1.7–2.7× the revenue shown by Yahoo.
 - 63 companies have at least one amount that changed more than 3× year on year. These are warnings to check, not errors.
+
+## Prior-year records (added 2026-12-13)
+
+Each filing's previous-year column (`previousRaw`) becomes a record for the year before, with `basis: "prior_year_column"` and assurance `none`. A real filing for that year always takes precedence. No filing reports previous-year `Turnover`: we checked all 115. So prior-year turnover = current BRSR turnover × (prior ÷ current consolidated statement revenue), and the estimate is labelled. Governance and headcount-based items are current-year only, so prior-year records never get an overall score or a rank. See [PHASE-1-3-completion](../phase-reports/PHASE-1-3-completion.md).

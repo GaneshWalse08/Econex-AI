@@ -10,6 +10,7 @@ router.use(requireAuth);
 router.get('/', validate(listStocksQuery, 'query'), ctrl.list);
 router.get('/:symbol', validate(symbolParam, 'params'), ctrl.detail);
 router.get('/:symbol/history', validate(symbolParam, 'params'), validate(historyQuery, 'query'), ctrl.history);
+router.get('/:symbol/benchmark', validate(symbolParam, 'params'), validate(historyQuery, 'query'), ctrl.benchmark);
 router.get('/:symbol/fundamentals', validate(symbolParam, 'params'), ctrl.fundamentals);
 router.get('/:symbol/financials', validate(symbolParam, 'params'), ctrl.financials);
 router.get('/:symbol/overview', validate(symbolParam, 'params'), ctrl.overview);

@@ -24,6 +24,11 @@ async function seed() {
     const date = new Date(Date.UTC(2025, 10, 1) + i * 86400000);
     bars.push({ date, meta: { symbol: 'INFY', provider: 'yahoo' }, open: 100, high: 101, low: 99, close: 100 + i / 10, adjClose: 100 + i / 10, volume: 1000, src: i === 399 ? 'quote' : 'chart' });
   }
+  // NIFTY 50 from day 10 only: the benchmark must start on the first day both series share.
+  for (let i = 10; i < 400; i += 1) {
+    const date = new Date(Date.UTC(2025, 10, 1) + i * 86400000);
+    bars.push({ date, meta: { symbol: '^NSEI', provider: 'yahoo' }, open: 200, high: 201, low: 199, close: 200 + i, adjClose: 200 + i, volume: 0, src: 'chart' });
+  }
   await db.collection('historicalprices').insertMany(bars);
   await db.collection('companies').insertMany([
     { symbol: 'INFY', name: 'Infosys Limited', sector: 'Information Technology', industry: 'IT Services', inUniverse: true },
@@ -117,6 +122,19 @@ describe('stock endpoints', () => {
     expect(res.body.data.items.map((s) => s.symbol)).toEqual(['M&M']);
     const weird = await request(app).get('/api/stocks?search=.*').set('Cookie', cookie);
     expect(weird.body.data.total).toBe(0);
+  });
+
+  test('benchmark: stock and NIFTY 50 rebased to 100 on the first common day', async () => {
+    const res = await request(app).get('/api/stocks/INFY/benchmark?range=MAX').set('Cookie', cookie);
+    expect(res.status).toBe(200);
+    const { lines, points, missing } = res.body.data;
+    expect(lines.map((l) => [l.symbol, l.role])).toEqual([['INFY', 'stock'], ['^NSEI', 'market']]);
+    expect(missing).toEqual([]);
+    expect(points[0]).toEqual({ date: '2025-11-11', INFY: 100, '^NSEI': 100 });
+    expect(points).toHaveLength(390);
+    expect(points.at(-1).INFY).toBeCloseTo((139.9 / 101) * 100, 1);
+    expect(lines[1].changePct).toBeCloseTo((599 / 210 - 1) * 100, 1);
+    expect((await request(app).get('/api/stocks/NOPE/benchmark').set('Cookie', cookie)).status).toBe(404);
   });
 
   test('rejects unknown sort fields', async () => {

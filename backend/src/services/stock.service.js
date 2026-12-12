@@ -109,3 +109,53 @@ export async function getTechnicals(symbol, range) {
     return { data, meta: { source: `${PROVIDER_LABEL}; indicators computed by ECONEX ML service`, asOf: data.asOf, freshness: 'EOD' } };
   });
 }
+
+const BENCHMARK = { symbol: '^NSEI', name: 'NIFTY 50' };
+
+/**
+ * Stock vs NIFTY 50 (and its sector index, if one is mapped), each rebased to 100 on the first
+ * trading day that all of them share in the range. Price only (close) on both sides: indices are
+ * price indices, so dividends are left out of the stock too for a like-for-like comparison.
+ */
+export async function getBenchmark(symbol, range) {
+  return getOrSet(`stock:${symbol}:benchmark:${range}`, 30 * 60, async () => {
+    const stock = await Quote.findOne({ symbol, kind: 'stock' }, { _id: 0, symbol: 1, name: 1, sector: 1 }).lean();
+    if (!stock) throw ApiError.notFound(`Unknown symbol: ${symbol}`);
+    const sectorIdx = stock.sector
+      ? await Quote.findOne({ kind: 'sector', sector: stock.sector }, { _id: 0, symbol: 1, name: 1 }).lean()
+      : null;
+    const lines = [{ symbol, name: stock.name ?? symbol, role: 'stock' }, { ...BENCHMARK, role: 'market' }];
+    if (sectorIdx) lines.push({ symbol: sectorIdx.symbol, name: sectorIdx.name, role: 'sector' });
+
+    const last = await HistoricalPrice.findOne({ 'meta.symbol': symbol }, { date: 1 }).sort({ date: -1 }).lean();
+    if (!last) throw ApiError.notFound(`No price history for ${symbol}`);
+    const days = RANGE_DAYS[range];
+    const since = days ? new Date(last.date.getTime() - days * 86400000) : null;
+    const closes = await Promise.all(lines.map(async (l) => {
+      const filter = { 'meta.symbol': l.symbol, ...(since ? { date: { $gte: since } } : {}) };
+      const bars = await HistoricalPrice.find(filter, { _id: 0, date: 1, close: 1 }).sort({ date: 1 }).lean();
+      return new Map(bars.filter((b) => b.close > 0).map((b) => [b.date.toISOString().slice(0, 10), b.close]));
+    }));
+    const present = lines.map((_, i) => closes[i].size > 0);
+    const used = lines.filter((_, i) => present[i]);
+    const maps = closes.filter((_, i) => present[i]);
+    const dates = [...maps[0].keys()].filter((d) => maps.every((m) => m.has(d)));
+    const base = dates.length ? maps.map((m) => m.get(dates[0])) : [];
+    const points = dates.map((d) => ({
+      date: d, ...Object.fromEntries(used.map((l, i) => [l.symbol, Math.round((maps[i].get(d) / base[i]) * 1e4) / 100])),
+    }));
+    const end = points.at(-1);
+    return {
+      data: {
+        symbol, range,
+        lines: used.map((l) => ({ ...l, changePct: end ? Math.round((end[l.symbol] - 100) * 100) / 100 : null })),
+        missing: lines.filter((_, i) => !present[i]).map((l) => l.symbol),
+        points,
+      },
+      meta: {
+        source: PROVIDER_LABEL, asOf: last.date, asOfKind: 'date', freshness: 'EOD',
+        note: 'Each line = close ÷ its close on the first common day × 100. Price only, dividends excluded on both sides.',
+      },
+    };
+  });
+}

@@ -1,0 +1,33 @@
+# 13. Alignment with the frozen 10-module scope (2026-12-13)
+
+The project scope is now **exactly 10 modules**. This document maps the earlier blueprint (25 modules) onto them. Nothing that was built has been removed. Only *planned placeholders* that fall outside the 10 modules were taken out of the navigation.
+
+## Module → phase → status
+
+| # | Module | Phase | Status | Where |
+|---|---|---|---|---|
+| 1 | Market dashboard | 2 | ✅ Done. Market news overview waits for Module 6 | `/dashboard`, `/market`, `/market/movers`, `/watchlist` |
+| 2 | Stock intelligence | 2 | ✅ Done | `/stocks`, `/stocks/:symbol` |
+| 3 | ESG scoring | 3 | ✅ Done | `/esg`, `/esg/sectors`, `/esg/compare`, `/esg/methods`, `/esg/reliability` |
+| 4 | ESG prediction (LR / RF / XGBoost) | 4 | Planned | `/esg/prediction` |
+| 5 | Greenwashing (LR / SVM / DistilBERT; BM25 vs Sentence Transformers) | 4 | Planned | `/greenwashing` |
+| 6 | News sentiment (VADER / LR / FinBERT) | 5 | Planned | `/news` |
+| 7 | News impact (price-only vs price + news) | 5 | Planned | `/news/impact` |
+| 8 | Recommendations (rule / content / hybrid) | 6 | Planned | `/onboarding`, `/recommendations` |
+| 9 | Portfolio optimizer | 7 | Planned | `/portfolios/new`, `/portfolios` |
+| 10 | RAG assistant | 8 | Planned | `/assistant` |
+| — | Basic MLOps (MLflow, DVC), model evaluation | 9 | Planned | `/models` |
+| — | Deployment and documentation | 10 | Planned | — |
+
+## Earlier blueprint modules → new home
+
+| Earlier module | Decision |
+|---|---|
+| M20 data reliability | Part of Module 3 (kept) |
+| M21 controversies | Dropped as a page. Controversy signals may feed Modules 5 and 6 if the user approves. The ESG score keeps its controversy deduction at 0 and says so. |
+| M8 macro events, M19 retirement planner, M23 what-if simulator, M16 predictive rebalancing | Out of scope. Placeholders removed from the navigation. |
+| M17/M18 forecasting | Out of scope as a separate module. Walk-forward evaluation is reused by Modules 4 and 7. |
+| M15/M22 optimizer and trade-offs | Merged into Module 9 |
+| M9 onboarding, M10/M11 recommendations | Module 8 |
+
+No module outside the 10 will be added without the user's approval.

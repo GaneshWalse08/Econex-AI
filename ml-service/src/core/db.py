@@ -20,6 +20,7 @@ ESG_METRICS = "esgmetrics"
 ESG_SCORES = "esgscores"
 ESG_REPORTS = "esgreports"
 ESG_QUALITY = "esgdataquality"
+ESG_METHODS = "esgmethodcomparisons"
 
 TIMESERIES_OPTIONS = {"timeField": "date", "metaField": "meta", "granularity": "hours"}
 
@@ -56,3 +57,4 @@ def ensure_collections(db: Database) -> None:
     db[ESG_SCORES].create_index([("methodologyVersion", 1), ("isLatest", 1), ("esgScore", -1)])
     db[ESG_QUALITY].create_index([("symbol", 1), ("fiscalYear", 1)], unique=True)
     db[ESG_REPORTS].create_index("sha256", unique=True)
+    db[ESG_METHODS].create_index([("reportingCycle", 1), ("methodologyVersion", 1)], unique=True)
