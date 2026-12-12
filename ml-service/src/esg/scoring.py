@@ -8,7 +8,7 @@ For ONE fiscal year, cross-sectionally:
      completeness c = Σ wᵢ·dᵢ / Σ wᵢ.  Missing data is never scored as zero.
   3. shrinkage: P̃ = c·P + (1 − c)·median(P of peers). A company that disclosed little is pulled
      toward the typical score instead of being ranked on two lucky numbers.
-  4. ESG = Σ W_pillar · P̃ − controversy deduction (0 until controversy data exists).
+  4. ESG = Σ W_pillar · P̃ − controversy deduction (always 0: controversy tracking is out of scope).
   5. confidence = mean(c) × freshness × (0.8 + 0.2 × assurance), shown BESIDE the score.
 
 ESG performance is not data reliability: reliability is computed separately (reliability.py).
@@ -96,7 +96,7 @@ def score_year(companies: list[dict], method: dict, freshness: dict[str, float] 
                 raw_pillars[p][sym] = sum(x * s for x, s in used) / w
 
     min_peers = method["minPeersForSector"]
-    deduction = 0.0  # controversy module not available yet (method["controversyDeduction"]["active"] is false)
+    deduction = 0.0  # no controversy data in scope (method["controversyDeduction"]["active"] is false)
     out = {}
     for c in companies:
         sym = c["symbol"]

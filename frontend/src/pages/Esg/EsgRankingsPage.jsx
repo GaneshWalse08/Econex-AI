@@ -73,7 +73,7 @@ function Methodology() {
         </div>
       ))}
       <p className="text-[11px] text-slate-500 lg:col-span-3">
-        Methodology {m.version}. {m.status} Controversies (bad news) are not included yet; they arrive in Phase 4.
+        Methodology {m.version}. {m.status} News about the company is not part of the score.
       </p>
     </div>
   );

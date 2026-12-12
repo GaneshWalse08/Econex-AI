@@ -1,6 +1,6 @@
 """Technical indicators implemented directly with pandas (no black-box TA library), so every
 formula is visible and unit-tested. The SAME functions feed the UI (Phase 2) and the
-forecasting features (Phase 5), so training and serving features never diverge.
+news-impact model features (Module 7, Phase 5), so training and serving features never diverge.
 
 All functions take pandas Series indexed by date and return Series aligned to that index.
 Values are NaN until enough history exists (no look-ahead, no back-filling).

@@ -3,7 +3,7 @@
 **AI-Powered Sustainable Investment Intelligence and Personalized Portfolio Management Platform**
 (University major project, extending *"Sustainable Investment Using ESG Index"*, VIT Pune.)
 
-ECONEX AI combines Indian equity market data, transparent ESG scoring from SEBI BRSR disclosures, greenwashing risk analysis, news NLP, ML/DL forecasting, investor profiling, portfolio optimization and an evidence-grounded AI research assistant.
+ECONEX AI has 10 modules: (1) market dashboard, (2) stock intelligence, (3) ESG scoring from SEBI BRSR disclosures, (4) ESG prediction, (5) greenwashing detection, (6) news sentiment, (7) news-to-stock impact, (8) recommendations, (9) portfolio optimizer and (10) an evidence-grounded RAG assistant. See [module alignment](docs/blueprint/13-ten-module-alignment.md).
 
 > ⚠️ Academic research prototype. Not investment advice. Not SEBI-registered. Market data from Yahoo Finance is delayed and for research use only. The system never executes trades.
 
@@ -13,7 +13,7 @@ ECONEX AI combines Indian equity market data, transparent ESG scoring from SEBI 
 |---|---|
 | `frontend/` | React + Vite + Tailwind + Redux Toolkit UI |
 | `backend/` | Node.js/Express API gateway: auth, users, portfolios, orchestration, caching, jobs |
-| `ml-service/` | Python FastAPI service: features, ESG scoring, NLP, forecasting, optimization, simulations |
+| `ml-service/` | Python FastAPI service: features, ESG scoring and prediction, NLP, news impact, optimization |
 | `ai-engine/` | (Phase 8) RAG, embeddings, LLM provider abstraction, tools |
 | `docs/blueprint/` | Phase 0 technical blueprint |
 | `docs/phase-reports/` | Per-phase explanation reports |

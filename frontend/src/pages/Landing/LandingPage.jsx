@@ -8,7 +8,7 @@ const pillars = [
   { icon: Leaf, title: 'Transparent ESG scores', text: 'Built from SEBI BRSR disclosures with industry-relative normalisation and an indicator-level breakdown.' },
   { icon: ShieldCheck, title: 'Data reliability, kept separate', text: 'A distinct reliability score tells you how much to trust each ESG number — never blended into performance.' },
   { icon: TriangleAlert, title: 'Evidence-based greenwashing risk', text: 'Claims are checked against retrieved evidence and disclosed metrics, with sources shown.' },
-  { icon: BrainCircuit, title: 'Evaluated ML/DL models', text: 'Every forecast shows its walk-forward evaluation against simple baselines.' },
+  { icon: BrainCircuit, title: 'News and ESG models, fairly tested', text: 'News sentiment, news impact and ESG prediction models are compared against simple baselines on data they never saw.' },
   { icon: Scale, title: 'ESG-constrained optimisation', text: 'Portfolios sized in whole shares, optimised under your risk, sector and sustainability constraints.' },
   { icon: Sparkles, title: 'Grounded AI explanations', text: 'The assistant explains platform calculations with citations — it never invents numbers.' },
 ];
@@ -42,7 +42,7 @@ export default function LandingPage() {
           Invest with evidence — financial, sustainable and <span className="text-brand-400">personal</span>.
         </h1>
         <p className="relative mx-auto mt-5 max-w-2xl text-base text-slate-400">
-          ECONEX AI connects market data, ESG disclosures, news, machine-learning forecasts and portfolio mathematics into one
+          ECONEX AI connects market data, ESG disclosures, news, machine learning and portfolio mathematics into one
           explainable platform built around your goals.
         </p>
         <div className="relative mt-8 flex justify-center gap-3">

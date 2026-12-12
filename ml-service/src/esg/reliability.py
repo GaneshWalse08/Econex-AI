@@ -1,4 +1,4 @@
-"""ESG data reliability (module M20): how much can we trust the NUMBERS, not how good the company is.
+"""ESG data reliability (part of Module 3): how much can we trust the NUMBERS, not how good the company is.
 
 Sub-scores (0–100 each; a sub-score that cannot be computed is left out and the weights of the
 others are renormalised):

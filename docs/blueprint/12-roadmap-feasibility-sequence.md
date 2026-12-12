@@ -1,5 +1,8 @@
 # 12 — Roadmap, Feasibility, Risks & Build Sequence
 
+> **Scope update (2026-12-13):** the project now has exactly 10 modules: market dashboard, stock intelligence, ESG scoring, ESG prediction, greenwashing, news sentiment, news impact, recommendations, portfolio optimizer and RAG assistant. Anything else described below is **out of scope and will not be built**: macro events, controversies tracker, forecasting as its own module, predictive rebalancing, what-if simulator, retirement planner, and a separate trade-off optimizer. See [13-ten-module-alignment.md](13-ten-module-alignment.md).
+
+
 ## 1. Phases, milestones, dependencies
 
 | Phase | Deliverable | Depends on | Key milestones |

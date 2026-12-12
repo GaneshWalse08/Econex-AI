@@ -1,5 +1,8 @@
 # ECONEX AI — Technical Blueprint (Phase 0)
 
+> **Scope update (2026-12-13):** the project now has exactly 10 modules: market dashboard, stock intelligence, ESG scoring, ESG prediction, greenwashing, news sentiment, news impact, recommendations, portfolio optimizer and RAG assistant. Anything else described below is **out of scope and will not be built**: macro events, controversies tracker, forecasting as its own module, predictive rebalancing, what-if simulator, retirement planner, and a separate trade-off optimizer. See [13-ten-module-alignment.md](13-ten-module-alignment.md).
+
+
 **Full title:** AI-Powered Sustainable Investment Intelligence and Personalized Portfolio Management Platform
 **Foundation paper:** Joglekar, Gaikwad, Jadhav, Jain, Kulkarni — *"Sustainable Investment Using ESG Index"*, Dept. of Computer Engineering, VIT Pune.
 **Blueprint date:** 2026-12-11

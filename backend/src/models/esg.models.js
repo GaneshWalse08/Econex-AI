@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
  * Same rules as market.models.js: no auto-created indexes, every queried field declared.
  *   esgmetrics      reported BRSR fields per company + fiscal year, with a source for each number
  *   esgscores       ESG performance score per company + fiscal year + methodology version
- *   esgdataquality  data reliability (M20) per company + fiscal year: kept SEPARATE from the score
+ *   esgdataquality  data reliability (part of Module 3) per company + fiscal year: kept SEPARATE from the score
  *   esgreports      every ingested file, identified by its SHA-256
  *   esgmethodcomparisons  configured vs equal vs PCA weighting, one document per reporting cycle
  */

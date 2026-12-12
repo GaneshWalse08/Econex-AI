@@ -16,7 +16,7 @@
     "maxPoints": 15,
     "halfLifeMonths": 12,
     "active": false,
-    "note": "Controversy detection arrives in Phase 4; until then the deduction is 0 for every company."
+    "note": "Controversy tracking is not part of the 10-module scope, so the deduction is 0 for every company."
   },
   "rawFields": {
     "revenueCr": {
