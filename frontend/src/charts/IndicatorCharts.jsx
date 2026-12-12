@@ -31,7 +31,7 @@ const Frame = ({ title, subtitle, children, height = 150 }) => (
 
 export function RsiChart({ rows }) {
   return (
-    <Frame title="RSI (14)" subtitle="· 70 overbought / 30 oversold reference lines">
+    <Frame title="RSI: how fast the price moved" subtitle="· 0–100; above 70 = very fast rise, below 30 = very fast fall">
       <ResponsiveContainer>
         <LineChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
           <CartesianGrid stroke={chartColors.grid} vertical={false} />
@@ -49,7 +49,7 @@ export function RsiChart({ rows }) {
 
 export function MacdChart({ rows }) {
   return (
-    <Frame title="MACD (12, 26, 9)" subtitle="· line, signal and histogram">
+    <Frame title="MACD: momentum" subtitle="· is the price gaining or losing speed?">
       <ResponsiveContainer>
         <ComposedChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
           <CartesianGrid stroke={chartColors.grid} vertical={false} />
@@ -75,7 +75,7 @@ export function MacdChart({ rows }) {
 
 export function DrawdownChart({ rows }) {
   return (
-    <Frame title="Drawdown" subtitle="· % below the running peak close">
+    <Frame title="Drawdown" subtitle="· how far below its best price (%)">
       <ResponsiveContainer>
         <AreaChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: -10 }}>
           <CartesianGrid stroke={chartColors.grid} vertical={false} />

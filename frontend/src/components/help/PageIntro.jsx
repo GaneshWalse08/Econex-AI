@@ -43,7 +43,7 @@ export default function PageIntro({ page, title, children }) {
           <ol className="mt-2 ml-5 list-decimal space-y-1 text-slate-300">
             {intro.steps.map((s) => <li key={s}>{s}</li>)}
           </ol>
-          {intro.careful && <p className="mt-2 text-xs text-slate-400"><span className="text-amber-300">Keep in mind: </span>{intro.careful}</p>}
+          {intro.careful && <p className="mt-2 text-xs text-slate-400"><span className="text-amber-300">Be careful: </span>{intro.careful}</p>}
         </details>
       )}
     </header>

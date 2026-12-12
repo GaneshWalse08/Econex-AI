@@ -52,4 +52,4 @@ export const formatTimeIST = (iso) =>
 /** Ratios that Yahoo reports as fractions (0.25 = 25%). */
 export const formatRatioPct = (v, digits = 1) => (isNum(v) ? `${(v * 100).toFixed(digits).replace('-', '−')}%` : '—');
 
-export const formatNumber = (v, digits = 2) => (isNum(v) ? nf({ maximumFractionDigits: digits }).format(v) : '—');
+export const formatNumber = (v, digits = 2) => (isNum(v) ? nf({ maximumFractionDigits: digits }).format(v).replace('-', '−') : '—');

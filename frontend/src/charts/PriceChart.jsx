@@ -4,10 +4,10 @@ import { formatIndianCompact, formatPrice } from '../utils/format.js';
 import { chartColors } from './theme.js';
 
 const OVERLAYS = [
-  { key: 'sma20', label: 'SMA 20', color: chartColors.series[0] },
-  { key: 'sma50', label: 'SMA 50', color: chartColors.series[1] },
-  { key: 'sma200', label: 'SMA 200', color: chartColors.series[2] },
-  { key: 'bb', label: 'Bollinger (20, 2σ)', color: chartColors.neutralBand },
+  { key: 'sma20', label: 'SMA 20', color: chartColors.series[0], hint: 'Average closing price of the last 20 trading days (about 1 month)' },
+  { key: 'sma50', label: 'SMA 50', color: chartColors.series[1], hint: 'Average closing price of the last 50 trading days (about 2½ months)' },
+  { key: 'sma200', label: 'SMA 200', color: chartColors.series[2], hint: 'Average closing price of the last 200 trading days (about 10 months)' },
+  { key: 'bb', label: 'Bollinger bands', color: chartColors.neutralBand, hint: 'A “normal high” and “normal low” around the 20-day average (±2 standard deviations)' },
 ];
 
 const line = (rows, key) => rows.filter((r) => r[key] != null).map((r) => ({ time: r.date, value: r[key] }));
@@ -75,7 +75,7 @@ export default function PriceChart({ rows, height = 380 }) {
       </div>
       <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="Chart overlays">
         {OVERLAYS.map((o) => (
-          <button key={o.key} type="button" aria-pressed={enabled[o.key]}
+          <button key={o.key} type="button" aria-pressed={enabled[o.key]} title={`${o.hint}. Click to ${enabled[o.key] ? 'hide' : 'show'}.`}
             onClick={() => setEnabled((e) => ({ ...e, [o.key]: !e[o.key] }))}
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ring-1 ring-inset transition-colors ${enabled[o.key] ? 'bg-white/5 text-slate-100 ring-white/15' : 'text-slate-500 ring-white/5 hover:text-slate-300'}`}>
             <span className="h-0.5 w-3 rounded" style={{ background: o.color }} aria-hidden />{o.label}

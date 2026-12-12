@@ -42,24 +42,24 @@ export default function DashboardPage() {
 
             <div className="grid gap-6 lg:grid-cols-3">
               <Card className="lg:col-span-2">
-                <CardHeader title="Top gainers" subtitle="Largest % rise vs previous close" explain="gainers" reading={moversReading(ov.gainers, 'gainers')} action={<Link to="/market/movers" className="text-xs text-brand-400 hover:text-brand-300">View top 10</Link>} />
+                <CardHeader title="Top gainers" subtitle="Shares that went up the most since the previous day" explain="gainers" reading={moversReading(ov.gainers, 'gainers')} action={<Link to="/market/movers" className="text-xs text-brand-400 hover:text-brand-300">View top 10</Link>} />
                 <MoversTable rows={ov.gainers} compact caption="Top gainers" />
                 <div className="mt-6 border-t border-white/5 pt-5">
-                  <CardHeader title="Top losers" subtitle="Largest % fall vs previous close" explain="losers" reading={moversReading(ov.losers, 'losers')} />
+                  <CardHeader title="Top losers" subtitle="Shares that went down the most since the previous day" explain="losers" reading={moversReading(ov.losers, 'losers')} />
                 </div>
                 <MoversTable rows={ov.losers} compact caption="Top losers" />
                 <DataFooter meta={meta} />
               </Card>
               <div className="space-y-6">
                 <Card>
-                  <CardHeader title="Market breadth" subtitle="Universe advances vs declines" explain="breadth" reading={breadthReading(ov.breadth)} action={<Activity className="size-4 text-slate-500" />} />
+                  <CardHeader title="Market breadth" subtitle="How many companies went up vs down" explain="breadth" reading={breadthReading(ov.breadth)} action={<Activity className="size-4 text-slate-500" />} />
                   <BreadthBar breadth={ov.breadth} />
                 </Card>
                 <Card>
                   <CardHeader title="Volatility" explain="volatility" reading={vixReading(ov.volatility)} action={<Gauge className="size-4 text-slate-500" />} />
                   <dl className="space-y-2 text-sm">
-                    <div className="flex justify-between"><dt className="text-slate-400"><Term k="indiaVix">India VIX</Term></dt><dd className="tabular-nums text-slate-100">{formatNumber(ov.volatility?.indiaVix)} <span className="text-xs text-slate-500">({formatPct(ov.volatility?.indiaVixChangePct)})</span></dd></div>
-                    <div className="flex justify-between"><dt className="text-slate-400"><Term k="realisedVol">NIFTY 50 realised vol (20d, ann.)</Term></dt><dd className="tabular-nums text-slate-100">{ov.volatility?.nifty20dRealizedVolPct != null ? `${formatNumber(ov.volatility.nifty20dRealizedVolPct)}%` : '—'}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-400"><Term k="indiaVix">India VIX (worry meter)</Term></dt><dd className="tabular-nums text-slate-100">{formatNumber(ov.volatility?.indiaVix)} <span className="text-xs text-slate-500">({formatPct(ov.volatility?.indiaVixChangePct)})</span></dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-400"><Term k="realisedVol">How much NIFTY 50 moved (last 1 month, yearly rate)</Term></dt><dd className="tabular-nums text-slate-100">{ov.volatility?.nifty20dRealizedVolPct != null ? `${formatNumber(ov.volatility.nifty20dRealizedVolPct)}%` : '—'}</dd></div>
                   </dl>
                   <p className="mt-3 text-xs text-slate-500">Market sentiment (news NLP) arrives in Phase 4.</p>
                 </Card>
@@ -67,7 +67,7 @@ export default function DashboardPage() {
             </div>
 
             <Card>
-              <CardHeader title="Sector performance" subtitle="Equal-weighted average % change of universe stocks per sector (hover for the official sector index)" explain="sectorPerformance" reading={sectorReading(ov.sectors)} />
+              <CardHeader title="Sector performance" subtitle="Average change of our companies in each type of business (hover a bar for details)" explain="sectorPerformance" reading={sectorReading(ov.sectors)} />
               <SectorBars sectors={ov.sectors} />
               <DataFooter meta={meta} />
             </Card>

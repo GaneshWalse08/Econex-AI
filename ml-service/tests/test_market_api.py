@@ -28,7 +28,7 @@ def test_technicals_payload_shape_and_range(client, auth):
     assert body["symbol"] == "INFY" and body["range"] == "3M"
     assert 55 <= len(body["series"]) <= 70  # ~3 months of business days
     assert body["series"][-1]["sma200"] is not None  # warm-up handled before the visible range
-    assert {s["indicator"] for s in body["signals"]} >= {"RSI(14)", "SMA50", "SMA200"}
+    assert {s["indicator"] for s in body["signals"]} >= {"RSI (speed)", "50-day average", "200-day average"}
     assert "1Y" in body["performance"] and "risk" in body
 
 

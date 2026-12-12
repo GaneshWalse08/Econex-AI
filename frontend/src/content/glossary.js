@@ -1,85 +1,97 @@
 /**
- * Plain-language glossary: ONE definition per term, reused by every page (<Term>, explainers).
- * Rules for writing entries: everyday words, no unexplained jargon, describe — never advise,
- * and say when something is a rule of thumb rather than a fact.
+ * Beginner glossary: ONE definition per term, reused everywhere (<Term>, guides, explainers).
+ *
+ * Writing rules (for someone who has never invested):
+ *  - Short sentences. Everyday words. Speak to "you".
+ *  - Explain every technical word the first time, or don't use it.
+ *  - Give a small rupee example where it helps.
+ *  - Describe, never advise. Say "rule of thumb" when a number is just a convention.
  */
 export const GLOSSARY = {
-  // ── Market basics ────────────────────────────────────────────────────────────
-  index: 'A single number that tracks the combined price of a group of companies. If the index rises 1%, the group as a whole became about 1% more valuable.',
-  nifty50: 'The NIFTY 50 tracks 50 of the largest companies listed on the National Stock Exchange (NSE). It is the most-quoted measure of how “the Indian market” did.',
-  sensex: 'The SENSEX tracks 30 large, established companies listed on the Bombay Stock Exchange (BSE). Older than the NIFTY and usually moves in the same direction.',
-  nifty500: 'The NIFTY 500 tracks the 500 largest NSE companies, so it includes mid-sized and smaller firms too. It gives a wider view than the NIFTY 50.',
-  midcap: 'Mid-cap companies are medium-sized: smaller than the giants but well established. Their prices usually swing more than large companies.',
-  sectorIndex: 'A sector index tracks companies from one industry only, for example NIFTY IT (software companies) or NIFTY Bank (banks). It shows how that industry did.',
-  indiaVix: 'India VIX is the market’s “fear gauge”. It is worked out from NIFTY option prices and shows how much traders EXPECT prices to swing over the next 30 days. Higher = more nervous.',
-  points: 'Index “points” are just the index’s units. +200 points on a NIFTY of 25,900 is about +0.8%. The percentage is the easier number to compare.',
+  // ── Basics ───────────────────────────────────────────────────────────────────
+  share: 'A share is a tiny piece of ownership in a company. If you own 1 share of a company, you own a very small part of it.',
+  index: 'An index is like a class average for a group of companies. Instead of checking 50 share prices one by one, you look at one number. If the index goes up, most of those companies went up.',
+  nifty50: 'NIFTY 50 is the average-style score of India’s 50 biggest companies on the NSE (National Stock Exchange). When people say “the market went up today”, they usually mean this number went up.',
+  sensex: 'SENSEX is like NIFTY 50, but for 30 big companies on the BSE (Bombay Stock Exchange). It is India’s oldest market score, and it usually moves in the same direction as NIFTY 50.',
+  nifty500: 'NIFTY 500 covers India’s 500 biggest companies, so it also includes medium and smaller companies. It gives a wider picture than NIFTY 50.',
+  midcap: 'Mid-cap means medium-sized companies: not giants, not tiny. Their prices usually jump up and down more than the biggest companies’ prices.',
+  sectorIndex: 'A sector is a type of business, like banks, IT (software) or cars. A sector index is the score for just that group, so you can see if, for example, banks had a good day.',
+  indiaVix: 'India VIX is the market’s “worry meter”. A low number means investors expect a calm market. A high number means they expect big ups and downs soon. It does not say whether prices will go up or down.',
+  points: 'Points are just the unit an index is measured in. What matters more is the % change: +200 points on 25,900 is a rise of about 0.8%.',
 
-  // ── Price fields ─────────────────────────────────────────────────────────────
-  price: 'The latest price of one share, in rupees.',
-  prevClose: 'Previous close: the share’s price at the end of the previous trading day. Today’s change is measured from this number.',
-  change: 'How much the price moved since the previous close, in rupees and as a percentage. Green ▲ means it went up, red ▼ means it went down.',
-  volume: 'Volume: how many shares changed hands during the day. High volume means many people were buying and selling. L = lakh (1,00,000), Cr = crore (1,00,00,000).',
-  tradedValue: 'Traded value: the total rupee amount that changed hands (price × number of shares traded). It shows where the most money moved.',
-  marketCap: 'Market capitalisation: the total value of all the company’s shares (share price × number of shares). It is the usual way to say how “big” a company is.',
-  sparkline: 'A tiny line chart of the last 30 trading days’ closing prices. It shows the recent direction at a glance; there are no numbers on purpose.',
-  dayRange: 'Day range: the lowest and highest price the share traded at today.',
-  week52: '52-week range: the lowest and highest price in the last year. It shows where today’s price sits compared with the past year.',
-  candle: 'Each candle is one day. The thick body runs from the opening price to the closing price; the thin lines (wicks) show the day’s high and low. Green = closed higher than it opened, red = closed lower.',
+  // ── Price words ─────────────────────────────────────────────────────────────
+  price: 'The price of ONE share right now, in rupees. Example: ₹1,284 means buying one share costs about ₹1,284.',
+  prevClose: 'Previous close: the share price at the end of the last trading day. Today’s rise or fall is measured from this price.',
+  change: 'How much the price moved since the last trading day ended. ▲ green = went up, ▼ red = went down. Example: +2% on a ₹100 share means it is now about ₹102.',
+  volume: 'Volume is how many shares were bought and sold today. Big volume = lots of people were trading this share. L = lakh (1,00,000) and Cr = crore (1,00,00,000) shares.',
+  tradedValue: 'Traded value is the total money spent on this share today (price × shares traded). It shows where the most money moved.',
+  marketCap: 'Market cap is the price tag of the WHOLE company: share price × total number of shares. It is how people say a company is “big” or “small”. L Cr = lakh crore (₹1,00,000 crore).',
+  sparkline: 'A tiny chart of the closing price over the last 30 trading days (about 6 weeks). Going up from left to right means the price has been rising recently.',
+  dayRange: 'Day range: the lowest and the highest price the share touched today.',
+  week52: '52-week range: the lowest and highest price in the last one year. It shows if today’s price is near its 1-year high, its 1-year low, or in between.',
+  candle: 'Each candle is one day. Its thick body runs from the opening price to the closing price. The thin lines above and below show the highest and lowest prices of that day. Green = the price ended the day higher than it started; red = it ended lower.',
+  open: 'Open (O): the first price when the market opened that morning (9:15 am in India).',
+  high: 'High (H): the highest price the share reached that day.',
+  low: 'Low (L): the lowest price the share fell to that day.',
+  close: 'Close (C): the last price when the market closed (3:30 pm in India). This is the price people usually quote.',
 
-  // ── Market-wide measures ─────────────────────────────────────────────────────
-  breadth: 'Market breadth counts how many stocks went up versus down. It tells you whether a move was broad (most stocks joined in) or narrow (a few big names did it).',
-  adRatio: 'Advance/decline ratio = number of rising stocks ÷ number of falling stocks. Above 1 means more stocks rose than fell; below 1 means the opposite.',
-  universe: 'The ECONEX universe is the list of 146 NSE companies (across 20 sectors) that this research platform tracks. It is our own list, not an official index.',
-  equalWeighted: 'Equal-weighted means every company counts the same, whatever its size. A small company’s move matters as much as a giant’s.',
-  realisedVol: 'Realised volatility measures how much the price actually jumped around in the past, expressed as a yearly percentage. Bigger number = bumpier ride.',
+  // ── Market-wide ─────────────────────────────────────────────────────────────
+  breadth: 'Breadth answers: “did most shares go up, or only a few?” We count how many shares rose and how many fell.',
+  adRatio: 'Advance/decline ratio = shares that went up ÷ shares that went down. More than 1 means more shares went up than down.',
+  universe: 'The ECONEX universe is our list of 146 Indian companies from 20 types of business. All our pages use this same list. It is not an official index.',
+  equalWeighted: 'Equal-weighted means every company counts the same. A small company’s move counts as much as a giant company’s move.',
+  realisedVol: 'Volatility means how wildly the price jumps up and down. 15% means a calm ride; 40% means a very bumpy ride. It is measured from past prices and shown per year.',
 
-  // ── Freshness / data ─────────────────────────────────────────────────────────
-  eod: 'End of day: these numbers are from the last completed trading session. They are not live prices.',
-  delayed: 'Delayed: prices taken during market hours but several minutes old. Not suitable for trading decisions.',
-  source: 'Where the numbers come from. ECONEX uses Yahoo Finance data, which is unofficial and meant for research and learning.',
+  // ── Data labels ─────────────────────────────────────────────────────────────
+  eod: 'End of day: these prices are from when the market last closed. They are NOT live prices.',
+  delayed: 'Delayed: prices from during the trading day, but a few minutes old. Do not use them for buying or selling.',
+  source: 'Where the numbers come from. ECONEX uses Yahoo Finance data. It is free and unofficial, good for learning and research.',
 
-  // ── Technical indicators ─────────────────────────────────────────────────────
-  sma: 'Simple moving average (SMA): the average closing price over the last N days. It smooths out daily noise so the overall direction is easier to see.',
-  ema: 'Exponential moving average (EMA): like an SMA, but recent days count more, so it reacts faster to new moves.',
-  rsi: 'Relative Strength Index (RSI, 0–100) compares recent up-days with recent down-days. By convention, above 70 is called “overbought” and below 30 “oversold”. It describes momentum; it does not predict a reversal.',
-  macd: 'MACD compares a fast (12-day) and a slow (26-day) moving average. When the MACD line is above its signal line, short-term momentum is stronger than usual; below it, weaker.',
-  bollinger: 'Bollinger Bands draw a channel two standard deviations above and below the 20-day average. The channel widens when prices get jumpy and narrows when they calm down.',
-  atr: 'Average True Range (ATR): the typical size of one day’s price swing, in rupees. A simple way to see how much a share normally moves in a day.',
-  goldenCross: 'Golden cross: the 50-day average moves above the 200-day average. Traders read it as a sign of an improving trend. It is a description of the past, not a guarantee.',
-  deathCross: 'Death cross: the 50-day average moves below the 200-day average. Traders read it as a weakening trend. Again, a description, not a forecast.',
-  crosses: 'A golden cross is when the 50-day average rises above the 200-day average (read as an improving trend); a death cross is the opposite. Both describe what already happened and often come late.',
-  drawdown: 'Drawdown: how far the price is below its highest point so far, in %. −20% means the share is 20% below its peak. Max drawdown is the worst such fall in the period.',
-  support: 'Support: a price level where the share has recently stopped falling and bounced. Estimated from past turning points; markets can and do break through it.',
-  resistance: 'Resistance: a price level where the share has recently stopped rising and turned down. Also an estimate from past turning points, not a prediction.',
+  // ── Chart tools (indicators) ────────────────────────────────────────────────
+  sma: 'SMA (simple moving average) is the average price over the last few days. SMA 50 = the average closing price of the last 50 trading days. It smooths out the daily ups and downs so you can see the general direction.',
+  sma20: 'SMA 20 = the average closing price of the last 20 trading days (about 1 month). It shows the short-term direction.',
+  sma50: 'SMA 50 = the average closing price of the last 50 trading days (about 2½ months). It shows the medium-term direction.',
+  sma200: 'SMA 200 = the average closing price of the last 200 trading days (about 10 months). It shows the long-term direction.',
+  ema: 'EMA is like SMA, but recent days count more, so it reacts faster when the price changes.',
+  rsi: 'RSI is a 0–100 score of how fast the price has been moving lately. Above 70 = it rose very fast recently. Below 30 = it fell very fast recently. In between = normal. It does not tell you what happens next.',
+  macd: 'MACD compares the short-term average price with the longer-term average price. When the blue line is above the orange line, the price has been gaining speed upwards recently; below it, the upward push has been fading.',
+  bollinger: 'Bollinger bands are two dashed lines: a “normal high” and a “normal low” around the 20-day average. Most days the price stays between them. The band gets wider when prices are jumpy.',
+  atr: 'ATR is how much the price usually moves in one day, in rupees. ATR ₹29 means the price typically swings about ₹29 between its daily high and low.',
+  goldenCross: 'Golden cross: the 50-day average line crosses ABOVE the 200-day line. People see it as a sign the trend is improving. It is not a guarantee.',
+  deathCross: 'Death cross: the 50-day average line crosses BELOW the 200-day line. People see it as a sign the trend is weakening. It is not a guarantee.',
+  crosses: 'Golden cross: the 50-day average line crosses above the 200-day line (trend looks better). Death cross: it crosses below (trend looks weaker). They describe what already happened and often come late.',
+  drawdown: 'Drawdown is how far the price is below its highest price so far. −20% means it is 20% lower than its best price. If it was ₹100 at its best and is ₹80 now, the drawdown is −20%.',
+  support: 'Support is a price where the share recently stopped falling and bounced back up, like a floor. It is a guess from past prices; the price can fall through it.',
+  resistance: 'Resistance is a price where the share recently stopped rising and turned down, like a ceiling. It is a guess from past prices; the price can rise through it.',
 
-  // ── Returns ──────────────────────────────────────────────────────────────────
-  totalReturn: 'Total return: how much an investment would have grown or shrunk over the period, including dividends paid out.',
-  cagr: 'CAGR (compound annual growth rate): the steady yearly growth rate that would turn the starting value into the ending value. It makes 3-year and 5-year results comparable to one year.',
-  adjustedClose: 'Adjusted close: past prices corrected for dividends and share splits, so returns over long periods are fair comparisons.',
+  // ── Returns ─────────────────────────────────────────────────────────────────
+  totalReturn: 'Return is how much your money would have grown or shrunk. +10% means ₹10,000 became ₹11,000. Dividends (cash the company paid out) are included.',
+  cagr: 'CAGR is the “average yearly growth”. If ₹10,000 became ₹12,100 in 2 years, the CAGR is 10% per year (10% then another 10%). It makes long periods easy to compare.',
+  adjustedClose: 'Adjusted price: old prices corrected for dividends and share splits, so long-term returns are fair.',
 
-  // ── Fundamentals ─────────────────────────────────────────────────────────────
-  ttm: 'TTM (trailing twelve months): the total for the last four reported quarters, i.e. the most recent full year of results.',
-  yoy: 'YoY (year on year): compared with the same period one year earlier.',
-  revenue: 'Revenue: the total money the company earned from selling its products and services, before any costs.',
-  netIncome: 'Net income (profit): what is left from revenue after paying all costs, interest and taxes. Negative means a loss.',
-  eps: 'EPS (earnings per share): net profit divided by the number of shares. How much profit each single share “earned”.',
-  pe: 'P/E (price-to-earnings): share price ÷ earnings per share. Roughly, how many rupees investors pay for ₹1 of yearly profit. Higher can mean investors expect growth — or that the share is expensive.',
-  pb: 'P/B (price-to-book): share price ÷ book value per share (what the company’s assets minus debts are worth on paper). Below 1 means the market values it below its accounting value.',
-  roe: 'ROE (return on equity): profit as a % of the shareholders’ money in the business. It shows how efficiently the company turns that money into profit.',
-  debtToEquity: 'Debt-to-equity: how much the company has borrowed compared with its shareholders’ money. 0.5 means ₹0.50 of debt for every ₹1 of equity. Higher = more reliance on loans.',
-  currentRatio: 'Current ratio: short-term assets ÷ short-term bills. Above 1 means the company has more coming in soon than it owes soon.',
-  operatingMargin: 'Operating margin: profit from the main business as a % of revenue, before interest and tax.',
-  netMargin: 'Net margin: final profit as a % of revenue. 10% means ₹10 of profit for every ₹100 of sales.',
-  revenueGrowth: 'Revenue growth: how much sales grew compared with a year earlier.',
-  earningsGrowth: 'Earnings growth: how much profit grew compared with a year earlier.',
-  freeCashFlow: 'Free cash flow: cash the business generated after paying for its running costs and investments. Negative means it spent more cash than it brought in.',
-  dividendYield: 'Dividend yield: yearly dividend per share ÷ share price. 2% means about ₹2 paid out each year for every ₹100 invested at today’s price.',
-  providerAggregated: 'Provider-aggregated: these ratios are calculated by the data provider (Yahoo) from company filings. ECONEX will calculate its own from annual reports in a later phase.',
+  // ── Company money numbers (fundamentals) ────────────────────────────────────
+  ttm: 'TTM means “the last 12 months” of results.',
+  yoy: 'YoY means “compared with the same time last year”.',
+  revenue: 'Revenue is all the money the company received from selling its products or services, before paying any costs. Think of it as the shop’s total sales.',
+  netIncome: 'Net income is the profit left after paying ALL costs, interest and taxes. A minus sign means the company made a loss.',
+  eps: 'EPS (earnings per share) is the profit for each single share. ₹60 EPS means each share “earned” ₹60 of profit in the year.',
+  pe: 'P/E (price-to-earnings) tells you how many rupees people pay for ₹1 of the company’s yearly profit. P/E 20 = you pay ₹20 for every ₹1 of profit. High P/E can mean people expect growth, or that the share is expensive.',
+  pb: 'P/B (price-to-book) compares the share price with what the company owns minus what it owes (its “book value”). Below 1 means the market values it below that paper value.',
+  roe: 'ROE (return on equity) shows how much profit the company makes from the owners’ money. ROE 15% = ₹15 profit each year for every ₹100 of owners’ money.',
+  debtToEquity: 'Debt-to-equity shows how much the company has borrowed compared with the owners’ money. 0.5 = ₹50 of loans for every ₹100 of owners’ money. Higher = more borrowing.',
+  currentRatio: 'Current ratio = money the company will have soon ÷ bills it must pay soon. Above 1 means it can cover its near-term bills.',
+  operatingMargin: 'Operating margin: out of every ₹100 of sales, how many rupees are profit from the main business (before interest and tax).',
+  netMargin: 'Net margin: out of every ₹100 of sales, how many rupees are final profit. 10% = ₹10 profit on ₹100 of sales.',
+  revenueGrowth: 'Revenue growth: how much more (or less) the company sold compared with a year ago.',
+  earningsGrowth: 'Earnings growth: how much more (or less) profit the company made compared with a year ago.',
+  freeCashFlow: 'Free cash flow is the cash left after the company paid its running costs and its investments (like new factories). A minus sign means it spent more cash than it brought in.',
+  dividendYield: 'Dividend yield: the cash the company pays its shareholders each year, as a % of the share price. 2% = about ₹2 a year for every ₹100 of shares you hold.',
+  providerAggregated: 'These numbers are calculated by the data provider (Yahoo Finance). ECONEX will calculate its own from company reports later.',
 
-  // ── Platform ─────────────────────────────────────────────────────────────────
-  dataQuality: 'A data-quality warning means something in the raw data looks wrong (for example a price jump caused by a company splitting into two). Numbers that span that date may be misleading.',
-  mlService: 'The ML service is the Python part of ECONEX that does the maths: it loads market data, computes indicators and, in later phases, runs the AI models.',
-  modelRegistry: 'The model registry lists the AI models that have been trained and tested. A model only appears here after it has been evaluated against simple baselines.',
+  // ── Platform ────────────────────────────────────────────────────────────────
+  dataQuality: 'A data warning means something in the raw data looks wrong, for example a price drop caused by a company splitting into two. Numbers around that date may be misleading.',
+  mlService: 'The ML service is the part of ECONEX that does the maths: it loads prices and calculates the chart tools.',
+  modelRegistry: 'The list of AI models that have been built and tested. It stays empty until a model passes its tests.',
 };
 
 export function definition(key) {

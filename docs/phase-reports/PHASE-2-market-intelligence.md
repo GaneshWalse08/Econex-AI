@@ -201,6 +201,19 @@ Yes. After the first Phase 2 review, the client asked that **every page and ever
 
 **Tests added:** reading sentences (including the missing-data cases), coverage (every planned module and every page intro has text), the switch (open → collapsed, persisted), and term descriptions. Frontend total: **20 tests**.
 
+**Second client review: "simpler, for someone new to investing".** All text was rewritten for a reader who has never invested. That means short sentences, everyday comparisons ("an index is like a class average", "support is like a floor"), small ₹ examples in a "For example" line, and friendlier headings ("Why should I care?", "Be careful"). Stat labels keep the standard term, so readers learn it, with a plain meaning underneath (e.g. *P/E: ₹ paid for each ₹1 of yearly profit*). The ML service's indicator sentences were simplified the same way.
+
+**"How to read this chart" guide** (`components/help/ChartGuide.jsx`), under the price chart on every company page. It uses that company's current numbers:
+1. What the chart covers, e.g. "the last 1 year: from 10 Dec 2025 to 11 Dec 2026 (248 trading days)", and how the price changed, with its highest and lowest close.
+2. The time buttons 1M/3M/6M/1Y/3Y/5Y/MAX in words, with the current one highlighted.
+3. A labelled drawing of a green and a red candle (open, close, high, low).
+4. The O · H · L · C · Vol numbers turned into a sentence.
+5. Each SMA line's value and meaning, e.g. "SMA 50 = ₹1,273.08: the average closing price of the last 50 trading days (about 2½ months); today's price is 0.91% above it". Plus what the three lines together usually describe.
+6. The Bollinger bands' current "normal range".
+7. Volume bars, the latest-price marker, the axes and the TradingView logo.
+
+The RSI, MACD and drawdown charts each get a "Today:" sentence. Past returns get a **"₹10,000 invested … would be worth about ₹X today"** table. All of it is descriptive and marked "past only".
+
 **Rule for later phases:** every new page adds a `PAGE_INTROS` entry, every new card an `EXPLAINERS` key, and new jargon goes into `GLOSSARY`.
 
 ## 12. What Phase 3 adds next

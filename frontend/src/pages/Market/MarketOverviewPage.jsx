@@ -38,7 +38,7 @@ export default function MarketOverviewPage() {
             </Card>
             <div className="grid gap-6 lg:grid-cols-3">
               <Card className="lg:col-span-2">
-                <CardHeader title="Sector performance" subtitle="Equal-weighted universe average; hover for sector index change" explain="sectorPerformance" reading={sectorReading(ov.sectors)} />
+                <CardHeader title="Sector performance" subtitle="Average change of our companies in each type of business (hover a bar for details)" explain="sectorPerformance" reading={sectorReading(ov.sectors)} />
                 <SectorBars sectors={ov.sectors} />
               </Card>
               <Card>
@@ -59,12 +59,12 @@ export default function MarketOverviewPage() {
         {active.data && (
           <div className="grid gap-6 xl:grid-cols-2">
             <Card>
-              <CardHeader title="Most active by volume" subtitle="Shares traded" explain="mostActiveVolume" />
+              <CardHeader title="Most active by volume" subtitle="Most shares bought and sold" explain="mostActiveVolume" />
               <MoversTable rows={active.data.data.byVolume} compact caption="Most active by volume" />
               <DataFooter meta={active.data.meta} />
             </Card>
             <Card>
-              <CardHeader title="Most active by value" subtitle="Price × volume (₹)" explain="mostActiveValue" />
+              <CardHeader title="Most active by value" subtitle="Most money spent (price × shares traded)" explain="mostActiveValue" />
               <MoversTable rows={active.data.data.byValue} compact caption="Most active by traded value" />
               <DataFooter meta={active.data.meta} />
             </Card>

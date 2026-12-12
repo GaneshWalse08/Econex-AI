@@ -17,33 +17,49 @@ def _num(v):
     return None if math.isnan(f) or math.isinf(f) else round(f, 4)
 
 
+SMA_SPAN = {50: "about 2½ months", 200: "about 10 months"}
+
+
 def describe_signals(close: float, row: pd.Series) -> list[dict]:
+    """Beginner-friendly sentences for the latest indicator values. Descriptions only: never
+    predictions or advice; conventional thresholds are called conventions."""
     out = []
     rsi = row.get("rsi14")
     if rsi is not None and not math.isnan(rsi):
-        state = "overbought zone (≥70)" if rsi >= 70 else "oversold zone (≤30)" if rsi <= 30 else "neutral range (30–70)"
-        out.append({"indicator": "RSI(14)", "value": _num(rsi),
-                    "text": f"RSI is {rsi:.1f}, in the {state}. Textbook reading only; strong trends can stay overbought or oversold for long periods."})
+        if rsi >= 70:
+            state = "high (above 70): the price has risen very fast recently. That does not mean it must fall"
+        elif rsi <= 30:
+            state = "low (below 30): the price has fallen very fast recently. That does not mean it must rise"
+        else:
+            state = "normal (between 30 and 70): the price has not been rising or falling unusually fast"
+        out.append({"indicator": "RSI (speed)", "value": _num(rsi), "text": f"RSI is {rsi:.1f} out of 100, which is {state}."})
     for n in (50, 200):
         v = row.get(f"sma{n}")
         if v is not None and not math.isnan(v):
             pos = "above" if close > v else "below"
-            out.append({"indicator": f"SMA{n}", "value": _num(v),
-                        "text": f"Price is {pos} its {n}-day average ({abs(close / v - 1) * 100:.1f}% {pos})."})
+            out.append({"indicator": f"{n}-day average", "value": _num(v),
+                        "text": f"Today's price is {abs(close / v - 1) * 100:.1f}% {pos} its average price of the last {n} trading days "
+                                f"({SMA_SPAN[n]}), which is ₹{v:,.2f}."})
     m, s = row.get("macd"), row.get("signal")
     if m is not None and s is not None and not (math.isnan(m) or math.isnan(s)):
-        rel = "above" if m > s else "below"
-        out.append({"indicator": "MACD(12,26,9)", "value": _num(m),
-                    "text": f"MACD line is {rel} its signal line, i.e. short-term momentum is {'stronger' if m > s else 'weaker'} than its recent average."})
+        text = ("The price has recently been gaining speed upward (MACD line above its signal line)." if m > s
+                else "The recent upward push has been fading (MACD line below its signal line).")
+        out.append({"indicator": "MACD (momentum)", "value": _num(m), "text": text})
     up, lo = row.get("bbUpper"), row.get("bbLower")
     if up is not None and lo is not None and not (math.isnan(up) or math.isnan(lo)) and up > lo:
         pct_b = (close - lo) / (up - lo)
-        out.append({"indicator": "Bollinger %B", "value": _num(pct_b),
-                    "text": f"Price sits at {pct_b * 100:.0f}% of the 20-day Bollinger band width (0% = lower band, 100% = upper band)."})
+        if pct_b < 0:
+            where = "just below the bottom of its recent normal range, which is unusual"
+        elif pct_b > 1:
+            where = "just above the top of its recent normal range, which is unusual"
+        else:
+            where = f"{pct_b * 100:.0f}% of the way from the bottom to the top of its recent normal range"
+        out.append({"indicator": "Bollinger bands", "value": _num(pct_b),
+                    "text": f"The price is {where} (₹{lo:,.2f} to ₹{up:,.2f})."})
     a = row.get("atr14")
     if a is not None and not math.isnan(a):
-        out.append({"indicator": "ATR(14)", "value": _num(a),
-                    "text": f"Average daily range over 14 sessions is ₹{a:,.2f} ({a / close * 100:.1f}% of price)."})
+        out.append({"indicator": "ATR (daily move)", "value": _num(a),
+                    "text": f"On a typical day the price moves about ₹{a:,.2f} between its high and low ({a / close * 100:.1f}% of the price)."})
     return out
 
 
@@ -63,7 +79,8 @@ def build_technicals(prices: pd.DataFrame, visible_from) -> dict:
     crosses = frame["cross50_200"]
     recent = crosses[crosses != 0].iloc[-3:]
     events = [{"date": d.date().isoformat(), "type": "golden_cross" if v > 0 else "death_cross",
-               "text": f"50-day SMA crossed {'above' if v > 0 else 'below'} the 200-day SMA"} for d, v in recent.items()]
+               "text": f"the 50-day average price line moved {'above' if v > 0 else 'below'} the 200-day line "
+                       f"(people read this as the trend {'improving' if v > 0 else 'weakening'})"} for d, v in recent.items()]
     window = prices.iloc[-252:]
     breaks = analytics.price_breaks(prices["close"])
     return {

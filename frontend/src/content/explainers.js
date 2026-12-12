@@ -1,289 +1,284 @@
 /**
- * Plain-language explanations for every page and every card, in one place so the wording stays
- * consistent and later phases add theirs here too.
+ * Beginner explanations for every page and every card, in one place.
  *
- *  PAGE_INTROS[page]   → shown at the top of a page: what the page is for + how to use it.
- *  EXPLAINERS[section] → shown under a card title:
- *      what    one sentence: what this shows                       (always visible)
- *      why     why it is useful / what question it answers         (in “Learn more”)
- *      how     how to read it, step by step                        (in “Learn more”)
- *      careful what it does NOT tell you (honesty note)            (in “Learn more”)
+ *  PAGE_INTROS[page]   → top of a page: what the page is for + how to use it.
+ *  EXPLAINERS[section] → under a card title:
+ *      what     one or two short sentences: what this shows            (always visible)
+ *      example  a tiny real-life example                                (always visible)
+ *      why      “Why should I care?”                                    (in “Learn more”)
+ *      how      “How to read it”, step by step                          (in “Learn more”)
+ *      careful  “Be careful”: what it does NOT tell you                 (in “Learn more”)
  *
- * Writing rules: plain words, Indian context (₹, lakh/crore, NSE/BSE), describe — never advise
- * or predict, and say “rule of thumb” when a threshold is a convention rather than a fact.
+ * Audience: someone who has never invested. Short sentences, everyday words, ₹ examples,
+ * describe — never advise or predict. Later phases add their pages/cards here too.
  */
 
 export const PAGE_INTROS = {
   dashboard: {
-    summary: 'Your one-screen summary of how the Indian stock market did in the latest trading session.',
+    summary: 'This page tells you, in one screen, how the Indian share market did on its last trading day.',
     steps: [
-      'Start with the index cards at the top: they tell you whether the market as a whole went up or down.',
-      'Look at Market breadth to see if most stocks joined the move or only a few.',
-      'Scan the top gainers and losers to see which companies moved the most, then click any name for its full page.',
-      'Use Sector performance to see which industries led and which lagged.',
+      'Top boxes: India’s main market scores. Green ▲ means they went up, red ▼ means they went down.',
+      'Top gainers / losers: the companies whose share price went up or down the most.',
+      'Market breadth: did MOST companies go up, or only a few?',
+      'Sector performance: which types of business (banks, IT, cars…) did well or badly.',
+      'Click any company name to see its full page.',
     ],
   },
   marketOverview: {
-    summary: 'A wider look at the market: every major index, every sector, and where the trading activity was concentrated.',
+    summary: 'A bigger picture of the market: all the main market scores, every type of business, and which shares were traded the most.',
     steps: [
-      'Broad indices show the overall market; sector indices show individual industries.',
-      'Compare the sector bars: a market can rise overall while some industries fall.',
-      'The “most active” tables show where buyers and sellers were busiest, by number of shares and by rupees.',
+      'First box: scores for the whole market. Second box: scores for each type of business.',
+      'The bar chart shows which types of business went up (green, right) or down (red, left).',
+      'The last two tables show the shares people traded the most today.',
     ],
   },
   movers: {
-    summary: 'The 10 companies in the ECONEX universe whose share price rose the most, and the 10 that fell the most, in the latest session.',
+    summary: 'The 10 shares that went UP the most and the 10 that went DOWN the most since the previous trading day.',
     steps: [
-      'Each row shows the price now, the price at the previous close, and the change between them.',
-      'Volume tells you how many shares traded: a big move on high volume had more participation behind it.',
-      'The 30-session trend line shows whether today’s move continues a recent direction or breaks from it.',
-      'Click a company to understand why it may have moved (news analysis arrives in Phase 4).',
+      'Price = cost of one share now. Prev close = its price at the end of the previous day.',
+      'Change = how much it moved between those two prices.',
+      'Volume = how many shares were traded. More volume = more people involved.',
+      'The small line on the right shows the last 6 weeks, so you can see if today’s move is unusual.',
     ],
-    careful: 'A big one-day move is not by itself a reason to buy or sell. It often reverses, and it can come from company news, results, or simply a market-wide swing.',
+    careful: 'A share that went up a lot today will not necessarily go up again tomorrow. Big moves often reverse.',
   },
   stockExplorer: {
-    summary: 'A searchable list of all 146 companies ECONEX tracks, with their latest price and size.',
+    summary: 'A list of all 146 companies ECONEX follows. Search, filter and click to learn about any of them.',
     steps: [
-      'Type a company name or its NSE symbol (for example “Reliance” or “TCS”) in the search box.',
-      'Pick a sector to see only companies from one industry.',
-      'Click any column heading to sort, for example by Market cap to see the biggest companies first.',
-      'Click a company to open its detailed page with charts and financial numbers.',
+      'Type a company name or short code (like “Reliance” or “TCS”) in the search box.',
+      'Choose a type of business (sector) to see only those companies.',
+      'Click a column title to sort. Example: click “Market cap” to see the biggest companies first.',
+      'Click any company to open its page with charts and simple explanations.',
     ],
   },
   stockDetails: {
-    summary: 'Everything ECONEX knows about one company: its price history, technical indicators, risk measures and key financial numbers.',
+    summary: 'Everything about one company in one place: its share price today, how the price moved in the past, how risky it has been, and its key money numbers.',
     steps: [
-      'The top card shows today’s price and change.',
-      'The big chart shows the price history; switch the time range with the buttons (1M = one month … MAX = all history).',
-      'The small charts below it (RSI, MACD, Drawdown) describe momentum and how far the price is from its peak.',
-      '“What the indicators say now” translates the latest indicator values into plain sentences.',
-      'Key statistics summarise the company’s size, profits and debt. Hover or tap any underlined term for its meaning.',
+      'Top box: the price of one share today and how much it changed.',
+      'Big chart: the price history. Use the buttons (1M, 3M, 1Y…) to choose how far back to look. Read “How to read this chart” under it.',
+      'Small charts: three extra views of the price (speed, push, and fall from the top), each explained under the chart.',
+      'Past returns: what ₹10,000 invested earlier would be worth today.',
+      'Key statistics: the company’s size, sales, profit and debt. Hover or tap any underlined word to see what it means.',
     ],
-    careful: 'Indicators describe what already happened. They do not predict the future, and nothing on this page is investment advice.',
+    careful: 'Everything here describes the PAST. It cannot tell you what the price will do next, and it is not advice to buy or sell.',
   },
   systemStatus: {
-    summary: 'A health check of the parts that make ECONEX work, and the list of AI models that have been trained so far.',
+    summary: 'Shows whether every part of ECONEX is working.',
     steps: [
-      '“Up” means that part is running and reachable; “down” means something needs attention.',
-      'Redis is optional: without it the app still works but scheduled data refreshes are off.',
-      'The model registry stays empty until models are trained and tested in later phases. We never show untested models.',
+      '“Up” = working. “Down” = something needs attention.',
+      'Redis is optional: without it, the app still works but automatic data updates are off.',
+      'The model list stays empty until AI models are built and tested in later phases.',
     ],
   },
   settings: {
-    summary: 'Your account details and display preferences.',
-    steps: ['Turn beginner explanations on or off here. Investor preferences arrive with the profiling module in Phase 6.'],
+    summary: 'Your account details and how the app explains things to you.',
+    steps: ['Use “Beginner explanations” to show or hide the help boxes on every page.'],
   },
 };
 
 export const EXPLAINERS = {
   // ── Dashboard / market ───────────────────────────────────────────────────────
   keyIndices: {
-    what: 'These cards show the main Indian market indices: a quick answer to “did the market go up or down?”',
-    why: 'An index sums up hundreds of price moves into one number, so it is the fastest way to judge the overall mood of the market.',
+    what: 'These are India’s main market scores. Each one is like an average of many companies’ share prices, so it tells you if the market as a whole went up or down.',
+    example: 'If NIFTY 50 shows ▲ +0.8%, India’s 50 biggest companies together became about 0.8% more valuable than at the previous close.',
+    why: 'Instead of checking hundreds of shares, you can look at one number to know if it was a good or bad day for the market.',
     how: [
-      'The big number is the index level; it matters less than the change below it.',
-      'The change shows points and the % move since the previous close. Green ▲ = up, red ▼ = down.',
-      'A move of about ±1% in a day is common; ±3% or more is a big day for Indian large-cap indices (a rough guide, not a rule).',
+      'The big number is the score itself; the coloured line below is what matters: how much it changed.',
+      'Green ▲ = up, red ▼ = down.',
+      'A change of less than 1% is a normal day. 2–3% or more in one day is a big day (rule of thumb).',
     ],
   },
   broadIndices: {
-    what: 'Broad indices track large groups of companies from many industries, so they show how the market as a whole moved.',
-    why: 'They answer “how did the market do?”. The NIFTY 50 and SENSEX cover the biggest companies; the NIFTY 500 also includes mid-sized and smaller firms; the Midcap index covers medium-sized firms only. India VIX is different: it measures expected volatility, not prices.',
+    what: 'These scores cover many companies from all types of business, so they show how the whole market did.',
+    example: 'NIFTY 50 = India’s 50 biggest companies. NIFTY 500 = the 500 biggest. Midcap 50 = 50 medium-sized companies. India VIX = how nervous investors are.',
+    why: 'Comparing them tells you WHO did well. If NIFTY 50 went up but Midcap went down, big companies did better than medium ones.',
     how: [
-      'If NIFTY 50 rose but the Midcap index fell, big companies did better than medium-sized ones that day.',
-      'If all of them moved the same way, the move was broad-based.',
-      'For India VIX, a rising number means traders expect bigger swings ahead.',
+      'Green ▲ = the score went up since the previous day. Red ▼ = it went down.',
+      'India VIX is different: it does not track prices. A higher VIX means investors expect bigger ups and downs.',
     ],
   },
   sectorIndices: {
-    what: 'Sector indices track companies from one industry each, such as IT, banks, pharma or autos, as published by NSE.',
-    why: 'They show which parts of the economy investors favoured. Sectors often move for their own reasons: for example IT stocks react to the US economy and the rupee, banks to interest rates.',
+    what: 'A “sector” is a type of business. Each box shows how one type of business did today: banks, IT (software), cars, medicines, and so on.',
+    example: 'If NIFTY Bank is ▲ +1% and NIFTY IT is ▼ −0.9%, bank shares had a good day while software company shares had a bad day.',
+    why: 'Different businesses react to different news. Banks care about interest rates; IT companies care about the US economy. This shows which businesses investors liked today.',
     how: [
-      'Compare each sector’s % change with the NIFTY 50: higher means the sector did better than the market.',
-      'A sector can fall on a day the overall market rises.',
+      'Compare each box with NIFTY 50 (the whole market). Bigger % = that business type did better than the market.',
+      'One type of business can fall even on a day when the whole market rises.',
     ],
-    careful: 'These are official NSE sector indices. The “Sector performance” bars further down use ECONEX’s own company list, so the two can differ slightly.',
+    careful: 'These are official NSE scores. The bar chart further down uses ECONEX’s own company list, so the numbers can be a little different.',
   },
   breadth: {
-    what: 'Breadth counts how many of the tracked stocks rose and how many fell in the latest session.',
-    why: 'An index can be pushed up by a few giant companies even when most stocks fall. Breadth tells you whether a move was broad or narrow.',
+    what: 'We count how many of our 146 companies went up and how many went down today.',
+    example: '85 up and 61 down means more companies rose than fell: a fairly good day for most shares, not just a few.',
+    why: 'The market score can rise because of just a few giant companies. Counting tells you if most companies really went up.',
     how: [
-      'Green part of the bar = stocks that rose; red part = stocks that fell.',
-      'The advance/decline ratio is risers ÷ fallers: above 1 = more risers, below 1 = more fallers.',
+      'Green part of the bar = companies that went up. Red part = companies that went down.',
+      'Ratio above 1 = more went up than down. Below 1 = more went down.',
     ],
-    careful: 'Breadth here covers the 146 ECONEX companies, not every stock listed on the exchange.',
   },
   volatility: {
-    what: 'Volatility measures how much prices are swinging. Two views: India VIX (what traders expect next) and realised volatility (what actually happened recently).',
-    why: 'Calm markets move in small steps; volatile markets move in big jumps both ways. Knowing which one you are in helps you understand the risk of holding shares right now.',
+    what: '“Volatility” means how much prices jump up and down. A calm market moves in small steps; a nervous market makes big jumps both ways.',
+    example: 'India VIX at 14 is calm. At 25 it means investors are worried and expect big swings.',
+    why: 'In a jumpy market, the value of shares you own can change a lot in a few days. Knowing this helps you understand the risk right now.',
     how: [
-      'India VIX is quoted as an annual %. As a commonly used rule of thumb, roughly below 15 is calm, 15–20 is normal, and above 20 is nervous.',
-      'Realised volatility uses the last 20 trading days of NIFTY 50 prices, scaled to a yearly figure.',
-      'If VIX is well above realised volatility, traders expect the coming weeks to be bumpier than the recent past.',
+      'India VIX: below about 15 = calm, 15–20 = normal, above 20 = nervous (rule of thumb).',
+      'Realised volatility: how much NIFTY 50 actually jumped around in the last 20 trading days.',
     ],
-    careful: 'VIX rises when traders are worried, but it does not tell you which direction prices will move.',
+    careful: 'A high VIX means bigger moves are expected, but NOT whether prices will go up or down.',
   },
   gainers: {
-    what: 'The stocks with the biggest percentage rise since the previous day’s close.',
-    why: 'Large moves usually have a reason: results, news, a sector-wide trend or a broker report. They are a good starting point to find out what is happening.',
+    what: 'The companies whose share price went UP the most since the previous trading day.',
+    example: '+4.8% means a share that cost ₹100 yesterday now costs about ₹104.80.',
+    why: 'Big moves usually have a reason: good results, news, or the whole business type doing well. It is a good place to start exploring.',
     how: [
-      'Change % = (today’s price − previous close) ÷ previous close × 100.',
-      'Check the volume: a rise on heavy trading had more buyers behind it.',
-      'Click the company to see its longer history and decide whether this is a one-off or part of a trend.',
+      'Change % = how much the price moved compared with the previous day’s closing price.',
+      'Volume shows how many shares were traded. A big rise with big volume means many buyers.',
+      'Click the company to see its longer history.',
     ],
-    careful: 'Yesterday’s biggest gainers are not more likely to be tomorrow’s gainers.',
+    careful: 'Today’s biggest gainer is not more likely to go up again tomorrow.',
   },
   losers: {
-    what: 'The stocks with the biggest percentage fall since the previous day’s close.',
-    why: 'Sharp falls often follow disappointing results, bad news or a sector selling off. Seeing them helps you notice risks in companies you follow.',
+    what: 'The companies whose share price went DOWN the most since the previous trading day.',
+    example: '−15% means a share that cost ₹100 yesterday now costs about ₹85.',
+    why: 'Big falls often follow bad news or disappointing results. It helps you notice problems in companies you follow.',
     how: [
-      'The red ▼ figure is the % fall from the previous close.',
-      'A fall on high volume means many shareholders were selling.',
-      'A stock that has fallen is not automatically cheap: the reason for the fall matters.',
+      'The red ▼ number is how much the price fell compared with the previous day.',
+      'A big fall with big volume means many people were selling.',
     ],
+    careful: 'A share that fell is not automatically “cheap”. The reason for the fall matters.',
   },
   mostActiveVolume: {
-    what: 'The stocks with the most shares traded in the session.',
-    why: 'Heavy trading shows where investors’ attention is. Low-priced shares naturally trade in larger numbers, so also check the “by value” table.',
-    how: ['Volume is in lakh (L, 1,00,000) or crore (Cr, 1,00,00,000) shares.'],
+    what: 'The shares that were bought and sold in the largest NUMBERS today.',
+    example: '5 Cr would mean about 5 crore (5,00,00,000) shares changed hands today.',
+    why: 'It shows where people’s attention was. Cheap shares are naturally traded in bigger numbers, so also look at the “by value” table.',
   },
   mostActiveValue: {
-    what: 'The stocks where the most rupees changed hands (price × shares traded).',
-    why: 'Traded value shows where the big money moved, and it is not distorted by share price the way volume is.',
-    how: ['Values are in rupees: ₹1 Cr = ₹1,00,00,000.'],
+    what: 'The shares where the most MONEY was spent today (price × number of shares traded).',
+    example: '₹500 Cr would mean shares worth about ₹500 crore were bought and sold today.',
+    why: 'This shows where the big money moved. It is fairer than counting shares, because expensive shares trade in smaller numbers.',
   },
   sectorPerformance: {
-    what: 'The average % change of the ECONEX companies in each industry, from best to worst.',
-    why: 'It shows which industries led the market and which dragged it down, using the same company list everywhere in ECONEX.',
+    what: 'Each bar is one type of business. It shows the average change of the ECONEX companies in that business today.',
+    example: 'Automobile +2.1% means car and bike companies went up about 2.1% on average today.',
+    why: 'You can see at a glance which kinds of businesses had a good day and which had a bad day.',
     how: [
-      'Bars to the right (green) = the sector rose on average; to the left (red) = it fell.',
-      'Every company counts equally (equal-weighted), so a small firm matters as much as a giant.',
-      'Hover a bar to see how many companies rose or fell, and the official NSE sector index where one exists.',
+      'Green bar to the right = that business type went up. Red bar to the left = it went down.',
+      'Longer bar = bigger move.',
+      'Hover a bar to see how many companies in it rose or fell.',
     ],
-    careful: 'Some sectors contain only a few ECONEX companies, so one big move can swing the average.',
+    careful: 'Some groups have only a few companies, so one big move can change the average a lot.',
   },
   bestWorstSectors: {
-    what: 'The three industries that did best and the three that did worst in the latest session.',
-    why: 'A quick shortcut to the sector chart, so you can see the leaders and laggards at a glance.',
+    what: 'The 3 types of business that did best today and the 3 that did worst.',
   },
 
   // ── Stock explorer ───────────────────────────────────────────────────────────
   stockTable: {
-    what: 'Every company ECONEX tracks, with today’s price, change, trading activity and size.',
+    what: 'All 146 companies with today’s share price, change, trading and size.',
+    example: 'Market cap ₹17 L Cr means the whole company is valued at about ₹17 lakh crore.',
     how: [
-      'Click a column heading to sort; click again to reverse the order.',
-      'Hover or tap any column heading with a dotted underline to see what it means.',
+      'Click a column title to sort; click again to flip the order.',
+      'Hover or tap an underlined column title to see what it means.',
     ],
   },
 
   // ── Stock details ────────────────────────────────────────────────────────────
   quoteHeader: {
-    what: 'The company’s latest share price and how much it changed since the previous trading day’s close.',
-    how: [
-      'Prev close is yesterday’s final price; Day shows today’s lowest and highest prices.',
-      'The badges show the NSE symbol (the short code used on the exchange) and the sector ECONEX places it in.',
-    ],
+    what: 'The big number is the price of ONE share now. The coloured line below shows how much it changed since the previous trading day.',
+    example: '₹500.00 ▲ +10.00 (+2.04%) would mean one share costs ₹500, which is ₹10 more than at the previous close.',
   },
   priceChart: {
-    what: 'The share’s price history as daily candles, with trading volume at the bottom.',
-    why: 'The chart shows the trend (rising, falling or flat), how volatile the share is, and how today compares with the past.',
-    how: [
-      'Each candle is one trading day: green = closed higher than it opened, red = closed lower. The thin lines show the day’s high and low.',
-      'The bars at the bottom are volume (shares traded each day).',
-      'Turn on moving averages (SMA 20/50/200) with the buttons above the chart: price above a rising long average is a common description of an uptrend.',
-      'Move your mouse over the chart to read the exact open, high, low, close and volume for any day.',
-    ],
-    careful: 'Past price patterns do not reliably predict future prices.',
+    what: 'This chart shows how the share price moved over time. Each small bar is one trading day. Read the guide below the chart to understand every line and number.',
   },
   rsiChart: {
-    what: 'RSI measures the speed of recent price moves on a 0–100 scale.',
-    how: ['Above the 70 line = strong recent rises (“overbought” by convention). Below 30 = strong recent falls (“oversold”). In between = neutral.'],
-    careful: 'Shares can stay above 70 or below 30 for a long time in a strong trend.',
+    what: 'RSI is a 0–100 score of how fast the price has been moving lately.',
+    how: ['Above the top dashed line (70) = it rose very fast recently. Below the bottom dashed line (30) = it fell very fast. In between = normal speed.'],
+    careful: 'A high RSI does not mean the price must fall soon. Prices can keep rising fast for a long time.',
   },
   macdChart: {
-    what: 'MACD shows whether short-term momentum is speeding up or slowing down.',
-    how: ['Blue line above the orange signal line (green bars) = momentum improving. Below it (red bars) = momentum fading.'],
+    what: 'MACD shows whether the price has recently been picking up speed or slowing down.',
+    how: ['Blue line above the orange line (green bars) = the price has been gaining speed upward. Blue below orange (red bars) = the upward push has been fading.'],
   },
   drawdownChart: {
-    what: 'How far the price was below its highest point so far, at each date.',
-    how: ['0% means the price was at a new high. −30% means it was 30% below its peak. Deep, long dips show how painful holding the share has been.'],
+    what: 'How far the price was below its best price so far, on each day.',
+    how: ['0% = at its best price. −20% = 20% below its best price. A long, deep red area means owners of this share went through a big fall.'],
   },
   performance: {
-    what: 'How much the share returned over different periods, from one week to its full history, including dividends.',
-    why: 'Looking at several periods together shows whether a recent move is part of a long trend or a short blip.',
+    what: 'How much money you would have made or lost if you had bought this share at different times in the past and held it until today.',
+    example: '1Y +10% means ₹10,000 invested one year ago would be about ₹11,000 today. Dividends (cash paid by the company) are included.',
     how: [
-      'Green bars = the share gained over that period; red = it lost value.',
-      'For one year or longer, hover a bar to see the CAGR: the equivalent steady yearly growth rate.',
-      'Periods longer than the available price history are left out rather than guessed.',
+      '1W = 1 week, 1M = 1 month, 3M = 3 months, 6M = 6 months, 1Y = 1 year, 3Y = 3 years, 5Y = 5 years, MAX = since the first price in our data.',
+      'Green bar = money grew. Red bar = money shrank.',
+      'For 1 year or more, hover a bar to see the average yearly growth (CAGR).',
     ],
-    careful: 'Past returns do not predict future returns.',
+    careful: 'Past results do not promise future results.',
   },
   signals: {
-    what: 'The latest value of each indicator, translated into a plain sentence.',
-    why: 'Indicators are easier to understand in words than as lines on a chart.',
-    careful: 'These are textbook descriptions of the current state, not buy or sell signals and not forecasts.',
+    what: 'The chart tools’ latest readings, written as plain sentences.',
+    careful: 'These describe what is happening now. They are NOT buy or sell signals and NOT predictions.',
   },
   risk: {
-    what: 'How bumpy the share’s price has been, how far it has fallen from its highs, and nearby price levels it has reacted to.',
-    why: 'Two shares with the same return can carry very different risk. These numbers show what holding this share has felt like.',
+    what: 'How bumpy the price has been, how far it has fallen from its best, and price levels it has reacted to before.',
+    example: 'Max drawdown −27% (1Y) means that at its worst point in the last year, the share was 27% below its earlier high: ₹10,000 would have dropped to ₹7,300.',
+    why: 'Two shares can give the same return while one is a calm ride and the other a roller-coaster. These numbers show which kind this is.',
     how: [
-      'Higher volatility = bigger daily swings.',
-      'Max drawdown (1Y) = the worst peak-to-bottom fall in the last year.',
-      'Support and resistance are estimated from recent turning points; hover each label for details.',
+      'Volatility: bigger % = bigger daily jumps up and down.',
+      'Support = a recent “floor” price; resistance = a recent “ceiling” price. Both are rough guesses from past prices.',
     ],
   },
   keyStats: {
-    what: 'The company’s size, profitability, debt and dividend in a few standard numbers.',
-    why: 'Price charts show what investors paid; these numbers show what the business actually earns and owes.',
+    what: 'The company’s main money numbers: how big it is, how much it sells, how much profit it makes, and how much it has borrowed.',
+    example: 'Net income ₹1,000 Cr would mean the company made ₹1,000 crore of profit in the last 12 months.',
+    why: 'The share price shows what people pay for the company. These numbers show what the business actually earns and owes.',
     how: [
-      'Hover or tap any underlined term for a plain explanation.',
-      'Compare a company with others in the SAME sector: a “normal” P/E or margin differs a lot between, say, banks and software firms.',
-      '“—” means the data provider has no value for this company.',
+      'Hover or tap any underlined name for a simple explanation.',
+      'Compare with companies of the SAME type: a normal P/E for a bank is different from a normal P/E for a software company.',
+      '“—” means the data provider has no number for this company.',
     ],
-    careful: 'These ratios come from the data provider (Yahoo Finance). ECONEX will calculate its own from company filings in Phase 3.',
+    careful: 'These numbers come from Yahoo Finance. ECONEX will calculate its own from company reports later.',
   },
   about: {
-    what: 'A short description of what the company does, from the data provider.',
+    what: 'What this company does, in its own words (from the data provider).',
   },
   indicatorGlossary: {
-    what: 'Short definitions of the indicators used on this page.',
+    what: 'Simple meanings of the chart tools used on this page.',
   },
 
   // ── System ───────────────────────────────────────────────────────────────────
   platformStatus: {
-    what: 'Whether each part of ECONEX is running: the API, the database, the ML (maths) service and the cache.',
-    how: ['Each service shows “up” or “down”, plus the time taken to answer.'],
+    what: 'Whether each part of ECONEX is working right now.',
+    how: ['“Up” = working, “down” = not reachable. The ms number is how fast it answered.'],
   },
   modelRegistry: {
-    what: 'The AI and statistical models that have been trained, tested and approved for use.',
-    careful: 'It is empty on purpose until models are trained in later phases. ECONEX never shows results from untested models.',
+    what: 'The AI models that have been built and tested.',
+    careful: 'It is empty on purpose. ECONEX only shows models after they have been properly tested.',
   },
   account: {
     what: 'The details of the account you are logged in with.',
   },
   learningMode: {
-    what: 'Beginner explanations add a short “what this tells you” note under every section, like this one.',
-    how: ['Turn them off when you are comfortable with the terms. You can still open any explanation with its “What’s this?” link.'],
+    what: 'Beginner explanations add simple help boxes like this one under every section.',
+    how: ['Turn them off when you feel comfortable. You can still open any explanation with its “What’s this?” link.'],
   },
 };
 
-/** Plain description of what each planned (future-phase) module will do. */
+/** What each planned (future-phase) module will do, in simple words. */
 export const MODULE_ABOUT = {
-  '/esg': 'Ranks companies by how well they manage Environmental, Social and Governance issues (for example emissions, worker safety, board independence), with a documented, transparent scoring method.',
-  '/esg/reliability': 'Rates how trustworthy each company’s ESG data is (how complete, recent, consistent and independently checked it is), kept separate from how good the ESG performance itself looks.',
-  '/greenwashing': 'Checks companies’ sustainability claims against evidence, and flags claims that are vague, unsupported or contradicted. An unsupported claim is not automatically called greenwashing.',
-  '/esg/controversies': 'Tracks negative news events (pollution incidents, fines, labour disputes) and how they affect a company’s ESG picture.',
-  '/news': 'Reads financial news and measures its tone (positive, negative, neutral) for each company. News tone is not the same as a price prediction.',
-  '/macro': 'Explains how economy-wide events (RBI interest rate decisions, inflation, budget announcements) relate to markets and sectors.',
-  '/forecasting': 'Statistical and machine-learning forecasts of risk and returns, always compared with simple baselines and shown with their uncertainty.',
-  '/models': 'Shows how well each model actually performed on data it had never seen, compared with simple baselines.',
-  '/recommendations': 'Suggests companies that match your goals, risk comfort and ESG preferences, and explains why. Suggestions, never orders: ECONEX does not trade.',
-  '/portfolios/new': 'Helps you build a portfolio that balances return, risk and sustainability.',
-  '/portfolios': 'Your saved portfolios and how they have performed.',
-  '/optimizer': 'Shows the trade-offs between return, risk and ESG score, so you can see what you give up to gain something else.',
-  '/rebalancing': 'Suggests when and how a portfolio could be brought back to its target mix.',
-  '/simulator': 'Lets you test “what if” scenarios, such as a market fall or a change in your monthly investment.',
-  '/retirement': 'Estimates how much you may need for retirement and how different saving plans could get you there, with ranges rather than single promises.',
-  '/onboarding': 'A short questionnaire about your goals, time horizon and comfort with risk, used to personalise suggestions.',
-  '/assistant': 'An AI research assistant that answers questions using ECONEX’s data and cites its sources. Calculations are done by the platform, not by the AI.',
+  '/esg': 'Scores companies on how they treat the environment (pollution, energy), people (workers, safety) and how honestly they are run. ESG = Environmental, Social, Governance.',
+  '/esg/reliability': 'Checks how much you can TRUST a company’s ESG information: is it complete, recent and checked by someone independent? This is kept separate from the ESG score itself.',
+  '/greenwashing': '“Greenwashing” means a company claiming to be more eco-friendly than it really is. This module compares companies’ green claims with evidence. A claim without proof is not automatically called greenwashing.',
+  '/esg/controversies': 'Tracks bad news about companies, like pollution accidents, fines or worker disputes, and how it affects their ESG picture.',
+  '/news': 'Reads financial news and tells you if the news about a company is mostly positive, negative or neutral. Good news does not guarantee a price rise.',
+  '/macro': 'Explains how big economic events, like RBI interest-rate changes, inflation or the Budget, relate to the market.',
+  '/forecasting': 'Estimates of future risk and return made by statistical and AI models, always shown with how uncertain they are and compared with simple methods.',
+  '/models': 'Shows how accurate each AI model really was when tested on data it had never seen.',
+  '/recommendations': 'Suggests companies that match your goals, your comfort with risk and your ESG preferences, and explains why. Suggestions only: ECONEX never buys or sells for you.',
+  '/portfolios/new': 'Helps you build a portfolio: a mix of several shares that balances growth, risk and sustainability.',
+  '/portfolios': 'Your saved portfolios and how they have done.',
+  '/optimizer': 'Shows the trade-off between return, risk and ESG score: what you give up to get more of something else.',
+  '/rebalancing': 'Suggests when and how to bring a portfolio back to the mix you planned.',
+  '/simulator': 'Try “what if?” situations, like “what if the market falls 20%?” or “what if I invest ₹5,000 more each month?”.',
+  '/retirement': 'Estimates how much money you may need when you retire and how different saving plans could get you there, shown as ranges, not promises.',
+  '/onboarding': 'A short set of questions about your goals, how long you plan to invest, and how comfortable you are with ups and downs.',
+  '/assistant': 'An AI helper that answers your questions using ECONEX data and shows where each answer came from. All calculations are done by the platform, not by the AI.',
 };
