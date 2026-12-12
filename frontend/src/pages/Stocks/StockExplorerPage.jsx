@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, Search } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowDown, ArrowUp, Search, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import DataFooter from '../../components/feedback/DataFooter.jsx';
 import Explain from '../../components/help/Explain.jsx';
@@ -13,6 +13,7 @@ import { Card } from '../../components/ui/Card.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useLiveResource } from '../../hooks/useLiveResource.js';
 import { stockService } from '../../services/stock.service.js';
+import { watchlistService } from '../../services/watchlist.service.js';
 import { formatIndianCompact, formatPrice, formatRupeeCompact } from '../../utils/format.js';
 
 const COLUMNS = [
@@ -34,6 +35,21 @@ export default function StockExplorerPage() {
   const params = { search: q || undefined, sector: sector || undefined, sort: sort.key, order: sort.order, page, limit: 25 };
   const res = useLiveResource(() => stockService.list(params), [q, sector, sort.key, sort.order, page]);
   const d = res.data?.data;
+
+  // Watchlist: which symbols are on it, and a one-click add/remove per row.
+  const [watched, setWatched] = useState(new Set());
+  const [busy, setBusy] = useState(null);
+  const [wlError, setWlError] = useState(null);
+  useEffect(() => {
+    watchlistService.list().then((r) => setWatched(new Set(r.data.items.map((i) => i.symbol)))).catch(() => {});
+  }, []);
+  const toggleWatch = async (symbol) => {
+    setBusy(symbol); setWlError(null);
+    try {
+      const r = watched.has(symbol) ? await watchlistService.remove(symbol) : await watchlistService.add(symbol);
+      setWatched(new Set(r.data.items.map((i) => i.symbol)));
+    } catch (e) { setWlError(e.message); } finally { setBusy(null); }
+  };
 
   const toggleSort = (key) => {
     setPage(1);
@@ -63,6 +79,8 @@ export default function StockExplorerPage() {
 
       <Card>
         <Explain id="stockTable" />
+        <p className="mb-3 text-xs text-slate-400">Tip: press the <Star className="inline size-3.5 align-[-2px]" aria-hidden /> star on any row to add that stock to <Link to="/watchlist" className="text-sky-300 hover:text-sky-200">My Watchlist</Link>.</p>
+        {wlError && <p role="alert" className="mb-3 text-sm text-loss">{wlError}</p>}
         <MarketStates {...res}>
           {d && d.items.length === 0 && <EmptyState title="No stocks match your filters" />}
           {d && d.items.length > 0 && (
@@ -80,6 +98,7 @@ export default function StockExplorerPage() {
                           </button>
                         </th>
                       ))}
+                      <th className="py-2 pr-5 text-right font-medium">Watch</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
@@ -95,7 +114,15 @@ export default function StockExplorerPage() {
                         <td className="px-3 py-2.5 text-right"><Change pct={s.changePct} /></td>
                         <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{formatIndianCompact(s.volume)}</td>
                         <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{formatRupeeCompact(s.tradedValue)}</td>
-                        <td className="py-2.5 pl-3 pr-5 text-right tabular-nums text-slate-300">{formatRupeeCompact(s.marketCap)}</td>
+                        <td className="py-2.5 pl-3 pr-3 text-right tabular-nums text-slate-300">{formatRupeeCompact(s.marketCap)}</td>
+                        <td className="py-2.5 pr-5 text-right">
+                          <button type="button" onClick={() => toggleWatch(s.symbol)} disabled={busy === s.symbol} aria-pressed={watched.has(s.symbol)}
+                            aria-label={`${watched.has(s.symbol) ? 'Remove' : 'Add'} ${s.symbol} ${watched.has(s.symbol) ? 'from' : 'to'} watchlist`}
+                            title={watched.has(s.symbol) ? 'On your watchlist: click to remove' : 'Add to watchlist'}
+                            className="rounded-md p-1.5 text-slate-500 hover:bg-white/5 hover:text-amber-300 disabled:opacity-50">
+                            <Star className={`size-4 ${watched.has(s.symbol) ? 'fill-amber-300 text-amber-300' : ''}`} aria-hidden />
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -17,7 +17,7 @@ export const PAGE_INTROS = {
   watchlist: {
     summary: 'Your own short list of companies you want to keep an eye on, with their latest price in one place.',
     steps: [
-      'Open any company page and press “Add to watchlist”.',
+      'Add a stock in one of three ways: type its name in the “Add a stock” box here, press the ☆ star next to it in the Stock Explorer, or press “Add to watchlist” on its company page.',
       'Each row shows the latest closing price and how much it changed since the day before.',
       'Click a company to open its full page; press Remove to take it off your list.',
       'Adding a company is not a buy. ECONEX never buys or sells anything for you.',

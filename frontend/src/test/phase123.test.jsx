@@ -7,13 +7,16 @@ import WatchlistButton from '../components/company/WatchlistButton.jsx';
 import EsgComparePage from '../pages/Esg/EsgComparePage.jsx';
 import EsgMethodsPage from '../pages/Esg/EsgMethodsPage.jsx';
 import EsgSectorsPage from '../pages/Esg/EsgSectorsPage.jsx';
+import StockExplorerPage from '../pages/Stocks/StockExplorerPage.jsx';
 import WatchlistPage from '../pages/Watchlist/WatchlistPage.jsx';
 import { navGroups } from '../routes/navigation.js';
 import { esgService } from '../services/esg.service.js';
+import { stockService } from '../services/stock.service.js';
 import { watchlistService } from '../services/watchlist.service.js';
 import { renderWithProviders } from './renderWithProviders.jsx';
 
 vi.mock('../services/watchlist.service.js', () => ({ watchlistService: { list: vi.fn(), add: vi.fn(), remove: vi.fn() } }));
+vi.mock('../services/stock.service.js', () => ({ stockService: { list: vi.fn() } }));
 vi.mock('../services/esg.service.js', () => ({ esgService: { methods: vi.fn(), methodology: vi.fn(), sectors: vi.fn(), compare: vi.fn() } }));
 beforeEach(() => vi.clearAllMocks());
 
@@ -52,6 +55,27 @@ describe('watchlist', () => {
     expect(within(table).getByText('INFY')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Remove INFY from watchlist' }));
     await waitFor(() => expect(screen.queryByText('INFY')).not.toBeInTheDocument());
+  });
+
+  test('page search box finds a stock and adds it', async () => {
+    watchlistService.list.mockResolvedValue(list([]));
+    watchlistService.add.mockResolvedValue(list(['TCS']));
+    stockService.list.mockResolvedValue({ data: { items: [{ symbol: 'TCS', name: 'Tata Consultancy' }] }, meta: {} });
+    renderWithProviders(<WatchlistPage />);
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Search a company to add' }), 'tata');
+    await userEvent.click(await screen.findByRole('button', { name: 'Add TCS' }));
+    expect(watchlistService.add).toHaveBeenCalledWith('TCS');
+    expect(await screen.findByRole('table', { name: 'My watchlist' })).toHaveTextContent('TCS');
+  });
+
+  test('stock explorer star adds a row to the watchlist', async () => {
+    watchlistService.list.mockResolvedValue(list([]));
+    watchlistService.add.mockResolvedValue(list(['INFY']));
+    stockService.list.mockResolvedValue({ data: { items: [{ symbol: 'INFY', name: 'Infosys', sector: 'IT', last: 100 }], total: 1, page: 1, pages: 1, sectors: [] }, meta: {} });
+    renderWithProviders(<StockExplorerPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Add INFY to watchlist' }));
+    expect(watchlistService.add).toHaveBeenCalledWith('INFY');
+    expect(await screen.findByRole('button', { name: 'Remove INFY from watchlist' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('empty watchlist explains how to add', async () => {
