@@ -34,6 +34,27 @@ FIELD_MAP: dict[str, tuple[str, tuple[str, ...]]] = {
     "capex": ("cashflow", ("Capital Expenditure",)),
     "freeCashFlow": ("cashflow", ("Free Cash Flow",)),
     "dividendsPaid": ("cashflow", ("Cash Dividends Paid",)),
+    # --- for the statement tables (src/fundamentals/presentation.py) ---
+    "costOfRevenue": ("income", ("Cost Of Revenue", "Reconciled Cost Of Revenue")),
+    "totalExpenses": ("income", ("Total Expenses",)),
+    "depreciation": ("income", ("Reconciled Depreciation", "Depreciation And Amortization In Income Statement",
+                                "Depreciation Amortization Depletion Income Statement")),
+    "taxProvision": ("income", ("Tax Provision",)),
+    "interestIncome": ("income", ("Interest Income",)),
+    "commonStock": ("balance", ("Common Stock", "Capital Stock")),
+    "minorityInterest": ("balance", ("Minority Interest",)),
+    "totalLiabilities": ("balance", ("Total Liabilities Net Minority Interest",)),
+    "netPPE": ("balance", ("Net PPE",)),
+    "cwip": ("balance", ("Construction In Progress",)),
+    "intangibles": ("balance", ("Goodwill And Other Intangible Assets",)),
+    "investments": ("balance", ("Investmentin Financial Assets", "Investments And Advances")),
+    "equityInvestments": ("balance", ("Long Term Equity Investment",)),
+    "receivables": ("balance", ("Accounts Receivable", "Receivables")),
+    "inventory": ("balance", ("Inventory",)),
+    "accountsPayable": ("balance", ("Accounts Payable",)),
+    "investingCashFlow": ("cashflow", ("Investing Cash Flow",)),
+    "financingCashFlow": ("cashflow", ("Financing Cash Flow",)),
+    "changeInCash": ("cashflow", ("Changes In Cash",)),
 }
 
 # For banks, NBFCs and insurers, customer deposits/policy liabilities make "debt", "current
@@ -79,6 +100,44 @@ def extract_years(income: pd.DataFrame, balance: pd.DataFrame, cashflow: pd.Data
         pe = pd.Timestamp(p).date()
         years.append({"periodEnd": pe, "fiscalYear": fiscal_year_label(pe), "raw": raw})
     return years
+
+
+QUARTER_FIELDS = ("revenue", "totalExpenses", "operatingIncome", "depreciation", "interestExpense", "interestIncome",
+                  "pretaxIncome", "taxProvision", "netIncome")
+
+
+def _row(frame: pd.DataFrame | None, candidates: tuple[str, ...], col) -> float | None:
+    if frame is None or frame.empty or col not in frame.columns:
+        return None
+    for row in candidates:
+        if row in frame.index:
+            v = _num(frame.at[row, col])
+            if v is not None:
+                return v
+    return None
+
+
+def extract_quarters(income: pd.DataFrame | None, balance: pd.DataFrame | None) -> list[dict]:
+    """One dict per quarter in the quarterly income statement (newest first). The share count comes
+    from the nearest balance sheet on or before the quarter end (Yahoo publishes quarterly balance
+    sheets only half-yearly); quarters before any balance sheet use the oldest one available."""
+    if income is None or income.empty:
+        return []
+    shares_by_date = sorted(
+        ((pd.Timestamp(c).date(), _row(balance, FIELD_MAP["sharesOutstanding"][1], c))
+         for c in (balance.columns if balance is not None and not balance.empty else [])),
+        key=lambda t: t[0])
+    shares_by_date = [t for t in shares_by_date if t[1]]
+    out = []
+    for col in sorted(income.columns, reverse=True):
+        pe = pd.Timestamp(col).date()
+        raw = {f: _row(income, FIELD_MAP[f][1], col) for f in QUARTER_FIELDS}
+        if sum(v is not None for v in raw.values()) < 3:
+            continue
+        prior = [n for d, n in shares_by_date if d <= pe]
+        raw["sharesOutstanding"] = prior[-1] if prior else (shares_by_date[0][1] if shares_by_date else None)
+        out.append({"periodEnd": pe, "raw": raw})
+    return out
 
 
 def _div(a, b):

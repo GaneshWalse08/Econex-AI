@@ -12,6 +12,9 @@ router.get('/:symbol', validate(symbolParam, 'params'), ctrl.detail);
 router.get('/:symbol/history', validate(symbolParam, 'params'), validate(historyQuery, 'query'), ctrl.history);
 router.get('/:symbol/fundamentals', validate(symbolParam, 'params'), ctrl.fundamentals);
 router.get('/:symbol/financials', validate(symbolParam, 'params'), ctrl.financials);
+router.get('/:symbol/overview', validate(symbolParam, 'params'), ctrl.overview);
+router.get('/:symbol/profile', validate(symbolParam, 'params'), ctrl.profile);
+router.get('/:symbol/peers', validate(symbolParam, 'params'), ctrl.peers);
 router.get('/:symbol/technicals', validate(symbolParam, 'params'), validate(technicalsQuery, 'query'), ctrl.technicals);
 
 export default router;

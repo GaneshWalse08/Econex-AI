@@ -154,12 +154,21 @@ def fetch_profiles(tickers: list[str], workers: int = 4) -> dict[str, dict]:
 
 def fetch_statements(ticker: str) -> dict | None:
     """Annual income statement, balance sheet and cash-flow statement (consolidated, as published
-    on Yahoo). Returns {"income", "balance", "cashflow", "currency"} or None. `currency` is the
+    on Yahoo), plus quarterly income/balance and the major-holders snapshot. Returns
+    {"income", "balance", "cashflow", "currency", "qIncome", "qBalance", "holders"} or None. `currency` is the
     REPORTING currency, which is not always INR (e.g. Infosys reports in USD)."""
     try:
         t = yf.Ticker(ticker)
         out = {"income": t.income_stmt, "balance": t.balance_sheet, "cashflow": t.cashflow}
         out["currency"] = (t.info or {}).get("financialCurrency")
+        # Same Ticker object, so no extra session: quarters and the holders snapshot.
+        for key, attr in (("qIncome", "quarterly_income_stmt"), ("qBalance", "quarterly_balance_sheet"),
+                          ("holders", "major_holders")):
+            try:
+                out[key] = getattr(t, attr)
+            except Exception as exc:  # optional extras: their absence must not drop the annual data
+                log.info("%s %s unavailable: %s", ticker, attr, exc)
+                out[key] = None
     except Exception as exc:  # provider hiccup for one symbol must not stop the batch
         log.warning("statements %s failed: %s", ticker, exc)
         return None

@@ -32,6 +32,14 @@
 
 **Not available in BRSR:** the number of independent directors (declared in the mapping's `notAvailable`). It is not guessed.
 
+## Company profile (Section A, general disclosures) → `esgmetrics.profile`
+Read by `extract_profile()` in `src/esg/brsr_xbrl.py` for every filing and shown in the company page's **Key points** pop-up:
+business activities and products with their share of turnover (NIC codes), number of plants and offices (India / abroad),
+markets served (states, countries, export share), holding / subsidiary / associate / joint-venture companies with the % held,
+net worth and paid-up capital (₹ crore), website, registered office, stock exchanges, CSR project count and beneficiaries,
+and the assurance provider. The reporting boundary (standalone or consolidated) is shown with it, because a standalone
+report's turnover shares exclude subsidiaries. Paid-up capital ÷ shares outstanding gives the face value on the overview.
+
 ## Units seen and how they are treated
 
 | Unit tag | Files | Treatment |

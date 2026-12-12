@@ -104,7 +104,9 @@ describe('ESG pages and cards', () => {
     stockService.financials.mockResolvedValue({
       data: {
         symbol: 'HDFCBANK', currency: 'USD',
-        financialQuality: { score: 49.6, components: { profitability: 0.1 }, peerGroups: { roe: 'sector:Banking' }, universeSize: 146 },
+        financialQuality: { score: 49.6, components: { profitability: 0.1 }, peerGroups: { roe: 'sector:Banking' }, universeSize: 146,
+          weights: { profitability: 0.35, stability: 0.3, growth: 0.2, valuation: 0.15 }, combinedZ: -0.01,
+          inputs: { roe: { value: 0.089, z: -0.4, peerGroup: 'sector:Banking', peerMedian: 0.121, peerCount: 12, higherIsBetter: true } } },
         years: [
           { fiscalYear: 'FY26', periodEnd: '2026-03-31T00:00:00Z', isLatest: true, ratios: { roe: 0.089, debtToEquity: null },
             raw: { revenue: 2.5e12 }, notMeaningful: ['debtToEquity'], flags: [] },
@@ -115,8 +117,13 @@ describe('ESG pages and cards', () => {
     });
     renderWithProviders(<FinancialHealthCard symbol="HDFCBANK" />);
     expect(await screen.findByText(/Financial health is 50 out of 100/)).toBeInTheDocument();
-    expect(screen.getByText('8.9%')).toBeInTheDocument();
-    expect(screen.getAllByText('Not meaningful for banks, lenders and insurers')).toHaveLength(1);
+    expect(screen.getByText('How this score is calculated')).toBeInTheDocument();
+    const roeRow = screen.getByRole('rowheader', { name: 'ROE' }).closest('tr');
+    expect(roeRow).toHaveTextContent('8.9%');
+    expect(roeRow).toHaveTextContent('12.1%');
+    expect(roeRow).toHaveTextContent('Banking (12)');
+    expect(roeRow).toHaveTextContent('−0.4');
+    expect(screen.getByText(/Weighted result −0.01 steps/)).toBeInTheDocument();
     expect(screen.getByText(/reports its results in USD/)).toBeInTheDocument();
     expect(screen.getByText('Compared with other Banking companies.', { exact: false })).toBeInTheDocument();
   });

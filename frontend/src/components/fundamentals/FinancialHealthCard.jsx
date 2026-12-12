@@ -1,7 +1,7 @@
 import { financialQualityReading, componentWord } from '../../content/readings.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { stockService } from '../../services/stock.service.js';
-import { formatDateIST, formatNumber, formatRatioPct, formatRupeeCompact } from '../../utils/format.js';
+import { formatDateIST, formatNumber, formatRatioPct } from '../../utils/format.js';
 import ScoreMeter from '../esg/ScoreMeter.jsx';
 import DataFooter from '../feedback/DataFooter.jsx';
 import { ErrorState, LoadingState } from '../feedback/States.jsx';
@@ -9,33 +9,76 @@ import Term from '../help/Term.jsx';
 import { Card, CardHeader } from '../ui/Card.jsx';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const times = (v) => (isNum(v) ? `${formatNumber(v, 1)}×` : '—');
 
-const money = (v, currency) => {
-  if (!isNum(v)) return '—';
-  if (currency === 'INR') return formatRupeeCompact(v);
-  const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(Math.abs(v));
-  return `${v < 0 ? '−' : ''}${currency} ${compact}`;
+// [ratio key, label, format]: the inputs of the score, as stored with it (financialQuality.inputs)
+const INPUT_LABELS = {
+  roe: ['ROE', 'pct'], roce: ['ROCE', 'pct'], operatingMargin: ['Operating margin', 'pct'],
+  debtToEquity: ['Debt / equity', 'x'], currentRatio: ['Current ratio', 'x'], interestCover: ['Interest cover', 'x'],
+  revenueCagr3y: ['Sales growth, 3-yr', 'pct'], netIncomeCagr3y: ['Profit growth, 3-yr', 'pct'],
+  pe: ['P/E', 'x'], pb: ['P/B', 'x'],
 };
+const fmtInput = (v, kind) => (kind === 'pct' ? formatRatioPct(v) : isNum(v) ? `${formatNumber(v, kind === 'x' ? 2 : 1)}` : '—');
+const peerLabel = (g) => (g === 'universe' ? 'All companies' : g?.startsWith('sector:') ? g.slice(7) : g);
 
-// [ratio key, label, glossary term, plain meaning, formatter]
-const ROWS = [
-  ['roe', 'ROE', 'roe', 'Profit on the owners’ money', (v) => formatRatioPct(v)],
-  ['roce', 'ROCE', 'roce', 'Profit on all money used in the business', (v) => formatRatioPct(v)],
-  ['operatingMargin', 'Operating margin', 'operatingMargin', 'Business profit per ₹100 of sales', (v) => formatRatioPct(v)],
-  ['netMargin', 'Net margin', 'netMargin', 'Final profit per ₹100 of sales', (v) => formatRatioPct(v)],
-  ['debtToEquity', 'Debt / equity', 'debtToEquity', 'Loans for every ₹1 of owners’ money', (v) => formatNumber(v)],
-  ['currentRatio', 'Current ratio', 'currentRatio', 'Above 1 = can pay near-term bills', (v) => formatNumber(v)],
-  ['interestCover', 'Interest cover', 'interestCover', 'How many times profit covers interest', times],
-  ['revenueGrowth', 'Sales growth', 'revenueGrowth', 'Compared with the year before', (v) => formatRatioPct(v)],
-  ['revenueCagr3y', 'Sales growth, 3-yr avg', 'cagr', 'Average yearly growth over 3 years', (v) => formatRatioPct(v)],
-  ['netIncomeCagr3y', 'Profit growth, 3-yr avg', 'cagr', 'Average yearly growth over 3 years', (v) => formatRatioPct(v)],
-  ['dividendPayout', 'Dividend payout', 'dividendPayout', 'Share of profit paid out as cash', (v) => formatRatioPct(v, 0)],
-];
-const MONEY_ROWS = [
-  ['revenue', 'Revenue', 'revenue', 'Total sales in the year'],
-  ['netIncome', 'Net profit', 'netIncome', 'Profit after all costs and tax'],
-];
+/** The score, opened up: every input, what it was compared with, and how the parts combine. */
+function ScoreBreakdown({ fq }) {
+  if (!fq?.inputs) return <p className="text-sm text-slate-500">The detailed breakdown appears after the next fundamentals run.</p>;
+  const w = fq.weights ?? {};
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-slate-100">How this score is calculated</h3>
+      <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-xs text-slate-400">
+        <li>Each number below is compared with similar companies. “vs peers” is how many standard steps (<Term k="zScore">z-score</Term>) it sits above (+) or below (−) their average; for debt, P/E and P/B lower counts as better, so the sign is flipped.</li>
+        <li>The steps are averaged within each part (Profit, Safety from debt, Growth, Price).</li>
+        <li>The parts are combined with fixed weights: {PARTS.map(([k, label]) => `${label} ${Math.round((w[k] ?? 0) * 100)}%`).join(', ')}. A part with no data is left out and the others are re-weighted.</li>
+        <li>The result is turned into 0–100 with the bell curve, so 50 = exactly average for the peer group.</li>
+      </ol>
+      <div className="-mx-5 mt-3 overflow-x-auto lg:mx-0">
+        <table className="w-full min-w-[560px] text-sm">
+          <caption className="sr-only">Inputs of the financial health score</caption>
+          <thead>
+            <tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500">
+              <th scope="col" className="py-2 pl-5 pr-3 font-medium lg:pl-0">Part · number</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">This company</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">Peer median</th>
+              <th scope="col" className="px-3 py-2 text-left font-medium">Compared with</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">vs peers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PARTS.map(([part, label, , keys]) => {
+              const used = keys.filter((k) => fq.inputs[k]);
+              return [
+                <tr key={part} className="border-b border-white/5 bg-white/[0.02]">
+                  <th scope="rowgroup" colSpan={4} className="py-1.5 pl-5 pr-3 text-left text-xs font-semibold text-slate-200 lg:pl-0">{label} · weight {Math.round((w[part] ?? 0) * 100)}%</th>
+                  <td className="px-3 py-1.5 text-right text-xs tabular-nums text-slate-200">{isNum(fq.components?.[part]) ? formatNumber(fq.components[part], 2) : 'not used'}</td>
+                </tr>,
+                ...used.map((k) => {
+                  const i = fq.inputs[k];
+                  const [name, kind] = INPUT_LABELS[k] ?? [k, 'x'];
+                  return (
+                    <tr key={k} className="border-b border-white/5">
+                      <th scope="row" className="py-1.5 pl-8 pr-3 text-left font-normal text-slate-300 lg:pl-3">{name}</th>
+                      <td className="px-3 py-1.5 text-right tabular-nums text-slate-100">{fmtInput(i.value, kind)}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums text-slate-400">{fmtInput(i.peerMedian, kind)}</td>
+                      <td className="px-3 py-1.5 text-xs text-slate-400">{peerLabel(i.peerGroup)} ({i.peerCount})</td>
+                      <td className={`px-3 py-1.5 text-right tabular-nums ${i.z >= 0 ? 'text-gain' : 'text-loss'}`}>{i.z >= 0 ? '+' : '−'}{formatNumber(Math.abs(i.z), 2)}</td>
+                    </tr>
+                  );
+                }),
+              ];
+            })}
+          </tbody>
+        </table>
+      </div>
+      {isNum(fq.combinedZ) && (
+        <p className="mt-2 text-xs text-slate-300">
+          Weighted result {fq.combinedZ >= 0 ? '+' : '−'}{formatNumber(Math.abs(fq.combinedZ), 2)} steps → bell curve → <span className="font-semibold text-white">{Math.round(fq.score)} / 100</span>.
+        </p>
+      )}
+    </div>
+  );
+}
 
 // [component, label, what it uses, ratio keys]
 const PARTS = [
@@ -69,7 +112,6 @@ export default function FinancialHealthCard({ symbol }) {
   if (res.error) return <Card><ErrorState message={res.error.message} onRetry={res.reload} /></Card>;
 
   const { currency, financialQuality: fq, years } = res.data.data;
-  const cols = years.slice(0, 4);
   const latest = years[0];
   const notMeaningful = new Set(latest.notMeaningful ?? []);
   const flags = latest.flags ?? [];
@@ -107,60 +149,17 @@ export default function FinancialHealthCard({ symbol }) {
         </div>
 
         <div className="lg:col-span-2">
-          <div className="-mx-5 overflow-x-auto lg:mx-0 lg:overflow-visible">
-            <table className="w-full min-w-[520px] text-sm">
-              <caption className="sr-only">Ratios by fiscal year, newest first</caption>
-              <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="py-2 pl-5 pr-3 font-medium lg:pl-0">Number</th>
-                  {cols.map((y) => (
-                    <th key={y.fiscalYear} scope="col" className="px-3 py-2 text-right font-medium">
-                      <Term k="fiscalYear" align="right">{y.fiscalYear}</Term>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {ROWS.map(([key, label, term, plain, fmt]) => (
-                  <tr key={key}>
-                    <th scope="row" className="py-2 pl-5 pr-3 text-left font-normal text-slate-300 lg:pl-0">
-                      <Term k={term}>{label}</Term>
-                      <span className="block text-[11px] text-slate-500">{plain}</span>
-                    </th>
-                    {notMeaningful.has(key) ? (
-                      <td colSpan={cols.length} className="px-3 py-2 text-right text-[11px] text-slate-500">Not meaningful for banks, lenders and insurers</td>
-                    ) : cols.map((y) => (
-                      <td key={y.fiscalYear} className="px-3 py-2 text-right tabular-nums text-slate-100">{fmt(y.ratios?.[key])}</td>
-                    ))}
-                  </tr>
-                ))}
-                {MONEY_ROWS.map(([key, label, term, plain]) => (
-                  <tr key={key}>
-                    <th scope="row" className="py-2 pl-5 pr-3 text-left font-normal text-slate-300 lg:pl-0">
-                      <Term k={term}>{label}</Term><span className="block text-[11px] text-slate-500">{plain}</span>
-                    </th>
-                    {cols.map((y) => <td key={y.fiscalYear} className="px-3 py-2 text-right tabular-nums text-slate-100">{money(y.raw?.[key], currency)}</td>)}
-                  </tr>
-                ))}
-                <tr>
-                  <th scope="row" className="py-2 pl-5 pr-3 text-left font-normal text-slate-300 lg:pl-0">
-                    <Term k="freeCashFlow">Free cash flow</Term><span className="block text-[11px] text-slate-500">Cash left after costs and investment</span>
-                  </th>
-                  {cols.map((y) => <td key={y.fiscalYear} className="px-3 py-2 text-right tabular-nums text-slate-100">{money(y.ratios?.freeCashFlow, currency)}</td>)}
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ScoreBreakdown fq={fq} />
           {currency !== 'INR' && (
             <p role="note" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
-              This company reports its results in {currency}, so money amounts are in {currency}. Percentages are not affected.
+              This company reports its results in {currency}, so P/E and P/B cannot be computed and the valuation part is left out. Percentages are not affected.
             </p>
           )}
           {flags.filter((f) => !f.startsWith('Statements are reported in')).map((f) => (
             <p key={f} role="note" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{f}</p>
           ))}
           <p className="mt-3 text-[11px] text-slate-500">
-            Year ending {formatDateIST(latest.periodEnd)} · <Term k="consolidated">consolidated</Term> figures · “—” = not in the published statements
+            Year ending {formatDateIST(latest.periodEnd)} · <Term k="consolidated">consolidated</Term> figures · year-by-year numbers are in the Profit &amp; Loss, Balance Sheet and Ratios sections above
           </p>
         </div>
       </div>

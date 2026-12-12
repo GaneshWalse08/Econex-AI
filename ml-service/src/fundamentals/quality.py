@@ -68,6 +68,20 @@ def financial_quality(rows: list[dict]) -> dict[str, dict]:
     groups = {}
     for k in keys:
         z[k], groups[k] = ratio_z_scores(rows, k)
+    # Peer medians per (ratio, peer group), so each input can be shown next to what it was compared with.
+    medians: dict[tuple[str, str], tuple[float, int]] = {}
+    for k in keys:
+        pools: dict[str, list[float]] = {}
+        for r in rows:
+            v = r["values"].get(k)
+            if v is None:
+                continue
+            pools.setdefault("universe", []).append(v)  # the universe z uses every company with the ratio
+            if r.get("sector") is not None:
+                pools.setdefault(f"sector:{r['sector']}", []).append(v)
+        for g, vals in pools.items():
+            medians[(k, g)] = (float(np.median(vals)), len(vals))
+    sign_of = {k: sign for parts in COMPONENTS.values() for k, sign in parts}
     phi = NormalDist().cdf
     out = {}
     for r in rows:
@@ -89,6 +103,13 @@ def financial_quality(rows: list[dict]) -> dict[str, dict]:
             "componentsMissing": [c for c in COMPONENTS if c not in comps],
             "used": sorted(used),
             "peerGroups": {k: groups[k][sym] for k in used},
+            # Everything needed to explain the score: value, peer median, z (signed so higher = better).
+            "inputs": {k: {"value": r["values"][k], "z": round(sign_of[k] * z[k][sym], 3),
+                           "peerGroup": groups[k][sym], "peerMedian": medians[(k, groups[k][sym])][0],
+                           "peerCount": medians[(k, groups[k][sym])][1], "higherIsBetter": sign_of[k] > 0}
+                       for k in used},
+            "weights": WEIGHTS,
+            "combinedZ": round(combined, 3),
         }
     return out
 

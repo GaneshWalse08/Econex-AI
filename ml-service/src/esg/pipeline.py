@@ -60,7 +60,7 @@ def store_records(db: Database, records: dict, file_path: Path, method_name: str
             sets[f"sources.{field}"] = {**rec["sources"][field], "sha256": digest}
         if rec.get("assurance"):
             sets["assurance"] = rec["assurance"]
-        for key in ("previousRaw", "reportingBoundary", "periodMonths", "filingProblems", "companyName"):
+        for key in ("previousRaw", "reportingBoundary", "periodMonths", "filingProblems", "companyName", "profile"):
             if key in rec:
                 sets[key] = rec[key]
         ops.append(UpdateOne({"symbol": rec["symbol"], "fiscalYear": rec["fiscalYear"]},
@@ -120,7 +120,8 @@ def xbrl_records(paths: list[Path], names: dict[str, str], method: dict, mapping
         out.append((p, {"symbol": sym, "fiscalYear": fy, "periodEnd": x["periodEnd"], "raw": x["raw"],
                         "sources": x["sources"], "assurance": x["assurance"], "previousRaw": x["previousRaw"],
                         "reportingBoundary": x["identity"].get("ReportingBoundary"), "periodMonths": x["periodMonths"],
-                        "filingProblems": x["problems"], "companyName": x["identity"].get("NameOfTheCompany")}))
+                        "filingProblems": x["problems"], "companyName": x["identity"].get("NameOfTheCompany"),
+                        "profile": x["profile"]}))
     return out, skipped
 
 

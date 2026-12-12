@@ -19,8 +19,25 @@
 - `ratios`: see the Phase 3 report §5.1 for every definition. The latest year also has `pe` and `pb`.
 - `financialQuality` (latest year only): score, components, componentsMissing, used, peerGroups, methodologyVersion `fq-v1.0`, universeSize.
 - `isLatest`, `fiscalYear`, `periodEnd`, `sector`, `currency`, `basis`, `notMeaningful`, `flags`, `asOf`, `note`.
+- `raw` (added before Phase 4, for the company-page statements): costOfRevenue, totalExpenses, depreciation, taxProvision, interestIncome, commonStock, minorityInterest, totalLiabilities, netPPE, cwip, intangibles, investments, equityInvestments, receivables, inventory, accountsPayable, investingCashFlow, financingCashFlow, changeInCash.
+- `tables` (every year): `pl` (standard or financial layout), `bs`, `cf`, `efficiency`. Definitions are in `ml-service/src/fundamentals/presentation.py` and are shown to users beside each row (`frontend/src/content/statementRows.js`). Each table adds up by construction: Other income (net) = PBT − Operating profit + Interest; Other assets = Total − Fixed assets − CWIP − Investments.
+- Latest year only: `ttm` (sum of the 4 latest quarters, only if consecutive), `peTtm`, `holders` + `holdersAsOf` (Yahoo major-holders snapshot), `analysis` (pros/cons, rules `pc-v1.0`, with `peBasis` "ttm" or "fy"), and `financialQuality.inputs / weights / combinedZ` (every input with its peer median, peer group, peer count and signed z).
+
+## Quarterly results (`source = "econex_quarterly"`)
+One document per company per quarter (`symbol + source + asOfDate`), with `periodEnd`, `raw`, `pl` (same layouts as the annual P&L) and `currency`. Upserted, so quarters accumulate across runs beyond the ~5 Yahoo shows at any time.
+
+| Item | Run of 2026-12-12 |
+|---|---|
+| Companies with quarters | 146 / 146 (5 quarters for 143, 6 for 2, 2 for 1) |
+| TTM available | 144 / 146 (needs 4 consecutive quarters) |
+| Stale quarters | HDFCBANK: only Mar 2025 and Jun 2025. The page shows an "Out of date" warning when the newest quarter is older than the latest annual period |
+| Not published quarterly | Depreciation for several companies (the row is hidden when empty in every period); balance sheets only half-yearly (share count for EPS is taken from the nearest earlier balance sheet) |
 
 ## Known issues
 - Provider figures can differ in basis from the annual report. Example: HDFCBANK's Yahoo equity gives an ROE of 8.9%. Verify important numbers against the annual report.
 - The fiscal-year label is the calendar year in which the year ends (FY26 = year ending in 2026).
+- Operating profit is **after** depreciation (Sales − Total expenses). Some Indian sites show it before depreciation, so their OPM is higher. The formula is shown on hover.
+- Net PPE from Yahoo includes capital work in progress; we subtract CWIP to get fixed assets (checked on RELIANCE FY26).
+- Shareholding is a single snapshot (insiders, institutions). The promoter / FII / DII / public split and its history need the exchange shareholding-pattern filings, which are not loaded.
+- Yahoo shows only ~4 years and ~5 quarters; older periods are not displayed rather than estimated.
 - Valuation (P/E, P/B) uses today's market cap. Do not use it for historical backtests (look-ahead).

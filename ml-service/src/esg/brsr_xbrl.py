@@ -120,6 +120,72 @@ def _apply(rule: dict, year: _Year, field: str, method: dict, unit_notes: dict) 
     return value, {"element": rule["element"], "context": h["context"], "unit": unit, "originalValue": raw}, None
 
 
+# Section A of BRSR ("general disclosures"): the company's own description of itself, assured with
+# the rest of the core. Read as filed; nothing is summarised or interpreted here.
+ACTIVITY_AXIS = "DetailsOfBusinessActivitiesAccountingForNinetyPercentOfTheTurnoverAxis"
+PRODUCT_AXIS = "ProductsOrServicesSoldByTheEntityAccountingForNinetyPercentOfTheTurnoverAxis"
+GROUP_AXIS = "HoldingSubsidiaryAssociateCompaniesAndJointVenturesAxis"
+CSR_AXIS = "CSRProjectsAxis"
+
+
+def _rows(facts: list[dict], axis: str) -> list[dict[str, str]]:
+    """Table rows of an axis, in filing order: [{element: value}] (row order = the member's number)."""
+    rows: dict[str, dict[str, str]] = {}
+    for f in facts:
+        if axis in f["dims"] and len(f["dims"]) == 1:
+            rows.setdefault(f["dims"][axis], {})[f["element"]] = f["value"]
+    def order(m: str) -> tuple[int, str]:
+        digits = "".join(ch for ch in m if ch.isdigit()) or "0"
+        return int(digits[-6:]), m
+    return [rows[k] for k in sorted(rows, key=order)]
+
+
+def _one(facts: list[dict], element: str, dims: dict | None = None) -> str | None:
+    return next((f["value"] for f in facts if f["element"] == element and f["dims"] == (dims or {})), None)
+
+
+def extract_profile(filing: dict, cy: "_Year") -> dict:
+    facts = filing["facts"]
+    num = _num
+    activities = [{"activity": r.get("DescriptionOfMainActivity"), "description": r.get("DescriptionOfBusinessActivity"),
+                   "shareOfTurnover": num(r.get("PercentageOfTotalTurnoverForBusinessActivities"))}
+                  for r in _rows(facts, ACTIVITY_AXIS) if r.get("DescriptionOfMainActivity") or r.get("DescriptionOfBusinessActivity")]
+    products = [{"product": r.get("ProductOrServiceSoldByTheEntity"), "nicCode": r.get("NICCodeOfProductOrServiceSoldByTheEntity"),
+                 "shareOfTurnover": num(r.get("PercentageOfTotalTurnoverForProductOrServiceSold"))}
+                for r in _rows(facts, PRODUCT_AXIS) if r.get("ProductOrServiceSoldByTheEntity")]
+    group = [{"name": r.get("NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures"),
+              "category": r.get("CategoryOfCompany"), "shareHeld": num(r.get("PercentageOfSharesHeldByListedEntity"))}
+             for r in _rows(facts, GROUP_AXIS) if r.get("NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures")]
+    locations = {}
+    for f in cy.facts:
+        if f["element"] == "NumberOfLocations" and set(f["dims"]) == {"LocationAxis", "GeographicalAxis"}:
+            kind = {"PlantMember": "plants", "OfficeMember": "offices"}.get(f["dims"]["LocationAxis"])
+            where = {"NationalMember": "India", "InternationalMember": "Abroad"}.get(f["dims"]["GeographicalAxis"])
+            if kind and where:
+                locations[f"{kind}{where}"] = num(f["value"])
+    csr = _rows(facts, CSR_AXIS)
+    beneficiaries = [num(r.get("NumberOfPersonsBenefittedFromCSRProjects")) for r in csr]
+    exchanges = sorted({f["value"] for f in facts if f["element"] == "NameOfStockExchangeWhereTheCompanyIsListed"})
+    net_worth, paid_up = num(_one(facts, "NetWorth")), num(_one(facts, "ValueOfSharesPaidUp"))
+    return {
+        "activities": activities,
+        "products": products,
+        "locations": locations,
+        "markets": {"states": num(_one(cy.facts, "NumberOfStatesWhereMarketServedByTheEntity")),
+                    "countries": num(_one(cy.facts, "NumberOfCountriesWhereMarketServedByTheEntity")),
+                    "exportShare": num(_one(cy.facts, "PercentageOfContributionOfExportsInTheTotalTurnoverOfTheEntity"))},
+        "group": group,
+        "netWorthCr": None if net_worth is None else net_worth / 1e7,
+        "paidUpCapitalCr": None if paid_up is None else paid_up / 1e7,
+        "website": _one(facts, "WebsiteOfCompany"),
+        "registeredOffice": _one(facts, "AddressOfRegisteredOfficeOfCompany"),
+        "exchanges": exchanges,
+        "csr": {"projects": len(csr), "beneficiaries": sum(b for b in beneficiaries if b) if any(beneficiaries) else None},
+        "assuranceProvider": next((f["value"] for f in facts
+                                   if f["element"] == "NameOfTheCompanyOrLLPOrFirmOfAssessmentOrAssuranceProvider"), None),
+    }
+
+
 def extract(path: Path, mapping: dict, method: dict) -> dict:
     """{identity, periodEnd, raw, sources, previousRaw, assurance, problems}."""
     filing = parse_filing(path)
@@ -154,4 +220,5 @@ def extract(path: Path, mapping: dict, method: dict) -> dict:
         s, e = date.fromisoformat(start), date.fromisoformat(end)
         months = (e.year - s.year) * 12 + e.month - s.month + 1
     return {"identity": ident, "periodEnd": date.fromisoformat(end) if end else None, "periodMonths": months,
-            "raw": raw, "sources": sources, "previousRaw": previous, "assurance": assurance, "problems": problems}
+            "raw": raw, "sources": sources, "previousRaw": previous, "assurance": assurance, "problems": problems,
+            "profile": extract_profile(filing, cy)}
