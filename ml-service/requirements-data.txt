@@ -1,0 +1,6 @@
+# External-dataset pipeline (python -m src.datasets.cli). Installed into the same .venv as the service.
+-r requirements.txt
+pyarrow==26.0.1          # reads the Hugging Face parquet splits (ClimateBERT environmental_claims)
+mlflow-skinny==3.18.1    # run tracking (experiment "econex-data-ingestion", SQLite store ml-service/mlflow.db)
+sqlalchemy==2.1.10       # MLflow's SQLite backend
+alembic==1.20.1          # MLflow's SQLite backend migrations

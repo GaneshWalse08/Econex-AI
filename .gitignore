@@ -39,3 +39,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Local tools and run stores
+.tools/
+ml-service/mlflow.db

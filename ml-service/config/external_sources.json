@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "description": "External dataset registry for the automated data pipeline (python -m src.datasets.cli). Every source states how it is fetched, its licence and what ECONEX may do with it. 'access' is the result of a real check of the site (robots.txt, terms, sign-in), not an assumption.",
+  "userAgent": "research-data-client/1.0 (academic ESG research; respects robots.txt)",
+  "sources": [
+    {
+      "id": "official_brsr_xbrl",
+      "category": "brsr",
+      "title": "SEBI BRSR XBRL filings (official, already in ECONEX)",
+      "kind": "existing",
+      "path": "data/raw/brsr",
+      "homepage": "https://www.nseindia.com/companies-listing/corporate-filings-bussiness-sustainabilitiy-reports",
+      "licence": "Public regulatory filings",
+      "redistribution": "facts may be cited with attribution; files are not re-hosted",
+      "access": "Already on disk (115 FY2025-26 files). Automated download from NSE is not used: NSE's Terms of Use prohibit scraping.",
+      "role": "primary"
+    },
+    {
+      "id": "phddata",
+      "category": "brsr",
+      "title": "PhdSatyam/Phddata: BRSR tables extracted from annual-report PDFs (FY23-FY25) + financial statements",
+      "kind": "github",
+      "repo": "PhdSatyam/Phddata",
+      "branch": "main",
+      "files": [
+        "LICENSE",
+        "README.md",
+        "downloads/brsr_P6.csv.gz",
+        "downloads/brsr_section_A.csv.gz",
+        "downloads/brsr_files_log.csv.gz",
+        "downloads/brsr_crossyear_agreement.csv",
+        "downloads/fin_core_wide.csv.gz",
+        "downloads/fin_bank_wide.csv.gz",
+        "downloads/fin_nbfc_wide.csv.gz",
+        "downloads/fin_insurer_wide.csv.gz"
+      ],
+      "homepage": "https://github.com/PhdSatyam/Phddata",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "redistribution": "allowed with attribution",
+      "role": "secondary: cross-check and history gaps, validated against the official XBRL before use"
+    },
+    {
+      "id": "climate_india",
+      "category": "brsr",
+      "title": "Climate India: BRSR emissions facts (FY2025-26) with a unit check",
+      "kind": "http",
+      "baseUrl": "https://www.climateindia.org/downloads/",
+      "files": [
+        "manifest.csv",
+        "facts_long.csv.gz",
+        "unit_check.csv",
+        "census_all_filers.csv",
+        "brsr_nifty50.csv",
+        "DATA_DICTIONARY.md"
+      ],
+      "homepage": "https://www.climateindia.org/data",
+      "licence": "Free to download and reuse with attribution (site terms)",
+      "redistribution": "allowed with attribution",
+      "role": "secondary: independent FY26 unit and value cross-check"
+    },
+    {
+      "id": "tigzig_vigil",
+      "category": "brsr",
+      "title": "TIGZIG VIGIL: BRSR company table and data-quality flags (latest year)",
+      "kind": "http",
+      "baseUrl": "https://api.tigzig.com/downloads/",
+      "files": [
+        "vigil_brsr_companies.csv",
+        "vigil_brsr_companies_columns.csv",
+        "vigil_brsr_dq_flags.csv"
+      ],
+      "homepage": "https://mcp.tigzig.com/downloads",
+      "licence": "No explicit licence; site terms allow research use",
+      "redistribution": "not allowed: internal cross-checks only, raw rows are never shown or re-published",
+      "role": "secondary: data-quality flags (unit errors, consolidated filings) for cross-checking"
+    },
+    {
+      "id": "dataful_brsr",
+      "category": "brsr",
+      "title": "Dataful BRSR collection",
+      "kind": "blocked",
+      "homepage": "https://dataful.in/collections/736/",
+      "licence": "Commercial (premium 'Exclusive' datasets)",
+      "redistribution": "not allowed",
+      "access": "Blocked for automation: every BRSR dataset needs a signed-in account on a paid plan. Not circumvented. Alternatives used instead: Phddata (history), Climate India and TIGZIG (FY26 cross-checks).",
+      "role": "not used"
+    },
+    {
+      "id": "emerald_data",
+      "category": "greenwashing",
+      "title": "EmeraldData (geoka) on Hugging Face",
+      "kind": "huggingface",
+      "repo": "geoka/EmeraldData",
+      "homepage": "https://huggingface.co/datasets/geoka/EmeraldData",
+      "licence": "CC BY 4.0",
+      "redistribution": "allowed with attribution",
+      "role": "greenwashing research data; task and labels recorded exactly as published"
+    },
+    {
+      "id": "climatebert_env_claims",
+      "category": "greenwashing",
+      "title": "ClimateBERT environmental_claims",
+      "kind": "huggingface",
+      "repo": "climatebert/environmental_claims",
+      "homepage": "https://huggingface.co/datasets/climatebert/environmental_claims",
+      "licence": "CC BY-NC-SA 4.0",
+      "redistribution": "non-commercial only, share-alike; fine for a university project, not for a commercial product",
+      "role": "environmental-CLAIM detection (is this sentence an environmental claim?). This is NOT a greenwashing label."
+    },
+    {
+      "id": "green_claims_zenodo",
+      "category": "greenwashing",
+      "title": "Green Claims (Zenodo 5764913): annotated tweets",
+      "kind": "zenodo",
+      "record": "5764913",
+      "homepage": "https://zenodo.org/records/5764913",
+      "licence": "CC BY 4.0",
+      "redistribution": "allowed with attribution",
+      "role": "green-claim detection and explicit/implicit claim type. NOT a greenwashing label."
+    },
+    {
+      "id": "kit_green_lines",
+      "category": "greenwashing",
+      "title": "KIT RADAR: Reading Between the Green Lines (DAX40 sustainability reports, annotated sentences)",
+      "kind": "blocked",
+      "homepage": "https://radar.kit.edu/radar/en/dataset/kksgzxd5yw37tp4u",
+      "licence": "CC BY 4.0 (V2 record); an earlier record lists CC BY-NC 4.0",
+      "redistribution": "allowed with attribution",
+      "role": "not used (blocked); the downloader and safe tar extractor stay ready if KIT opens the path",
+      "access": "Blocked for automation: radar.kit.edu/robots.txt disallows /radar-backend/, the only download path (the DOI 10.35097/kksgzxd5yw37tp4u and the KIT library record both point to it). No mirror on GitHub, Hugging Face or Zenodo was found. Alternatives used: EmeraldData (greenwashing labels), Green Claims and ClimateBERT (claim detection)."
+    }
+  ]
+}

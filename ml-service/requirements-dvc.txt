@@ -1,0 +1,5 @@
+# DVC has dependency pins that conflict with this service's packages, so it lives in its own venv:
+#   py -3.12 -m venv .tools/dvc-venv            (from the repository root)
+#   .tools/dvc-venv/Scripts/python -m pip install -r ml-service/requirements-dvc.txt
+# The data pipeline finds it there automatically and re-versions ml-service/data/{raw,processed,external}.
+dvc==3.67.1
