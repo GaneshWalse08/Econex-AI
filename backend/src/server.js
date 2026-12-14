@@ -3,7 +3,7 @@ import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { connectRedis, disconnectRedis } from './config/redis.js';
 import { createApp } from './app.js';
-import { startMarketJobs, stopMarketJobs } from './jobs/marketJobs.js';
+import { startEodCatchUp, startMarketJobs, stopMarketJobs } from './jobs/marketJobs.js';
 import { closeSockets, initSockets } from './sockets/index.js';
 import { logger } from './utils/logger.js';
 
@@ -16,6 +16,7 @@ async function main() {
   initSockets(server);
   server.listen(env.PORT, () => logger.info(`ECONEX API listening on :${env.PORT} (${env.NODE_ENV})`));
   await startMarketJobs();
+  startEodCatchUp();
 
   const shutdown = async (signal) => {
     logger.info(`${signal} received, shutting down`);
