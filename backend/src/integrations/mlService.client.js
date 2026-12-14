@@ -34,4 +34,6 @@ export const mlClient = {
   ingest: (job) => call('post', `/ml/ingest/market/${job}`, undefined, { timeout: env.ML_INGEST_TIMEOUT_MS }),
   esgMethodology: () => call('get', '/ml/esg/methodology'),
   ingestStatus: () => call('get', '/ml/ingest/market/status'),
+  // Module 5: models run on CPU; the first call also loads them, so it can take a while.
+  greenwashingCheck: (text, symbol) => call('post', '/ml/greenwashing/check', { text, symbol: symbol ?? null }, { timeout: 60000 }),
 };

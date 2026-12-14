@@ -71,8 +71,8 @@ describe('routing & forms', () => {
   });
 
   test('future-phase modules render an honest planned page, not fake data', async () => {
-    renderWithProviders(<AppRouter />, { route: '/greenwashing', preloadedState: authed });
-    expect(await screen.findByRole('heading', { name: 'Greenwashing Analyzer' })).toBeInTheDocument();
-    expect(screen.getByText(/Planned · Phase 4/)).toBeInTheDocument();
+    renderWithProviders(<AppRouter />, { route: '/news', preloadedState: authed });
+    expect(await screen.findByRole('heading', { name: 'News Sentiment' })).toBeInTheDocument();
+    expect(screen.getByText(/Planned · Phase 5/)).toBeInTheDocument();
   });
 });

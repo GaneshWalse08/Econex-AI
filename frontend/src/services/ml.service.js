@@ -1,0 +1,18 @@
+import { api, requestWithMeta } from './api.js';
+
+const enc = encodeURIComponent;
+
+/** Module 4: ESG prediction (models trained and evaluated by the ML service; read-only here). */
+export const predictionService = {
+  overview: () => requestWithMeta(api.get('/esg/prediction')),
+  estimates: () => requestWithMeta(api.get('/esg/prediction/estimates')),
+  company: (symbol) => requestWithMeta(api.get(`/esg/prediction/company/${enc(symbol)}`)),
+};
+
+/** Module 5: greenwashing analysis (claims to review, never a verdict). */
+export const greenwashingService = {
+  overview: () => requestWithMeta(api.get('/greenwashing')),
+  company: (symbol) => requestWithMeta(api.get(`/greenwashing/company/${enc(symbol)}`)),
+  // Running three models on the text can take a while on a CPU server.
+  check: (text, symbol) => requestWithMeta(api.post('/greenwashing/check', { text, ...(symbol ? { symbol } : {}) }, { timeout: 70000 })),
+};

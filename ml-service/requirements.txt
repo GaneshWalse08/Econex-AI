@@ -10,3 +10,15 @@ numpy==2.5.5
 pandas==3.1.2
 pymongo==4.20.3
 yfinance==1.8.0
+# Phase 4: ESG prediction (Module 4) and greenwashing analysis (Module 5).
+# Training also needs requirements-data.txt (pyarrow, MLflow). torch is the CPU build:
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+scikit-learn==1.10.0
+xgboost==3.4.1
+scipy==1.18.1
+joblib==1.6.0
+rank-bm25==0.2.2
+torch==2.15.0+cpu
+transformers==5.27.1
+sentence-transformers==6.3.0
+pyarrow==26.0.1          # the evidence-search passages are stored as parquet

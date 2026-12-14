@@ -23,6 +23,8 @@ const ReliabilityPage = lazy(() => import('../pages/Esg/ReliabilityPage.jsx'));
 const EsgSectorsPage = lazy(() => import('../pages/Esg/EsgSectorsPage.jsx'));
 const EsgComparePage = lazy(() => import('../pages/Esg/EsgComparePage.jsx'));
 const EsgMethodsPage = lazy(() => import('../pages/Esg/EsgMethodsPage.jsx'));
+const EsgPredictionPage = lazy(() => import('../pages/Esg/EsgPredictionPage.jsx'));
+const GreenwashingPage = lazy(() => import('../pages/Greenwashing/GreenwashingPage.jsx'));
 const WatchlistPage = lazy(() => import('../pages/Watchlist/WatchlistPage.jsx'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage.jsx'));
 const SystemStatusPage = lazy(() => import('../pages/Settings/SystemStatusPage.jsx'));
@@ -37,6 +39,8 @@ const implemented = {
   '/esg/sectors': EsgSectorsPage,
   '/esg/compare': EsgComparePage,
   '/esg/methods': EsgMethodsPage,
+  '/esg/prediction': EsgPredictionPage,
+  '/greenwashing': GreenwashingPage,
   '/watchlist': WatchlistPage,
   '/settings': SettingsPage,
   '/system': SystemStatusPage,

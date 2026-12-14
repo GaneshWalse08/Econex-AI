@@ -4,7 +4,7 @@ Run:  uvicorn main:app --reload --port 8000     Docs: http://localhost:8000/docs
 """
 from fastapi import FastAPI
 
-from src.api import esg, health, market, models
+from src.api import esg, greenwashing, health, market, models
 from src.core.config import get_settings
 
 
@@ -19,6 +19,7 @@ def create_app() -> FastAPI:
     app.include_router(models.router)
     app.include_router(market.router)
     app.include_router(esg.router)
+    app.include_router(greenwashing.router)
     return app
 
 

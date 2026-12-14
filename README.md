@@ -28,8 +28,9 @@ ECONEX AI has 10 modules: (1) market dashboard, (2) stock intelligence, (3) ESG 
 | 2 Market intelligence | ✅ Done ([report](docs/phase-reports/PHASE-2-market-intelligence.md), [datasheet](docs/datasets/D1-D2-market-data.md)) |
 | 3 ESG intelligence | ✅ Done: 115 companies scored from real BRSR filings, with separate data reliability ([report](docs/phase-reports/PHASE-3-esg-intelligence.md), datasheets [D3](docs/datasets/D3-financial-statements.md), [D4](docs/datasets/D4-brsr-esg.md)) |
 | 1–3 gap closure (10-module spec) | ✅ Done: module-based navigation, watchlists, benchmark comparison, momentum, ESG weighting comparison (configured / equal / PCA), ESG trends, company comparison, sector view ([report](docs/phase-reports/PHASE-1-3-completion.md), [module alignment](docs/blueprint/13-ten-module-alignment.md), [data-source licensing](docs/datasets/data-source-evaluation.md)) |
+| 4 ESG prediction + greenwashing (M4, M5) | ✅ Done: LR / RF / XGBoost vs two baselines (only energy is predictable; ESG scores are not, and the page says so), claim detection (TF-IDF LR / SVM vs DistilBERT), evidence search (BM25 vs Sentence-Transformers) over 114 BRSR reports ([report](docs/phase-reports/PHASE-4-esg-prediction-greenwashing.md)) |
 | Automated external data | ✅ Done: one command downloads, validates, maps, versions (DVC), tracks (MLflow) and stores 7 open datasets; 2 blocked sources reported ([report](docs/datasets/D6-automated-dataset-pipeline.md), [data dictionary](docs/datasets/D6-data-dictionary.md)) |
-| 4–10 | Planned: Modules 4–10, MLOps, deployment. See [module alignment](docs/blueprint/13-ten-module-alignment.md) |
+| 5–10 | Planned: Modules 6–10, MLOps, deployment. See [module alignment](docs/blueprint/13-ten-module-alignment.md) |
 
 ## Quick start (local, without Docker)
 

@@ -22,3 +22,13 @@ export const authLimiter = rateLimit({
   skip: () => env.isTest,
   handler,
 });
+
+/** Endpoints that run ML models on request (CPU-heavy): a tighter per-client limit. */
+export const mlLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => env.isTest,
+  handler,
+});

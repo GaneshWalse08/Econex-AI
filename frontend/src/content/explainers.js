@@ -49,6 +49,26 @@ export const PAGE_INTROS = {
       'The box at the end explains which method ECONEX uses and why.',
     ],
   },
+  esgPrediction: {
+    summary: 'Can a company’s ESG numbers be guessed from its financial data alone? Three models (linear regression, random forest, XGBoost) were tested fairly against simple rules. Where a model really works, it estimates figures for companies with no ESG report; where none works, the page says so.',
+    steps: [
+      'Start with “What can be predicted”: each ESG figure gets one of three results. Usable, rough guide, or not predictable.',
+      'Open a figure in “How the models were tested” to see each model’s typical error and whether it beat the simple rules.',
+      '“Estimates” lists companies with no BRSR report in ECONEX (or a gap in their report) and gives a likely range for each figure.',
+      'Click a company to see what pushed its estimate up or down.',
+    ],
+    careful: 'An estimate is not a reported number. The range is wide on purpose: it shows how unsure the model is. Never treat an estimate as the company’s real footprint.',
+  },
+  greenwashing: {
+    summary: 'Finds environmental claims in companies’ BRSR reports and checks them: is the claim specific (numbers, years), and do the company’s own reported figures move the way the claim says? The result is a list of claims worth a closer look, never a verdict.',
+    steps: [
+      'Type or paste a sentence in “Check a claim” to see how the models read it.',
+      '“Companies” lists every analysed company. Those with figures that moved the other way from a claim come first.',
+      'Click a company to read its claims, the checks against its reported figures, and supporting passages from its report.',
+      '“How the models were tested” shows which model was chosen for each job and how well it scored on data it never saw.',
+    ],
+    careful: 'A flagged claim is a reason to read more closely, not proof that a company is greenwashing. Models make mistakes, and a company may explain a change elsewhere in its report.',
+  },
   dashboard: {
     summary: 'This page tells you, in one screen, how the Indian share market did on its last trading day.',
     steps: [
@@ -492,6 +512,83 @@ export const EXPLAINERS = {
     ],
     careful: 'Reliability is about the DATA, not the company’s behaviour. It is never mixed into the ESG score.',
   },
+  m4Verdicts: {
+    what: 'For each ESG figure: could any model guess it from a company’s financial data better than a simple rule? Only figures where a model clearly won get model estimates.',
+    example: 'Energy use: the linear model was typically off by ×3.3, the simple “typical value for the sector” rule by ×4.0, and it won in all 5 test rounds, so energy estimates come from the model.',
+    why: 'Many tools show a prediction for everything. ECONEX shows one only when testing proves it is better than a simple guess.',
+    how: [
+      'Usable = a model beat both simple rules clearly (p below 0.05 and in at least 4 of 5 test rounds).',
+      'Rough guide = no model won, but the typical value for the company’s sector is still more informative than nothing.',
+      'Not predictable = nothing beat “give every company the same middle value”, so no company-specific estimate is shown.',
+    ],
+    careful: 'The ESG scores themselves (overall, E, S, G) turned out not to be predictable from financial data. That is a real finding, not a bug: how responsibly a company behaves is not visible in its accounts.',
+  },
+  m4Models: {
+    what: 'Every model was tested on companies it had never seen (5-fold cross-validation, repeated 5 times). This table shows how big its typical mistake was and whether it beat the two simple rules.',
+    example: 'MAE 0.52 on energy (log scale) means estimates were usually within about ×3.3 of the true reported value.',
+    how: [
+      'The first two rows are simple rules (baselines). A model is only worth using if it beats both.',
+      'Typical error (MAE): smaller is better. For footprints it is also shown as “off by ×…”.',
+      'R²: share of differences between companies explained; 0 means no better than the average.',
+      '“Better than simple rules?” uses a Wilcoxon test: p below 0.05 means the win is unlikely to be luck.',
+    ],
+    careful: 'With about 110 companies, small differences between models are often luck. That is why a significance test is required, not just a lower number.',
+  },
+  m4Importance: {
+    what: 'Which inputs the chosen model relies on most: if we scramble one input, how much worse do the estimates get?',
+    example: '“Fixed assets ÷ total assets” first means companies with lots of plants and machinery tend to use much more energy, which makes sense.',
+    careful: 'Important does not mean “causes”. It means the model uses it to tell companies apart.',
+  },
+  m4Estimates: {
+    what: 'Estimated footprints for companies that have no BRSR report in ECONEX, or whose report leaves a figure out. Each estimate has a likely range.',
+    example: 'Estimated energy 1.0 lakh GJ, likely range 15 thousand to 7.1 lakh GJ: the real value could easily be anywhere in that range.',
+    how: [
+      'Method = which model made the estimate. “Sector median” means the typical value of similar companies, not a model.',
+      'The range comes from past test mistakes: 8 of 10 real values fell inside a range this wide.',
+      'Click a row to see what pushed the estimate up or down.',
+    ],
+    careful: 'Estimates are never mixed into ESG scores or rankings. Real reported numbers always win.',
+  },
+  m4Checks: {
+    what: 'How the model did on companies that DO report: what it guessed while the company was hidden, next to what the company actually reported.',
+    example: 'Guessed 35 lakh GJ, reported 18.8 lakh GJ: off by a factor of 1.9.',
+  },
+  gwCheck: {
+    what: 'Type or paste a sentence. The models say whether it is an environmental claim, how specific it is, and (if you pick a company) whether that company’s reported figures back it up.',
+    example: '“We reduced our Scope 1 emissions by 18% versus FY22” is a specific claim: it has a number and a baseline year.',
+    careful: 'This is a reading aid. The models learned from company-report sentences: they read report-style text well, but did poorly on tweets and ad-style text in testing. A model can misread a sentence; always read the evidence yourself.',
+  },
+  gwCompanies: {
+    what: 'Every company whose BRSR report was scanned, with how many environmental claims were found and how many deserve a closer look.',
+    example: '40 claims, 75% specific, 2 checks where figures moved the other way: start with those 2.',
+    how: [
+      'Specific = has a number, a target year, a baseline or outside assurance.',
+      '“Figures moved the other way” = the claim says something fell, but the company’s own reported total rose (or the reverse).',
+      'To review = at least 2 points: figures moved the other way (3 points), vague wording (1) and the wording model’s flag (1). One weak signal alone is not enough.',
+      'Companies are ordered by those mismatches first, then by claims to review.',
+    ],
+    careful: 'More claims to review does not mean a worse company. A company that writes more about the environment simply has more sentences to check.',
+  },
+  gwClaims: {
+    what: 'The company’s environmental claims, most worth reviewing first, each with the reasons it was flagged and passages from the same report that may support or contradict it.',
+    how: [
+      'Signals: number, target year, baseline year and assurance each make a claim easier to check.',
+      'Data check: compares the claim’s direction with the figure the company reported for this year and last year. Only sentences that report a change (“we reduced…”) are checked; aims and practices (“we aim to reduce…”) are shown for context.',
+      '“Rose less than revenue” means the total went up but the business grew faster, so the figure fell per rupee earned.',
+    ],
+    careful: 'Passages are found by search, so some may be only loosely related.',
+  },
+  gwModels: {
+    what: 'Three jobs, each with several models tested on data they never saw: spotting environmental claims, judging greenwashing-style wording, and finding supporting passages.',
+    example: 'Claim detection: DistilBERT F1 0.85 vs 0.73 for the simple word-count model, and McNemar p below 0.05, so the gain is not luck.',
+    how: [
+      'Keyword rows are simple rules to beat.',
+      'F1 (0 to 1) balances “flagged sentences that were right” and “claims that were found”.',
+      'nDCG@10 (0 to 1) scores how high the right passages appear in search results.',
+      'The chosen model is marked; it was picked on validation data, before looking at the test results.',
+    ],
+    careful: 'The greenwashing model learned from news-style claims labelled by researchers. On report sentences it is a weak signal, which is why it never decides anything on its own.',
+  },
   about: {
     what: 'What this company does, in its own words (from the data provider).',
   },
@@ -539,7 +636,7 @@ export const MODULE_ABOUT = {
   '/esg/sectors': 'How each type of business does on ESG: rated companies, the typical score, and the best and weakest company.',
   '/esg/compare': 'Put 2 to 4 companies side by side on ESG.',
   '/esg/methods': 'Shows how the ESG ranking changes with three ways of weighting the items: configured, equal and data-driven (PCA).',
-  '/esg/prediction': 'Estimates where a company’s ESG score is heading next year from its past reports, using three models (linear regression, random forest, XGBoost) that are compared fairly. Shown with how sure the models are; never a guarantee.',
+  '/esg/prediction': 'Tests whether a company’s ESG figures can be estimated from its financial data, using three models (linear regression, random forest, XGBoost) compared fairly against simple rules. Estimates are shown only where a model clearly works, always with a likely range; never a guarantee.',
   '/news/impact': 'Tests whether adding news to price data helps explain what a share does next, by comparing a “price only” model with a “price + news” model on data they never saw. If news does not help, the page says so.',
   '/news': 'Reads financial news and tells you if the news about a company is mostly positive, negative or neutral. Good news does not guarantee a price rise.',
   '/models': 'Shows how accurate each AI model really was when tested on data it had never seen.',

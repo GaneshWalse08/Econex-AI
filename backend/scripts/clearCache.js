@@ -1,10 +1,10 @@
 /* Drop cached API responses after new data was written from the command line (scheduled jobs do
- * this themselves):  npm run cache:clear -- esg:     (prefixes: esg:, market:, stock:, stocks:) */
+ * this themselves):  npm run cache:clear -- esg:     (prefixes: esg:, market:, stock:, stocks:, m4:, m5:) */
 import { connectRedis, getRedis } from '../src/config/redis.js';
 import { delByPrefix } from '../src/utils/cache.js';
 
 const prefixes = process.argv.slice(2);
-if (!prefixes.length || prefixes.some((p) => !/^[a-z]+:$/.test(p))) {
+if (!prefixes.length || prefixes.some((p) => !/^[a-z0-9]+:$/.test(p))) {
   console.error('Usage: npm run cache:clear -- <prefix:> [...]   e.g. esg:');
   process.exit(1);
 }
