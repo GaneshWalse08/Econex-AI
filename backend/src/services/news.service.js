@@ -249,7 +249,7 @@ export async function getModels() {
   });
 }
 
-/** Module 7: price-only vs price + news, per target and model family, plus the event study. */
+/** Module 7 past test: price-only vs price + news per target and model family, the event study and the sector record. */
 export async function getImpact() {
   return getOrSet('m6:impact', TTL, async () => {
     const rows = await ModelEvaluation.find({ module: 'M7' }, { _id: 0 }).lean();
@@ -265,7 +265,7 @@ export async function getImpact() {
     const list = Object.values(targets).sort((a, b) => order.indexOf(a.target) - order.indexOf(b.target))
       .map((t) => ({ ...t, families: ['linear', 'random_forest'].map((f) => t.families[f]).filter(Boolean) }));
     const h = rows[0];
-    return { data: { targets: list, window: h.window, eventStudy: h.eventStudy }, meta: { trained: true, trainedAt: h.trainedAt, version: h.version } };
+    return { data: { targets: list, window: h.window, eventStudy: h.eventStudy, sectorRecord: h.sectorRecord ?? null, dataCheck: h.dataCheck ?? null, testPeriod: h.testPeriod ?? null, source: PROVIDERS[h.source] ?? null }, meta: { trained: true, trainedAt: h.trainedAt, version: h.version } };
   });
 }
 

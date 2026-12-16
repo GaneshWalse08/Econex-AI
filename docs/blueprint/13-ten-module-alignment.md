@@ -11,8 +11,8 @@ The project scope is now **exactly 10 modules**. This document maps the earlier 
 | 3 | ESG scoring | 3 | ✅ Done | `/esg`, `/esg/sectors`, `/esg/compare`, `/esg/methods`, `/esg/reliability` |
 | 4 | ESG prediction (LR / RF / XGBoost) | 4 | Planned | `/esg/prediction` |
 | 5 | Greenwashing (LR / SVM / DistilBERT; BM25 vs Sentence Transformers) | 4 | Planned | `/greenwashing` |
-| 6 | News sentiment (VADER / LR / FinBERT) | 5 | ✅ Built, live through Marketaux (free plan) | `/news` |
-| 7 | News impact (price-only vs price + news) | 5 | 🟡 Built; no result until 3+ months of news | `/news/impact` |
+| 6 | News sentiment (VADER / LR / FinBERT) | 5 | ✅ Done. Live through GDELT, Finnhub and Marketaux (all free) | `/news` |
+| 7 | News impact (price-only vs price + news) | 5 | ✅ Done. Tested on June to December 2026: news did not help predict next-day direction | `/news/impact` |
 | 8 | Recommendations (rule / content / hybrid) | 6 | ✅ Done | `/onboarding`, `/recommendations` |
 | 9 | Portfolio optimizer | 7 | Planned | `/portfolios/new`, `/portfolios` |
 | 10 | RAG assistant | 8 | Planned | `/assistant` |

@@ -92,8 +92,12 @@ def test_without_a_key_nothing_is_collected(monkeypatch):
     def none():
         raise NotConfigured("FINNHUB_API_KEY is not set")
     monkeypatch.setattr(finnhub, "FinnhubProvider", none)
+    from src.news import gal
+    monkeypatch.setattr(gal, "live", lambda db: {"status": "completed", "new": 3})  # the free Indian source still runs
+    monkeypatch.setattr(pipeline, "process", lambda db: {})
     db = db_()
-    assert pipeline.run_world(db)["status"] == "not_configured" and db.newsruns.count_documents({}) == 0
+    r = pipeline.run_world(db)
+    assert r["status"] == "not_configured" and r["gdelt"]["new"] == 3 and db.newsruns.count_documents({}) == 0
 
 
 def test_world_run_asks_only_for_newer_articles_and_keeps_the_checkpoint_after_a_failure():
@@ -179,3 +183,20 @@ def test_daily_table_moves_gaps_and_open_days():
     assert o["newsCount"] == 1 and o["closed"] is False and o["movePct"] is None and r[("Whole market", "2026-12-15")]["movePct"] == 1.0
     sector_impact.build(db, at=NOW if NOW > datetime(2026, 12, 16, 6, tzinfo=timezone.utc) else datetime(2026, 12, 16, 7, tzinfo=timezone.utc))
     assert db.newssectordaily.count_documents({"sector": "Banking", "date": "2026-12-11"}) == 1
+
+
+def test_rules_added_after_the_first_real_finnhub_run():
+    from src.news import sectors
+    from src.news.providers import finnhub
+    cs = {"KOTAKBANK": "Banking"}
+    names = lambda t: {x["sector"] for x in sectors.tag(t, None, cs)}  # noqa: E731
+    assert "Infrastructure" not in names("Israeli military says it struck Hezbollah infrastructure in eastern Lebanon")
+    assert "Banking" not in names("Crypto IPO market is tough, investment bank Houlihan Lokey says")
+    assert names("Iran gas shortage hits industrial users") == {"Oil, Gas & Consumable Fuels"}
+    assert names("Kotak Bank earnings optimism, brokerage upgrades") == {"Banking"}
+    item = lambda t: {"title": t, "description": None, "sightings": [{"provider": "finnhub"}]}  # noqa: E731
+    assert sectors.region(item("Kotak Bank to double cybersecurity spending")) == "India"
+    assert sectors.region(item("Siemens raises outlook")) == "World"
+    assert sectors.region(item("Investors cut reliance on oil")) == "World"
+    page, _ = finnhub.parse([{"headline": "Oil steady near lows - Reuters", "source": "Reuters", "url": "https://x.com/a", "datetime": 1765800000, "id": 1}], "general")
+    assert page.articles[0].title == "Oil steady near lows"

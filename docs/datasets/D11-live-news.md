@@ -1,4 +1,4 @@
-# D11: Live Indian company news (Marketaux)
+# D11: News data (Marketaux, Finnhub, GDELT)
 
 Datasheet for the live headlines used by Module 6 (news sentiment) and Module 7 (news impact). Checked 15 December 2026.
 
@@ -25,10 +25,10 @@ ECONEX stores the headline, snippet, time and link, never the full article. Ever
 | Provider | Indian company news | Cost found | Decision |
 |---|---|---|---|
 | **Marketaux** | Yes: 12,584 Indian entities; tested on 10 companies | Free: 25 requests a day, 3 articles each. Basic: $29 a month, 2,500 requests a day, 20 articles each | **Used, free plan** |
-| Finnhub | No: its documentation says company news is "only available for North American companies" | n/a | Rejected |
+| Finnhub | No: its documentation says company news is "only available for North American companies" | n/a | Rejected for company news. **Used for world news** since 16 December 2026 (see below) |
 | Alpha Vantage | News is "powered by data from the GDELT Project" | Premium, from $49.99 a month | Rejected: paid access to a source we already support |
 | Financial Modeling Prep | Not confirmed: its documentation site refused our request (403) | n/a | Rejected: unverified, and display needs an agreement |
-| GDELT | Yes | Free | Fallback only. It was refusing our requests (429), so nothing depends on it |
+| GDELT | Yes | Free | Its search API refuses our requests (429) and is not used. **Its bulk files are used** since 16 December 2026 (last section) |
 
 ## Why provider tags are not trusted
 
@@ -165,7 +165,10 @@ python -X utf8 -m src.news.pipeline sweep --requests 3      # name searches by h
 python -X utf8 -m src.news.pipeline coverage                # which companies have news
 python -X utf8 -m src.news.pipeline history-check           # articles per month, 12 requests
 python -X utf8 -m src.news.pipeline evaluate-matching       # matcher against SEntFiN
-python -X utf8 -m src.news.pipeline impact                  # Module 7, once there is enough news
+python -X utf8 -m src.news.pipeline world                   # Finnhub and GDELT, one hourly run
+python -X utf8 -m src.news.gal collect --from 2026-06-01    # past headlines, resumable
+python -X utf8 -m src.news.gal build                        # clean and score them
+python -X utf8 -m src.news.pipeline impact                  # Module 7 on the past headlines
 ```
 
 ## Added 16 December 2026: Finnhub world news, all news shown, sector view
@@ -178,12 +181,43 @@ python -X utf8 -m src.news.pipeline impact                  # Module 7, once the
 | Schedule | Every hour at :35, 4 requests; catch-up when the last run is over 90 minutes old. Only while ECONEX runs |
 | Checkpoint | `newscursors`: highest article id per list, moved after storing |
 | Terms | [Read 16 Dec 2026](https://finnhub.io/terms-of-service): plans are "strictly for personal use"; no redistributing or sharing data or derived results without written approval; data must be deleted when the subscription ends. **A public deployment needs written approval first** |
-| Status | Tested with made-up replies only. No live request has been sent, because there is no key yet |
+| Status | Working since 16 December 2026. First run: 4 requests, 217 articles received, 216 new |
 
 **Sectors** (`src/news/sectors.py`). An article is filed under a sector when its headline names a company or word of that sector. The summary is used only when the headline gives nothing and exactly one sector is found. No match means no sector. "Whole market" holds economy-wide news. The sentiment model reads the headline once per sector, with the matched word as the subject.
 
 - Correction rule: the model learned that "rises" is good. For inflation, deficits, unemployment and bad loans the answer is turned round when it contradicts the headline. Example that led to it: "India's current account deficit may rise" was read as good news.
 - The tagging has been checked by eye on 35 stored headlines, not measured on a labelled set. The sentiment model was tested on Indian headlines, not on world news.
-- World articles are linked to a company only if they name India, because "Siemens" there is the German company.
+- World articles are linked to a company only if they name India, or one of our companies by a name nobody else has ("Kotak Bank"). "Siemens" there is the German company.
 
 **Sector by day** (`src/news/sector_impact.py`, collection `newssectordaily`). News after 15:30 IST counts for the next trading day. Sector move = plain average of the followed companies' daily returns; the relative move subtracts the NIFTY 50. It shows mood and move side by side and does not claim a cause.
+
+## Added 16 December 2026: GDELT bulk files, live and historical
+
+**Why.** GDELT's search API still refuses us (HTTP 429, one polite test on 16 December), and its reply points larger users to its bulk files. ECONEX now reads those: the [GDELT Article List](https://blog.gdeltproject.org/announcing-the-gdelt-article-list-rss-feed/).
+
+| Topic | Detail |
+|---|---|
+| Licence | Free for any use, with a citation and link to [The GDELT Project](https://www.gdeltproject.org/about.html). The articles still belong to their publishers |
+| Contents | Headline, link, site, short description, language. About 190 files and 140 MB a day, worldwide, back to 2020 |
+| What is kept | English headlines that name one of our companies, from an Indian site or naming India. On 15 December 2026 that was 239 of 490,554 articles |
+| What is dropped | Share price pages, forum pages, and articles more than 48 hours older than the file |
+| Time used | When GDELT first **saw** the article, from the file's own UTC name. The "date" field is not used as the time: some sites write Indian time and call it UTC, which would put news in the wrong trading day |
+| Storage | Files are read in memory and never saved. Past months stay in local files and are not shown on the news pages |
+
+**Live** (`gal.live`, part of the hourly news run): reads on from the last minute stored, at most 24 hours back. The first run added 189 articles. ESG companies with a headline about them went from 2 to 50 of 115 that evening.
+
+**History** (`python -m src.news.gal collect --from 2026-06-01`, then `build`): one file per day, resumable. A day is saved only if every request got a clear answer, and the impact test refuses to run if a day is missing.
+
+| History collected | |
+|---|---|
+| Period | 1 June to 15 December 2026, 198 of 198 days |
+| Read | 37,255 files, 24.6 GB, 87,003,149 articles |
+| Kept after collection | 41,084 headlines |
+| After cleaning | 25,631 headlines, 27,590 company links, 146 companies, 454 websites |
+| Per day | About 133 headlines on a normal day, 26 on the quietest |
+
+Cleaning removes quote, car-listing and login-help pages, headlines that only mention a company, and repeats. GDELT can see an old page again weeks later, so a link or an exact headline counts once, at its first sighting. An article whose link carries a date more than two days old is dropped, in live collection too.
+
+**Links checked by hand:** of 170 random "about" links, 3 were wrong. Two causes were fixed. One kind remains: "Indian Oil Company" used for a different oil company.
+
+Limits: GDELT does not see every Indian site or article, and company news reaches a sector only through the companies ECONEX follows.

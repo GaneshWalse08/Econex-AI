@@ -771,6 +771,7 @@ export const EXPLAINERS = {
   sectorRecord: {
     what: 'How often a clearly good or bad news mood pointed the same way as the sector’s move compared with the NIFTY 50.',
     how: [
+      'The past test uses months of old headlines about the companies ECONEX follows. The second part uses the news ECONEX has collected itself.',
       'Counts only days with at least 3 headlines, a clear mood and a move of at least 0.25%.',
       'No percentage is shown before there are 30 such cases.',
     ],

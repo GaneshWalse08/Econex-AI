@@ -24,6 +24,7 @@ export const newsService = {
   models: () => requestWithMeta(api.get('/news/models')),
   feed: (params = {}) => requestWithMeta(api.get('/news/feed', { params })),
   sectors: (days) => requestWithMeta(api.get('/news/sectors', { params: { days } })),
+  impact: () => requestWithMeta(api.get('/news/impact')),
   // The first call loads the model on the ML server, which can take a while.
   sentiment: (text, company) => requestWithMeta(api.post('/news/sentiment', { text, ...(company ? { company } : {}) }, { timeout: 70000 })),
 };

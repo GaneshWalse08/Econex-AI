@@ -6,7 +6,7 @@ export default function NewsCredit({ sources = [] }) {
         <>
           Headlines found through{' '}
           {sources.map((s, i) => (
-            <span key={s.name}>{i > 0 && ' and '}{s.url
+            <span key={s.name}>{i > 0 && (i === sources.length - 1 ? ' and ' : ', ')}{s.url
               ? <a href={s.url} target="_blank" rel="noreferrer" className="text-sky-300 hover:text-sky-200">{s.name}</a> : s.name}</span>
           ))}
           .{' '}

@@ -8,6 +8,7 @@ import Term from '../../components/help/Term.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
 import CollapsibleCard from '../../components/ui/CollapsibleCard.jsx';
+import PastNewsTest from './PastNewsTest.jsx';
 import { moodText, recordReading, SECTOR_MATCH, SECTOR_MOOD, sectorReading, sectorsReading, SENTIMENT } from '../../content/newsReadings.js';
 import { SECTOR_DRIVERS } from '../../content/sectorDrivers.js';
 import { useAsync } from '../../hooks/useAsync.js';
@@ -138,7 +139,9 @@ export default function NewsImpactPage() {
             {quiet.length > 0 && <p className="mt-2 border-t border-white/5 pt-3 text-[11px] text-slate-400">No headlines in this period: {quiet.map((s) => s.sector).join(', ')}.</p>}
           </Card>
           <CollapsibleCard title="Does the news mood match the prices?" explain="sectorRecord">
-            <ul className="space-y-2 text-xs text-slate-300">
+            <PastNewsTest />
+            <h3 className="mt-5 text-xs font-semibold text-slate-200">Since live collection started</h3>
+            <ul className="mt-1 space-y-2 text-xs text-slate-300">
               <li><Term k="sameDay">Same day</Term>: {recordReading(d.record.sameDay)}</li>
               <li><Term k="nextDay">Next day</Term>: {recordReading(d.record.nextDay)}</li>
             </ul>

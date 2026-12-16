@@ -85,14 +85,19 @@ EXCLUDE: dict[str, list[str]] = {
     "RELIANCE": ["Reliance Power", "Reliance Infra", "Reliance Capital", "Reliance Communications", "Reliance Home", "Reliance General",
                  "Reliance Nippon", "Reliance Securities", "Reliance Infrastructure", "Reliance on", "Reliance upon"],
     "SIEMENS": ["Siemens Energy", "Siemens Healthineers"], "BAJFINANCE": ["Bajaj Finserv", "Bajaj Housing Finance"],
+    "TITAN": ["Titan Capital"],
+    "INDIGO": ["Mood Indigo", "Indigo Paints"],
     "HDFCBANK": [], "ICICIBANK": ["ICICI Prudential", "ICICI Securities", "ICICI Lombard"], "KOTAKBANK": ["Kotak Mahindra AMC", "Kotak Securities"],
     "TATASTEEL": [], "VEDL": ["Vedanta Resources"], "GMRAIRPORT": ["GMR Power"], "ADANIENT": [], "IOC": ["Indian Oil Corporation Ltd's"],
     "INDHOTEL": [], "TRENT": [], "MARUTI": [], "COLPAL": [], "ETERNAL": [],
 }
 
 
+# the same letters with another meaning in this context: "TCS" is also tax collected at source
+OTHER_MEANING = {"TCS": re.compile(r"\b(?:income tax|capital gains|TDS|LRS|remittances?|TCS (?:rate|rules?|refund|credit|on))\b", re.I)}
+
 # ordinary English words: only the capitalised form can be the company ("reliance on oil", "persistent rain")
-CASE_SENSITIVE = {"Reliance", "Titan", "Trent", "Eternal", "Britannia", "Persistent"}
+CASE_SENSITIVE = {"Reliance", "Titan", "Trent", "Eternal", "Britannia", "Persistent", "BoB"}
 
 
 def _rx(name: str) -> re.Pattern:
@@ -118,6 +123,8 @@ def title_mentions(symbol: str, title: str) -> str | None:
     for n, rx in names:
         if rx.search(title):
             if symbol in AMBIGUOUS and n not in UNIQUE_ENOUGH and not MARKET_WORDS.search(rx.sub(" ", title)):
+                continue
+            if n in OTHER_MEANING and OTHER_MEANING[n].search(title):
                 continue
             return n
     return None

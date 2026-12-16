@@ -1,7 +1,10 @@
 """Module 7: does news help predict a stock's next-day move? Price-only vs price + news.
 
-  python -m src.news.impact run [--no-db]      # the impact test (+ the per-day news table)
+  python -m src.news.impact run [--no-db]      # the impact test on the saved news history
   python -m src.news.impact daily [--no-db]    # only the per-day news table
+
+News used: the saved history (src.news.gal), one source with the same coverage on every day. Live news is not mixed in: its
+coverage differs, and the model would learn the change of source. A missing day stops the test.
 
 Panel: one row per (stock, trading day t) inside the news window.
   * A headline belongs to the first trading day whose 15:30 IST close comes AFTER it was seen, so
@@ -15,12 +18,16 @@ Panel: one row per (stock, trading day t) inside the news window.
   * Targets for t+1 (the next trading day): abnormal return = stock return − NIFTY 50 return;
     direction (abnormal return > 0); size of the move |abnormal return|.
 
-Test: monthly walk-forward, expanding window (train on every earlier month, test the next one), at least
-MIN_TRAIN_MONTHS of training. Two model families (linear, random forest) × two feature sets (price, price+news).
+Test: monthly walk-forward in time order. For each test month the month before it is the validation month: it only picks the
+model setting. The model is then trained again on every earlier month and predicts the test month once. At least
+MIN_TRAIN_MONTHS come before the first test month. Every model is also compared with a naive guess made from the training
+months alone (no difference from the NIFTY 50; the usual share of up days; the average size of a move). Two model families (linear, random forest) × two feature sets (price, price+news).
 Price vs price+news is compared with a Diebold-Mariano test on the DAILY average loss difference
 (stocks on the same day move together, so single rows are not independent), Newey-West variance, lag 5.
 Also reported: the same comparison only on stock-days that had news, and a descriptive event study
-(average abnormal return on and after negative / neutral / positive news days vs days without news).
+(average abnormal return on and after negative / neutral / positive news days vs days without news), and the sector record
+(how often a sector's clear news mood and its move vs the NIFTY 50 pointed the same way, same cut-offs as the News impact page).
+Six comparisons are made, so a verdict needs a Holm-corrected p below 0.05.
 """
 from __future__ import annotations
 
@@ -37,7 +44,7 @@ from src.core.config import SERVICE_ROOT
 from src.ml.common import mlflow_log, now, register, save_evaluations
 
 log = logging.getLogger("news.impact")
-VERSION = "m7-v1.0"
+VERSION = "m7-v1.2"
 NEWS = SERVICE_ROOT / "data" / "processed" / "news"
 MARKET = "^NSEI"
 CLOSE_IST = time(15, 30)
@@ -60,6 +67,44 @@ def load_articles() -> pd.DataFrame:
         raise ValueError("only verified company news may enter the impact test")
     df["seenAt"] = pd.to_datetime(df["seenAt"], utc=True)
     return df
+
+
+def load_history() -> tuple[pd.DataFrame, pd.Timestamp, pd.Timestamp]:
+    """Saved history and its first and last day. The first week only warms up the 5-day news features."""
+    path = NEWS / "history_scored.parquet"
+    if not path.exists():
+        raise FileNotFoundError("no news history yet: run python -m src.news.gal collect --from YYYY-MM-DD, then build")
+    df = pd.read_parquet(path)
+    if (df["relation"] != "about").any():
+        raise ValueError("only verified company news may enter the impact test")
+    df["seenAt"] = pd.to_datetime(df["seenAt"], utc=True)
+    have = pd.DatetimeIndex(json.loads((NEWS / "history_days.json").read_text(encoding="utf-8")))
+    missing = pd.date_range(have.min(), have.max()).difference(have)
+    if len(missing):
+        raise RuntimeError(f"{len(missing)} days of news are missing, first {missing[0].date()}: run src.news.gal collect again")
+    return df, have.min(), have.max()
+
+
+def check_history(df: pd.DataFrame, first: pd.Timestamp, last: pd.Timestamp) -> dict:
+    """Facts about the news used, stored with the result. Anything that would spoil the test stops it."""
+    from src.news import store
+    need = ["symbol", "title", "url", "seenAt", "sentiment", "sentimentScore"]
+    if df[need].isna().any().any():
+        raise ValueError(f"missing values in the news history: {df[need].isna().sum().to_dict()}")
+    day = df["seenAt"].dt.tz_convert(None).dt.normalize()
+    if (day < first).any() or (day > last).any():
+        raise ValueError("news outside the collected days")
+    if not df["sentimentScore"].between(-1, 1).all():
+        raise ValueError("a mood score outside -1 to 1")
+    if n := int(df.assign(u=df["url"].map(store.canonical_url)).duplicated(["symbol", "u"]).sum()):
+        raise ValueError(f"{n} repeated articles in the news history")
+    of = _sectors()
+    # a headline naming two companies is one headline
+    per_day = day[~df.duplicated("url")].value_counts().reindex(pd.date_range(first, last), fill_value=0)
+    return {"days": int(len(per_day)), "daysWithoutNews": int((per_day == 0).sum()), "perDayMedian": float(per_day.median()), "perDayMin": int(per_day.min()),
+            "companies": int(df["symbol"].nunique()), "companiesWithoutSector": sorted(set(df["symbol"]) - set(of)),
+            "sites": int(df["domain"].nunique()), "topCompanyShare": float(df["symbol"].value_counts(normalize=True).iloc[0]),
+            "moods": {k: int(v) for k, v in df["sentiment"].value_counts().items()}}
 
 
 def load_prices(symbols: list[str], start: pd.Timestamp) -> pd.DataFrame:
@@ -111,6 +156,7 @@ def build_panel(prices: pd.DataFrame, news: pd.DataFrame, window_start: pd.Times
         f["mkt1"], f["mkt5"] = m_ret, mkt.pct_change(5)
         f["dist50"] = c / c.rolling(50).mean() - 1
         f["abnNext"] = f["abn1"].shift(-1)
+        f["targetDate"] = pd.Series(f.index, index=f.index).shift(-1)
         f["symbol"] = sym
         frames.append(f.reset_index().rename(columns={"index": "date"}))
     panel = pd.concat(frames, ignore_index=True)
@@ -135,14 +181,18 @@ def build_panel(prices: pd.DataFrame, news: pd.DataFrame, window_start: pd.Times
 
 
 # ---------------------------------------------------------------- models
-def make_model(family: str, kind: str, seed: int = 0):
+GRID = {"linear": {"regression": [10.0, 100.0, 1000.0, 10000.0], "classification": [0.001, 0.01, 0.1, 1.0]},
+        "random_forest": {"regression": [50, 200, 500], "classification": [50, 200, 500]}}
+
+
+def make_model(family: str, kind: str, setting: float, seed: int = 0):
     from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
     from sklearn.linear_model import LogisticRegression, Ridge
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
     if family == "linear":
-        return make_pipeline(StandardScaler(), Ridge(alpha=10.0) if kind == "regression" else LogisticRegression(C=0.1, max_iter=2000))
-    rf = dict(n_estimators=300, min_samples_leaf=50, max_features=0.5, n_jobs=-1, random_state=seed)
+        return make_pipeline(StandardScaler(), Ridge(alpha=setting) if kind == "regression" else LogisticRegression(C=setting, max_iter=2000))
+    rf = dict(n_estimators=300, min_samples_leaf=int(setting), max_features=0.5, n_jobs=-1, random_state=seed)
     return RandomForestRegressor(**rf) if kind == "regression" else RandomForestClassifier(**rf)
 
 
@@ -155,20 +205,31 @@ def walk_forward(panel: pd.DataFrame, task: str, family: str, features: list[str
     kind = TASKS[task][1]
     months = sorted(panel["date"].dt.to_period("M").unique())
     per = panel["date"].dt.to_period("M")
-    out = []
-    for i in range(MIN_TRAIN_MONTHS, len(months)):
-        tr, te = panel[per < months[i]], panel[per == months[i]]
-        if te.empty:
-            continue
+    last_known = panel.groupby("symbol")["date"].shift(-1) if "targetDate" not in panel else panel["targetDate"]
+
+    def fit_predict(tr: pd.DataFrame, te: pd.DataFrame, setting: float) -> np.ndarray:
         y = tr[task].to_numpy()
         if kind == "regression":  # 1 % / 99 % clipping of the training target so a few crashes do not dominate
-            lo, hi = np.nanpercentile(y, [1, 99])
-            y = winsor(y, lo, hi)
-        m = make_model(family, kind).fit(tr[features].to_numpy(), y)
+            y = winsor(y, *np.nanpercentile(y, [1, 99]))
+        m = make_model(family, kind, setting).fit(tr[features].to_numpy(), y)
         X = te[features].to_numpy()
-        pred = m.predict(X) if kind == "regression" else m.predict_proba(X)[:, 1]
-        out.append(pd.DataFrame({"symbol": te["symbol"].values, "date": te["date"].values, "y": te[task].values,
-                                 "pred": pred, "hasNews": te["hasNews"].values}))
+        return m.predict(X) if kind == "regression" else m.predict_proba(X)[:, 1]
+
+    def before(month) -> pd.DataFrame:
+        """Rows whose OUTCOME was known before the month began: the last day's target is the next month's first return."""
+        return panel[(per < month) & (last_known < month.start_time)]
+
+    out = []
+    for i in range(MIN_TRAIN_MONTHS, len(months)):
+        te = panel[per == months[i]]
+        if te.empty:
+            continue
+        fit, val, tr = before(months[i - 1]), panel[(per == months[i - 1]) & (last_known < months[i].start_time)], before(months[i])
+        loss = {s: float(losses(task, pd.DataFrame({"y": val[task].to_numpy(), "pred": fit_predict(fit, val, s)})).mean()) for s in GRID[family][kind]}
+        best = min(loss, key=loss.get)
+        naive = 0.0 if task == "abnormal_return" else float(tr[task].mean())
+        out.append(pd.DataFrame({"symbol": te["symbol"].values, "date": te["date"].values, "y": te[task].values, "pred": fit_predict(tr, te, best),
+                                 "naive": naive, "hasNews": te["hasNews"].values, "setting": best}))
     return pd.concat(out, ignore_index=True)
 
 
@@ -231,6 +292,63 @@ def event_study(panel: pd.DataFrame) -> dict:
     return out
 
 
+MIN_NEWS, CLEAR, MOVE, MIN_CASES = 3, 0.2, 0.25, 30  # as on the News impact page (backend news.service.js)
+
+
+def sector_correlation(g: pd.DataFrame, draws: int) -> dict:
+    """Rank correlation between mood and move over all sector-days with enough headlines (clear or not). 0 = no relation."""
+    out = {"cases": int(len(g))}
+    for col, name in (("same", "sameDay"), ("nxt", "nextDay")):
+        if len(g) < MIN_CASES:
+            out[name] = None
+            continue
+        days = [d[["mood", col]].to_numpy() for _, d in g.groupby("date")]
+        rng = np.random.default_rng(0)
+        rho = lambda parts: float(pd.DataFrame(np.vstack(parts)).corr("spearman").iloc[0, 1])  # noqa: E731
+        boot = [rho([days[k] for k in rng.integers(0, len(days), len(days))]) for _ in range(min(draws, 500))]
+        out[name] = {"rho": rho(days), "ci95": [float(x) for x in np.nanpercentile(boot, [2.5, 97.5])]}
+    return out
+
+
+def sector_record(panel: pd.DataFrame, sector_of: dict[str, str], draws: int = 2000) -> dict:
+    """Share of clear cases where a sector's mood and its move vs the NIFTY 50 had the same sign. byChance: the share expected if
+    the two were unrelated, given how often each was good and up. The 95 % range redraws whole days, because sectors move together."""
+    p = panel.assign(sector=panel["symbol"].map(sector_of)).dropna(subset=["sector"])
+    p = p.assign(scoreSum=p["newsMean"] * p["newsCount"])
+    g = p.groupby(["sector", "date"]).agg(n=("newsCount", "sum"), score=("scoreSum", "sum"), same=("abn1", "mean"), nxt=("abnNext", "mean"),
+                                          stocks=("symbol", "size")).reset_index()
+    g = g[(g["stocks"] >= 2) & (g["n"] >= MIN_NEWS)]
+    g0 = g = g.assign(mood=g["score"] / g["n"])
+    g = g[g["mood"].abs() >= CLEAR]
+    out = {"bySector": [], "correlation": sector_correlation(g0, draws)}
+    for col, name in (("same", "sameDay"), ("nxt", "nextDay")):
+        c = g[100 * g[col].abs() >= MOVE]
+        good, up = c["mood"] > 0, c[col] > 0
+        hit = (good == up).astype(float)
+        r = {"cases": int(len(c)), "needed": MIN_CASES, "same": None, "byChance": None, "ci95": None}
+        if len(c) >= MIN_CASES:
+            by_day = pd.DataFrame({"h": hit, "d": c["date"]}).groupby("d")["h"].agg(["sum", "size"]).to_numpy()
+            pick = np.random.default_rng(0).integers(0, len(by_day), (draws, len(by_day)))
+            rates = by_day[pick, 0].sum(1) / by_day[pick, 1].sum(1)
+            r.update(same=int(hit.sum()), byChance=float(good.mean() * up.mean() + (1 - good.mean()) * (1 - up.mean())),
+                     ci95=[float(x) for x in np.percentile(rates, [2.5, 97.5])])
+        out[name] = r
+        for s, h in hit.groupby(c["sector"]):
+            if len(h) >= MIN_CASES:
+                out["bySector"].append({"sector": s, "when": name, "cases": int(len(h)), "same": int(h.sum())})
+    return out
+
+
+def holm(p: list[float | None]) -> list[float | None]:
+    """Holm correction: keeps the chance of any false "clear" result at 5 % over all tests made."""
+    order = sorted((i for i, x in enumerate(p) if x is not None), key=lambda i: p[i])
+    out, top = [None] * len(p), 0.0
+    for rank, i in enumerate(order):
+        top = max(top, min(1.0, (len(order) - rank) * p[i]))
+        out[i] = top
+    return out
+
+
 # ---------------------------------------------------------------- daily table (for the news pages)
 def write_daily(db, news_daily: pd.DataFrame) -> int:
     """Headline count and mean sentiment per company per trading day → Mongo newsdaily (date as YYYY-MM-DD)."""
@@ -264,23 +382,21 @@ def daily(write_db: bool) -> dict:
 # ---------------------------------------------------------------- run
 def run(write_db: bool) -> dict:
     from src.news.aliases import NAMES
-    articles = load_articles()
-    window_start = articles["seenAt"].min().tz_convert("Asia/Kolkata").tz_localize(None).normalize().replace(day=1)
+    articles, first, last = load_history()
+    window_start = first + pd.Timedelta(days=7)
     prices = load_prices(sorted(NAMES), window_start - pd.Timedelta(days=120))
     days = pd.DatetimeIndex(sorted(prices[prices.symbol == MARKET]["date"].unique()))
     news = daily_news(articles, days)
     panel = build_panel(prices, news, window_start)
+    panel = panel[panel["date"] <= last]  # later days have prices but no collected news
     months = panel["date"].dt.to_period("M").nunique()
     info = {"window": {"from": str(panel["date"].min().date()), "to": str(panel["date"].max().date()), "months": int(months),
                        "stocks": int(panel["symbol"].nunique()), "stockDays": int(len(panel)),
-                       "stockDaysWithNews": int(panel["hasNews"].sum()), "articles": int(len(articles))},
-            "eventStudy": event_study(panel)}
+                       "stockDaysWithNews": int(panel["hasNews"].sum()), "articles": int(articles["url"].nunique()), "links": int(len(articles))},
+            "source": "gdelt", "dataCheck": check_history(articles, first, last), "eventStudy": event_study(panel), "sectorRecord": sector_record(panel, _sectors())}
     log.info("panel: %s", json.dumps(info["window"]))
     if months <= MIN_TRAIN_MONTHS:
         raise RuntimeError(f"only {months} months of news: need more than {MIN_TRAIN_MONTHS} for a walk-forward test")
-
-    news_daily = news.assign(date=news["date"].dt.strftime("%Y-%m-%d"))
-    news_daily.to_parquet(NEWS / "daily_sentiment.parquet", index=False)
 
     results, comparisons = {}, {}
     for task in TASKS:
@@ -292,22 +408,37 @@ def run(write_db: bool) -> dict:
                 results[(task, family, fs)] = {"all": score(task, df), "newsDays": score(task, news_rows) if len(news_rows) > 50 else None}
             comparisons[(task, family)] = {"all": diebold_mariano(task, preds["price_news"], preds["price"]),
                                            "newsDays": diebold_mariano(task, preds["price_news"][preds["price_news"].hasNews > 0],
-                                                                       preds["price"][preds["price"].hasNews > 0])}
+                                                                       preds["price"][preds["price"].hasNews > 0]),
+                                           **{k: diebold_mariano(task, preds[fs], preds[fs].assign(pred=preds[fs]["naive"]))
+                                              for k, fs in (("newsVsNaive", "price_news"), ("priceVsNaive", "price"))}}
+            results[(task, family, "price_news")]["naive"] = score(task, preds["price_news"].assign(pred=preds["price_news"]["naive"]))
+            results[(task, family, "price_news")]["settings"] = {str(k): v for k, v in preds["price_news"].groupby(preds["price_news"]["date"].dt.strftime("%Y-%m"))["setting"].first().items()}
+            info["testPeriod"] = {"from": str(preds["price"]["date"].min().date()), "to": str(preds["price"]["date"].max().date()),
+                                  "days": int(preds["price"]["date"].nunique()), "rows": int(len(preds["price"]))}
             log.info("%s / %s: price %s | price+news %s | DM %s", task, family, json.dumps(results[(task, family, "price")]["all"]),
                      json.dumps(results[(task, family, "price_news")]["all"]), json.dumps(comparisons[(task, family)]["all"]))
-    return _store(results, comparisons, info, write_db, news_daily)
+    for part in ("all", "newsDays", "newsVsNaive", "priceVsNaive"):
+        for cmp, p in zip(comparisons.values(), holm([c[part]["p"] for c in comparisons.values()])):
+            cmp[part]["pHolm"] = p
+    return _store(results, comparisons, info, write_db)
+
+
+def _sectors() -> dict[str, str]:
+    from src.core.db import get_db
+    from src.news.sectors import company_sectors
+    return company_sectors(get_db())
 
 
 def _verdict(cmp: dict) -> str:
-    """Plain answer per task: news helps only if price+news has the lower loss at p < 0.05."""
+    """Plain answer per task: news helps only if price+news has the lower loss at (corrected) p < 0.05."""
     if cmp["p"] is None:
         return "not_enough_data"
-    if cmp["p"] < 0.05:
+    if cmp.get("pHolm", cmp["p"]) < 0.05:
         return "news_helps" if cmp["meanDiff"] < 0 else "news_hurts"
     return "no_clear_difference"
 
 
-def _store(results: dict, comparisons: dict, info: dict, write_db: bool, news_daily: pd.DataFrame) -> dict:
+def _store(results: dict, comparisons: dict, info: dict, write_db: bool) -> dict:
     flat = {}
     for (task, family, fs), r in results.items():
         for k, v in r["all"].items():
@@ -318,7 +449,8 @@ def _store(results: dict, comparisons: dict, info: dict, write_db: bool, news_da
                          "newsFeatures": NEWS_FEATURES, "window": info["window"]}, flat, tags={"module": "M7"})
     docs, verdicts = [], {}
     for (task, family), cmp in comparisons.items():
-        verdicts[f"{task}/{family}"] = {"all": _verdict(cmp["all"]), "newsDays": _verdict(cmp["newsDays"])}
+        verdicts[f"{task}/{family}"] = {"all": _verdict(cmp["all"]), "newsDays": _verdict(cmp["newsDays"]),
+                                         "vsNaive": _verdict(cmp["newsVsNaive"]).replace("news_helps", "beats_naive").replace("news_hurts", "worse_than_naive")}
         for fs in ("price", "price_news"):
             docs.append({"module": "M7", "task": "news_impact", "taskLabel": TASKS[task][0], "target": task,
                          "model": f"{family}_{fs}", "modelLabel": f"{MODEL_LABELS[family]} · {'price + news' if fs == 'price_news' else 'price only'}",
@@ -329,12 +461,11 @@ def _store(results: dict, comparisons: dict, info: dict, write_db: bool, news_da
         from src.core.db import get_db
         db = get_db()
         save_evaluations(db, docs)
-        write_daily(db, news_daily)
         best = comparisons[("abnormal_return", "linear")]["all"]
         register("news-impact", VERSION, "News impact (price vs price + news)",
                  {"dmStat": best["stat"] if best["stat"] is not None else float("nan")}, run_id, stage="research")
     log.info("verdicts: %s", json.dumps(verdicts))
-    return {"window": info["window"], "verdicts": verdicts}
+    return {"window": info["window"], "verdicts": verdicts, "sectorRecord": info["sectorRecord"], "eventStudy": info["eventStudy"]}
 
 
 def main() -> None:

@@ -14,25 +14,25 @@ import re
 from functools import lru_cache
 
 log = logging.getLogger("news.sectors")
-TAG_VERSION = "s2"
+TAG_VERSION = "s4"
 MARKET = "Whole market"
 
 # Plain words; s? and alternatives are regular expressions. Capitals matter only in CASED.
 WORDS = {
     "Information Technology": r"IT|IT (?:stocks?|shares|sector|services|companies|firms)|software|artificial intelligence|semiconductors?|chip ?makers?|chip stocks?|cloud computing|data cent(?:er|re)s?|cyber ?security (?:stocks?|firms?|companies)|tech (?:stocks?|shares|sector|giants?)|big tech|H-?1B",
     "Automobile": r"autos?|auto(?:mobile|motive)?s? (?:stocks?|shares|sector|sales|makers?|industry|companies)|auto ?makers?|car ?makers?|electric (?:vehicles?|cars?)|EVs?|two-wheelers?|tractors?|SUVs?|tyres?|car sales",
-    "Banking": r"banks?|banking|lenders?|bad loans|NPAs?|deposit rates?|FD (?:rates?|schemes?)|home loans?",
-    "Financial Services": r"NBFCs?|MFs?|mutual funds?|asset managers?|asset management|brokerages?|microfinance|gold loans?|fintechs?|private credit|private equity|hedge funds?",
+    "Banking": r"(?<!central )(?<!world )(?<!investment )(?<!west )banks?|banking|lenders?|bad loans|NPAs?|deposit rates?|FD (?:rates?|schemes?)|home loans?",
+    "Financial Services": r"NBFCs?|MFs?|mutual funds?|asset managers?|asset management|brokerage (?:firms?|stocks?|industry|business|fees?)|microfinance|gold loans?|fintechs?|private credit|private equity|hedge funds?",
     "Insurance": r"insurers?|insurance|reinsurance",
     "FMCG": r"FMCG|consumer goods|packaged foods?|soft drinks?|beverages?|cigarettes?|tobacco|edible oils?|palm oil|brewers?",
     "Pharmaceuticals": r"pharma|pharmaceuticals?|drug ?makers?|USFDA|FDA|vaccines?|generic drugs?|biotech|weight-loss drugs?",
     "Healthcare": r"hospitals?|healthcare|health care|diagnostics|medical devices?",
-    "Oil, Gas & Consumable Fuels": r"crude(?: oil)?|oil (?:prices?|stocks?|producers?|output|supply|demand|futures|companies|majors?|marketing)|oil|brent|OPEC\+?|natural gas|LNG|LPG|petrol|diesel|refiner(?:s|y|ies)|coal",
+    "Oil, Gas & Consumable Fuels": r"crude(?: oil)?|oil (?:prices?|stocks?|producers?|output|supply|demand|futures|companies|majors?|marketing)|oil|brent|OPEC\+?|natural gas|gas (?:shortages?|prices?|supply|supplies|pipelines?|fields?)|LNG|LPG|petrol|diesel|refiner(?:s|y|ies)|coal",
     "Metals & Mining": r"steel|alumini?um|copper|iron ore|zinc|nickel|metals? (?:stocks?|shares|prices?)|metals?|mining|miners?|lithium|rare earths?",
     "Power": r"power (?:stocks?|sector|demand|plants?|grid|producers?|prices?)|electricity|utilities|nuclear (?:power|energy|plants?)|thermal power",
     "Renewable Energy": r"renewables?|renewable energy|solar|wind (?:power|energy|turbines?|farms?)|green hydrogen|clean energy",
     "Capital Goods": r"capital goods|defen[cs]e (?:stocks?|orders?|sector|contracts?|spending)|engineering (?:stocks?|companies)|industrial machinery|turbines?",
-    "Infrastructure": r"infrastructure|airports?|airlines?|aviation|ports?|highways?|railways?|logistics|shipping|freight",
+    "Infrastructure": r"(?<!AI )(?<!Hezbollah )(?<!military )(?<!energy )(?<!critical )(?<!Hamas )(?<!terror )infrastructure|airports?|airlines?|aviation|ports?|highways?|railways?|logistics|shipping|freight",
     "Construction Materials": r"cement",
     "Consumer Durables": r"consumer durables?|home appliances?|consumer electronics|air conditioners?|jewell?ery|jewell?ers?|paints?|smartphones?",
     "Consumer Services": r"retailers?|retail (?:sales|chains?|stocks?)|e-commerce|ecommerce|quick commerce|food delivery|hotels?|restaurants?|tourism|travel stocks?",
@@ -94,11 +94,25 @@ def _word(rx: re.Pattern, text: str) -> str | None:
     return None
 
 
+# Names shared with a foreign group ("Siemens", "ABB"), or with an ordinary word or other organisation, prove nothing about India.
+NOT_PROOF = {"ABB", "BOSCHLTD", "COLPAL", "SIEMENS", "OFSS", "NESTLEIND", "FORTIS", "DIXON", "ETERNAL", "TITAN", "TRENT", "LT", "PERSISTENT",
+             "PAGEIND", "PFC", "RECLTD", "ACC", "BEL", "HAL", "SRF", "MRF", "UPL", "PIIND", "VEDL", "RELIANCE", "POWERGRID", "FEDERALBNK", "IOC", "CONCOR"}
+
+
+@lru_cache
+def _only_indian() -> re.Pattern:
+    from src.news.aliases import NAMES
+    names = sorted({n for s, ns in NAMES.items() if s not in NOT_PROOF for n in ns if len(n) >= 6}, key=len, reverse=True)
+    return re.compile(r"(?<![\w&])(?:" + "|".join(map(re.escape, names)) + r")(?![\w&])")
+
+
 def region(item: dict) -> str:
-    """India: the Indian feed, or an article that names India in its headline or summary. Everything else: World."""
+    """India: the Indian feed, or an article that names India, or one of our companies by a name nobody else has, in its
+    headline or summary. Everything else: World."""
     if any(s["provider"] != "finnhub" for s in item["sightings"]):
         return "India"
-    return "India" if INDIA.search(f"{item['title']} {item.get('description') or ''}") else "World"
+    text = f"{item['title']} {item.get('description') or ''}"
+    return "India" if INDIA.search(text) or _only_indian().search(item["title"]) else "World"
 
 
 def tag(title: str, text: str | None, company_sector: dict[str, str]) -> list[dict]:

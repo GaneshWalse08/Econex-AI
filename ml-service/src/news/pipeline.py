@@ -1,14 +1,14 @@
 """Module 6/7 news pipeline.
 
   python -m src.news.pipeline live [--force]     # collect → match → deduplicate → FinBERT → per-day table
-  python -m src.news.pipeline world [--force]    # Finnhub world business news, then the same steps
+  python -m src.news.pipeline world [--force]    # Finnhub world news + GDELT company headlines, then the same steps
   python -m src.news.pipeline sectors [--force]  # sector tags, sector mood and the sector-by-day table (--force: all articles again)
   python -m src.news.pipeline sweep --requests N # name searches only (normally done with leftover requests)
   python -m src.news.pipeline history-check      # how much past news the provider holds, month by month (1 request each)
   python -m src.news.pipeline rebuild            # from the saved replies: no requests spent
   python -m src.news.pipeline coverage           # what is stored for the 115 ESG companies
   python -m src.news.pipeline evaluate-matching  # our company matching against 10,753 human-labelled headlines
-  python -m src.news.pipeline impact             # Module 7 test (needs more than 3 months of news)
+  python -m src.news.pipeline impact             # Module 7 test on the saved history (src.news.gal)
 
 NEWS_PROVIDER picks the provider (default marketaux). GDELT stays available as a fallback but is not called.
 """
@@ -44,16 +44,18 @@ def run_live(db, force: bool = False, provider=None, **kw) -> dict:
 
 
 def run_world(db, force: bool = False, provider=None) -> dict:
-    from src.news import world
+    """The hourly run. The two sources do not depend on each other: one failing or missing never stops the other."""
+    from src.news import gal, world
     from src.news.providers.base import NotConfigured
     from src.news.providers.finnhub import FinnhubProvider
-    try:
-        provider = provider or FinnhubProvider()
-    except NotConfigured as e:
-        return {"status": "not_configured", "error": str(e)}
     with _ONE_AT_A_TIME:
-        run = world.collect(db, provider, force)
-        return run if run["status"] == "skipped" else {**run, **process(db)}
+        try:
+            run = world.collect(db, provider or FinnhubProvider(), force)
+        except NotConfigured as e:
+            run = {"status": "not_configured", "error": str(e)}
+        if run["status"] == "skipped":
+            return run
+        return {**run, "gdelt": gal.live(db), **process(db)}
 
 
 def evaluate_matching() -> dict:

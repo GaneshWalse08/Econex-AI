@@ -54,7 +54,7 @@ beforeAll(async () => {
     ...['price', 'price_news'].map((fs) => ({
       module: 'M7', task: 'news_impact', target: 'abnormal_return', taskLabel: 'Next-day return vs NIFTY 50', model: `linear_${fs}`,
       family: 'linear', featureSet: fs, results: { all: { rmse: 0.02 } }, comparison: fs === 'price_news' ? { all: { p: 0.4 } } : null,
-      verdict: fs === 'price_news' ? { all: 'no_clear_difference' } : null, window: { months: 12 }, eventStudy: { no_news: {} }, trainedAt, version: 'm7-v1.0',
+      verdict: fs === 'price_news' ? { all: 'no_clear_difference' } : null, window: { months: 12 }, eventStudy: { no_news: {} }, source: 'gdelt', sectorRecord: { sameDay: { cases: 40 } }, trainedAt, version: 'm7-v1.0',
     })),
   ]);
   const reg = await request(app).post('/api/auth/register').send({ name: 'Phase Five', email: 'p5@example.com', password: 'secret123' });
@@ -156,6 +156,8 @@ describe('Module 7: news impact', () => {
     expect(t.target).toBe('abnormal_return');
     expect(t.families[0]).toMatchObject({ family: 'linear', price: { all: { rmse: 0.02 } }, verdict: { all: 'no_clear_difference' } });
     expect(res.body.data.window.months).toBe(12);
+    expect(res.body.data.sectorRecord.sameDay.cases).toBe(40);
+    expect(res.body.data.source).toEqual({ name: 'The GDELT Project', url: 'https://www.gdeltproject.org/' });
   });
 });
 

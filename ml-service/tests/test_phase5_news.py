@@ -146,6 +146,14 @@ def test_walk_forward_never_trains_on_the_test_month():
     prices, dates = _prices(n=200)
     p = impact.build_panel(prices, pd.DataFrame(columns=["symbol", "date", "newsCount", "newsMean", "newsShareNeg", "newsSharePos"]), dates[60])
     out = impact.walk_forward(p, "abnormal_return", "linear", impact.PRICE_FEATURES)
+    # spy: nothing the model is fitted on may have an outcome inside (or after) the month it predicts
+    fits, real = [], impact.make_model
+    import unittest.mock as um
+    with um.patch.object(impact, "losses", wraps=impact.losses) as scored, um.patch.object(impact, "make_model", side_effect=lambda *a: fits.append(a) or real(*a)):
+        again = impact.walk_forward(p, "abnormal_return", "linear", impact.PRICE_FEATURES)
+    assert (again["pred"] == out["pred"]).all() and (again["naive"] == 0).all()
+    n_test = out["date"].dt.to_period("M").nunique()
+    assert len(fits) == n_test * (len(impact.GRID["linear"]["regression"]) + 1) and scored.call_count == n_test * len(impact.GRID["linear"]["regression"])
     first_test = out["date"].min()
     months = sorted(p["date"].dt.to_period("M").unique())
     assert pd.Timestamp(first_test).to_period("M") == months[impact.MIN_TRAIN_MONTHS]

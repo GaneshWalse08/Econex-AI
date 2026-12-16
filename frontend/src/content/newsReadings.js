@@ -86,6 +86,48 @@ export function recordReading(r) {
   return `news mood and price pointed the same way in ${r.same} of ${r.cases} cases (${Math.round((100 * r.same) / r.cases)}%). 50% would be a coin toss.`;
 }
 
+/** Past test of mood against price. The match rate is compared with what unrelated news and prices would give, not with a flat 50%. */
+export function pastReading(r) {
+  if (r?.same == null) return `not enough data (${r?.cases ?? 0} of ${r?.needed ?? 30} clear cases).`;
+  const [lo, hi] = r.ci95;
+  const pct = (v) => `${formatNumber(100 * v, 0)}%`;
+  const verdict = lo > r.byChance ? 'That is more than luck explains.' : hi < r.byChance ? 'That is less than luck would give.' : 'That is no better than luck.';
+  return `news mood and price pointed the same way in ${formatNumber(r.same, 0)} of ${formatNumber(r.cases, 0)} cases (${pct(r.same / r.cases)}). By pure luck it would be about ${pct(r.byChance)}. ${verdict}`;
+}
+
+/** Strength of the link between mood and move, in words. A range that includes 0 means no clear link. */
+export function linkReading(c) {
+  if (!c) return 'Too few cases to measure the link.';
+  const [lo, hi] = c.ci95;
+  const num = (v) => `${v < 0 ? '−' : ''}${formatNumber(Math.abs(v), 2)}`;
+  const size = Math.abs(c.rho) < 0.1 ? 'very weak' : Math.abs(c.rho) < 0.3 ? 'weak' : Math.abs(c.rho) < 0.5 ? 'moderate' : 'strong';
+  const words = lo <= 0 && hi >= 0 ? 'no clear link' : `a ${size} link${c.rho < 0 ? ', in opposite directions' : ''}`;
+  return `Link strength ${num(c.rho)} on a scale from −1 to 1 (likely between ${num(lo)} and ${num(hi)}): ${words}.`;
+}
+
+/** Two separate questions: does news improve the forecast, and is the forecast any better than a simple guess? */
+export function forecastReading(targets) {
+  const v = targets.flatMap((t) => t.families.map((f) => ({ target: t.target, label: t.label, all: f.verdict?.all, naive: f.verdict?.vsNaive, price: f.price?.all?.rmse, news: f.price_news?.all?.rmse }))).filter((x) => x.all);
+  const of = (k) => v.filter((x) => x.all === k).length;
+  if (!v.length) return 'The forecast test has not been run yet.';
+  let s = `Computer models tried to predict the next day with and without the news, in ${v.length} different ways. `;
+  if (!of('news_helps')) s += 'Adding the news did not clearly improve any of them.';
+  else s += `Adding the news clearly improved ${of('news_helps')} of them (${[...new Set(v.filter((x) => x.all === 'news_helps').map((x) => x.label.toLowerCase()))].join('; ')}).`;
+  const cut = v.filter((x) => x.all === 'news_helps' && x.price > 0 && x.news > 0).map((x) => 100 * (1 - x.news / x.price));
+  if (cut.length && Math.max(...cut) < 1) s += ` The gain is tiny: the typical error fell by ${Math.max(...cut) < 0.1 ? 'less than 0.1' : `about ${formatNumber(Math.max(...cut), 1)}`}%.`;
+  if (of('news_hurts')) s += ` It made ${of('news_hurts')} clearly worse.`;
+  const judged = v.filter((x) => x.naive);
+  if (judged.length) {
+    const beat = judged.filter((x) => x.naive === 'beats_naive');
+    s += beat.length ? ` ${beat.length} of ${judged.length} forecasts with news clearly beat a simple guess (${[...new Set(beat.map((x) => x.label.toLowerCase()))].join('; ')}).` : ' None of the forecasts with news clearly beat a simple guess.';
+  }
+  const updown = v.filter((x) => x.target === 'direction');
+  if (updown.length && updown.every((x) => x.all !== 'news_helps' && x.naive && x.naive !== 'beats_naive')) s += ' News did not help to tell whether a share would go up or down.';
+  return s;
+}
+
+export const FORECAST_VERDICT = { news_helps: 'Better with news', news_hurts: 'Worse with news', no_clear_difference: 'No clear difference', not_enough_data: 'Too little data' };
+
 /** What the last collection run managed, without hiding an incomplete one. */
 export function collectionReading(run) {
   if (!run) return 'No live collection has run yet.';

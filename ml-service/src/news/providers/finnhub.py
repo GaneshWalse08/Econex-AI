@@ -35,11 +35,17 @@ def _clean(s) -> str | None:
     return s or None
 
 
+def _headline(r: dict) -> str | None:
+    """Some headlines end with the source ("… - Reuters"), which is shown separately."""
+    t, src = _clean(r.get("headline")), _clean(r.get("source"))
+    return re.sub(rf"\s+[-|–]\s+{re.escape(src)}$", "", t, flags=re.I) if t and src else t
+
+
 def parse(rows: list[dict], category: str) -> tuple[Page, int]:
     """Reply → articles and the highest article id. Items without a headline, link or valid time are dropped, never repaired."""
     out, skipped, top, limit = [], 0, 0, datetime.now(timezone.utc) + timedelta(minutes=15)
     for r in rows:
-        title, url, ts, rid = _clean(r.get("headline")), str(r.get("url") or ""), r.get("datetime"), r.get("id")
+        title, url, ts, rid = _headline(r), str(r.get("url") or ""), r.get("datetime"), r.get("id")
         top = max(top, rid if isinstance(rid, int) else 0)
         at = datetime.fromtimestamp(ts, timezone.utc) if isinstance(ts, (int, float)) and ts > 0 else None
         if not title or not url.startswith(("http://", "https://")) or at is None or at > limit:
