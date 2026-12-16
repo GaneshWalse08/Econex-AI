@@ -30,7 +30,9 @@ ECONEX AI has 10 modules: (1) market dashboard, (2) stock intelligence, (3) ESG 
 | 1–3 gap closure (10-module spec) | ✅ Done: module-based navigation, watchlists, benchmark comparison, momentum, ESG weighting comparison (configured / equal / PCA), ESG trends, company comparison, sector view ([report](docs/phase-reports/PHASE-1-3-completion.md), [module alignment](docs/blueprint/13-ten-module-alignment.md), [data-source licensing](docs/datasets/data-source-evaluation.md)) |
 | 4 ESG prediction + greenwashing (M4, M5) | ✅ Done: LR / RF / XGBoost vs two baselines (only energy is predictable; ESG scores are not, and the page says so), claim detection (TF-IDF LR / SVM vs DistilBERT), evidence search (BM25 vs Sentence-Transformers) over 114 BRSR reports ([report](docs/phase-reports/PHASE-4-esg-prediction-greenwashing.md)) |
 | Automated external data | ✅ Done: one command downloads, validates, maps, versions (DVC), tracks (MLflow) and stores 7 open datasets; 2 blocked sources reported ([report](docs/datasets/D6-automated-dataset-pipeline.md), [data dictionary](docs/datasets/D6-data-dictionary.md)) |
-| 5–10 | Planned: Modules 6–10, MLOps, deployment. See [module alignment](docs/blueprint/13-ten-module-alignment.md) |
+| 5 News sentiment + impact (M6, M7) | 🟡 Built, not complete: FinBERT reads live Indian headlines (macro-F1 0.874) through Marketaux's free plan; the impact test waits for 3+ months of news ([report](docs/phase-reports/PHASE-5-news-sentiment-impact.md), [datasheet](docs/datasets/D11-live-news.md)) |
+| 6 Investor profile + recommendations (M8) | ✅ Done: risk level from visible points; rule-based vs content-based vs hybrid lists with reasons and warnings; no reliable evidence that they beat the market, and the page says so ([report](docs/phase-reports/PHASE-6-recommendations.md)) |
+| 7–10 | Planned: Modules 9–10, MLOps, deployment. See [module alignment](docs/blueprint/13-ten-module-alignment.md) |
 
 ## Quick start (local, without Docker)
 

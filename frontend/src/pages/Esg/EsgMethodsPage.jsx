@@ -3,6 +3,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/feedback/
 import PageIntro from '../../components/help/PageIntro.jsx';
 import Term from '../../components/help/Term.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
+import CollapsibleCard from '../../components/ui/CollapsibleCard.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { esgService } from '../../services/esg.service.js';
 import { formatNumber } from '../../utils/format.js';
@@ -87,8 +88,7 @@ export default function EsgMethodsPage() {
             </div>
           </Card>
 
-          <Card>
-            <CardHeader title="Weight of each item" subtitle="Configured weights vs weights found by PCA (each column adds up to 100%)" explain="esgPca" />
+          <CollapsibleCard title="Weight of each item" subtitle="Configured weights vs weights found by PCA (each column adds up to 100%)" explain="esgPca">
             {pcaRows.length === 0 ? <p className="text-sm text-slate-400">{pca.note ?? 'PCA could not be computed.'}</p> : (
               <>
                 <div className="-mx-5 overflow-x-auto">
@@ -127,7 +127,7 @@ export default function EsgMethodsPage() {
                 </details>
               </>
             )}
-          </Card>
+          </CollapsibleCard>
 
           <Card>
             <CardHeader title="Which method ECONEX uses, and why" />

@@ -1,8 +1,9 @@
 """Validated settings loaded from environment variables (or a local .env file)."""
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +24,12 @@ class Settings(BaseSettings):
     universe_path: Path = Field(default=SERVICE_ROOT / "config" / "universe.json", alias="UNIVERSE_PATH")
     history_period: str = Field(default="10y", alias="MARKET_HISTORY_PERIOD")
     quote_workers: int = Field(default=8, alias="MARKET_QUOTE_WORKERS", ge=1, le=32)
+
+    # Phase 5: live news. The provider can be changed without touching the pipeline (src/news/providers).
+    news_provider: Literal["marketaux", "gdelt"] = Field(default="marketaux", alias="NEWS_PROVIDER")
+    marketaux_api_token: SecretStr | None = Field(default=None, alias="MARKETAUX_API_TOKEN")
+    marketaux_daily_limit: int = Field(default=25, alias="MARKETAUX_DAILY_LIMIT", ge=1)  # free plan
+    finnhub_api_key: SecretStr | None = Field(default=None, alias="FINNHUB_API_KEY")  # world business news (src/news/world.py)
 
 
 @lru_cache

@@ -14,6 +14,24 @@
  */
 
 export const PAGE_INTROS = {
+  investorProfile: {
+    summary: 'A few questions about your goal, your money and your comfort with ups and downs. ECONEX uses your answers to suggest companies to look into.',
+    steps: [
+      'Open each step and choose an answer from every dropdown. The last step is optional.',
+      'Press “Save my profile” to see your risk level. “Why this level?” shows how it was worked out.',
+      'Then open Recommendations to see companies that match.',
+    ],
+    careful: 'Answer for your real situation, not the one you hope for. Your answers are saved in your ECONEX account, and you can delete them on this page.',
+  },
+  recommendations: {
+    summary: 'Companies that match your investor profile, why each one fits, and what to check first.',
+    steps: [
+      'Click a company to open its full page. Press the star to save it to your watchlist.',
+      'Open “Why it fits” under a company to see the reasons and what to check first.',
+      'Everything else is optional: your limits, other ways of choosing, and how the methods were tested.',
+    ],
+    careful: 'A match means the company fits your answers. It does not predict the price, and nobody can promise a return.',
+  },
   watchlist: {
     summary: 'Your own short list of companies you want to keep an eye on, with their latest price in one place.',
     steps: [
@@ -68,6 +86,24 @@ export const PAGE_INTROS = {
       '“How the models were tested” shows which model was chosen for each job and how well it scored on data it never saw.',
     ],
     careful: 'A flagged claim is a reason to read more closely, not proof that a company is greenwashing. Models make mistakes, and a company may explain a change elsewhere in its report.',
+  },
+  news: {
+    summary: 'All the Indian and world business news ECONEX collects each day. An AI model reads each headline as good, bad or neutral for every business type (sector) it touches.',
+    steps: [
+      '“All news” lists every article, with a short summary when the source gives one. Filter by sector, mood, region or day, or search for a word.',
+      'Click a sector name under an article to see all news for that sector.',
+      'Further down: news about the companies ECONEX scores, a box to test your own headline, and how well the AI model did in tests.',
+    ],
+    careful: 'Good news does not mean prices will rise: the price may already include it. The model reads headlines only, not the whole article, and it can be wrong.',
+  },
+  newsImpact: {
+    summary: 'Which business types (sectors) are in the news, whether that news is good or bad, and what their shares really did on the same days.',
+    steps: [
+      'Choose a period: the latest day, 5 or 20 trading days.',
+      'Each sector shows how many headlines were good, neutral or bad, next to how its shares moved.',
+      'Open a sector to read its headlines, see each day, and learn what usually moves it.',
+    ],
+    careful: 'News and prices moving together does not prove one caused the other. Often a headline only describes a move that has already happened.',
   },
   dashboard: {
     summary: 'This page tells you, in one screen, how the Indian share market did on its last trading day.',
@@ -589,6 +625,158 @@ export const EXPLAINERS = {
     ],
     careful: 'The greenwashing model learned from news-style claims labelled by researchers. On report sentences it is a weak signal, which is why it never decides anything on its own.',
   },
+  newsLive: {
+    what: 'Whether the news on this page is current, when headlines last arrived, and whether anything had to be left out.',
+    how: [
+      'ECONEX asks its news service for new Indian market headlines every 2 hours from 7 am to 9 pm. If a run cannot fetch everything, the next one continues where it stopped.',
+      'ECONEX checks itself which company each article is about. It does not trust the news service’s company labels, because they are often wrong.',
+    ],
+    example: 'In testing, the service labelled a GST guide as Infosys news. ECONEX did not link it, because the article text it received never names Infosys.',
+    careful: 'No headline for a company does not mean nothing happened. It may only mean ECONEX did not find it.',
+  },
+  profileGoal: {
+    what: 'Your goal decides which strengths count most when companies are ranked.',
+    example: 'For regular income, dividends count most. For growth, rising sales and profit count most.',
+  },
+  profileCapacity: {
+    what: 'How much loss your situation could absorb. Time and savings help, because you would not be forced to sell after a fall.',
+    example: 'Someone who needs the money for college fees next year can take less risk than someone saving for 15 years.',
+  },
+  profileWillingness: {
+    what: 'How you feel about losses. If a fall would make you sell in panic, a calmer choice suits you better.',
+    example: 'A 20% fall turns ₹10,000 into ₹8,000. Getting back to ₹10,000 then needs a 25% rise.',
+  },
+  profileEsg: {
+    what: 'How much ESG counts: how a company treats the environment and people, and how well it is run.',
+    how: [
+      '“Very important” gives ESG 40% of the weight, “Quite important” 25% and “A little” 10%. Choosing preferred business types lowers these slightly.',
+      'A minimum ESG score removes every company below it, and every company without a score.',
+    ],
+    careful: 'ECONEX has ESG scores for 115 of its 146 companies.',
+  },
+  profileSectors: {
+    what: 'The amount leaves out companies whose single share costs more than you want to invest. Business types you avoid never appear in the Hybrid and Rules lists.',
+    example: 'With ₹5,000 you cannot buy one share that costs ₹9,000.',
+    careful: 'Preferring only one business type puts all your eggs in one basket.',
+  },
+  riskLevel: {
+    what: 'Cautious, Balanced or Adventurous. It decides how bumpy a share’s price may be.',
+    how: [
+      'ECONEX adds fixed points for your answers: one score for the risk you can take and one for the risk you want.',
+      'The lower score counts: 65 or more is Adventurous, 35 to 64 is Balanced, below 35 is Cautious.',
+      'If you need the money within 3 years, the level is always Cautious.',
+    ],
+    careful: 'This is a simple points system made for ECONEX, not a professional assessment.',
+  },
+  recoLimits: {
+    what: 'Companies that break one of your limits are left out before anything is ranked.',
+    example: 'If you avoid Banking, all banks are left out, however good their scores are.',
+    how: [
+      'Each company is counted once, at the first limit it breaks.',
+      'Cautious keeps the calmest 40% of shares, Balanced the calmest 75%, Adventurous all of them.',
+    ],
+  },
+  recoList: {
+    what: 'The best matches for your answers, at most 10. “Match” shows how well a company fits them. It is not the chance of making money.',
+    example: 'Match 90 in Hybrid means the company ranks near the top of those that passed your limits.',
+    how: [
+      '“Why it fits” names things you care about where the company is in the top third of the scale.',
+      '“Check first” names its weak points and anything ECONEX does not know.',
+    ],
+    careful: 'Do your own research before investing. Recent news is shown for information and does not change the order.',
+  },
+  recoTests: {
+    what: 'Two tests. The first checks whether the lists follow the answers. The second checks what would have happened in the past.',
+    how: [
+      '“Breaks a limit” should be 0%. Similarity alone does not check limits, so it is not the main list.',
+      '“Fit” uses the same weights as the methods. It shows that they do what they say, not that they pick winners.',
+      'In the second test, a range that includes 0% means the difference could be luck.',
+    ],
+    careful: 'The investors in the first test are made up. No real people have tested the lists yet.',
+  },
+  newsCoverage: {
+    what: 'How many of the companies ECONEX scores had news, how much of the news feed ECONEX received, and how many requests it has left today.',
+    how: [
+      'Every article is checked against every company, so one shared Indian news feed covers them all.',
+      'Each company is counted once: news about it, only mentioned, or no relevant news.',
+      'Requests are questions ECONEX may ask its news service. The free plan allows 25 a day, with up to 3 articles per answer. Failed attempts count too.',
+    ],
+    example: 'The news service listed 80 articles and ECONEX received 60: feed coverage is 75%.',
+    careful: 'Feed coverage compares ECONEX with its news service, not with all news in India. 100% can still miss stories the service never listed.',
+  },
+  newsCheck: {
+    what: 'Type or paste a news headline. The chosen model says whether it is good, bad or neutral news, and how sure it is. A simple word-list rule (VADER) reads it too, for comparison.',
+    example: '“Infosys profit rises 12%, beats estimates” → positive. “TCS beats estimates; Infosys lags” can be positive for TCS but negative for Infosys: name the company to ask about.',
+    careful: 'The model learned from Indian business headlines. It reads one headline at a time, not the full story, and can misread sarcasm or unusual wording.',
+  },
+  newsMix: {
+    what: 'How many headlines from the last 7 days were read as positive, neutral or negative news.',
+    example: '120 headlines: 45 positive, 60 neutral, 15 negative. Most news was routine, and good news outnumbered bad 3 to 1.',
+    careful: 'More headlines about a company is not good or bad in itself. Big companies are simply written about more.',
+  },
+  newsCompanies: {
+    what: 'The companies with the most headlines in the last 30 days, with how many were positive and negative and the average mood.',
+    how: [
+      'Mood score: each headline gets a score from −1 (surely bad news) to +1 (surely good news); this is the average.',
+      'Click a company to see its own headlines and its day-by-day mood.',
+    ],
+    careful: 'The average hides detail: one very bad headline can matter more than five mildly good ones.',
+  },
+  newsCompany: {
+    what: 'This company’s headlines and how the mood of its news changed day by day.',
+    how: [
+      'Each bar is one trading day: up (green) = good news on average, down (red) = bad news on average. Days without bars had no headlines.',
+      'News after the market closes at 3:30 pm counts for the next trading day, because that is when the price can react.',
+    ],
+    careful: 'A day with one headline can swing the bar a lot. Hover a bar to see how many headlines it is based on.',
+  },
+  newsLatest: {
+    what: 'The newest headlines about companies ECONEX follows, newest first, each with the model’s reading, the reason it was linked, and a link to the original article.',
+    how: [
+      '“About the company”: the headline names it. Only these are read by the AI model and counted in the mood.',
+      '“Only mentioned”: the company is just one name in a list, a market round-up or the article’s text. Shown for context, never counted.',
+    ],
+    careful: 'A news service finds the articles; it does not catch every one, and the free plan limits how many ECONEX can fetch each day. Articles marked “Historical” were published long before they were collected.',
+  },
+  newsModels: {
+    what: 'Four ways of reading headlines, tested on Indian headlines they never saw: a word-list rule (VADER), a word-counting model (logistic regression), FinBERT as published, and FinBERT trained further on Indian headlines.',
+    example: 'Macro-F1 0.80 means the model got good, bad and neutral news mostly right, each counted equally. A model that called everything “neutral” would score about 0.2.',
+    how: [
+      'Indian headlines (SEntFiN): the main test, 15% of the headlines held back from training.',
+      'Tweets and Financial PhraseBank: news written in a different style, to see if a model still works outside what it learned.',
+      'The chosen model was picked on a separate check set before the test results were looked at.',
+    ],
+    careful: 'FinBERT was first trained on Financial PhraseBank, so its PhraseBank score is not a fair outside test.',
+  },
+  newsFeed: {
+    what: 'Every article ECONEX collected: Indian business news from Marketaux and world business news from Finnhub.',
+    how: [
+      'An article gets a sector when its headline names a company or a word from that sector, such as “bank stocks” or “crude oil”. No match means no sector.',
+      'The AI model reads a headline once for each sector, because the same news can be good for one and bad for another.',
+      'News about the whole economy, such as inflation or interest rates, is filed under “Whole market”.',
+    ],
+    example: '“Banks rally while steel slumps” should count as good news for Banking and bad news for Metals & Mining.',
+    careful: 'Free news sources do not deliver everything that was published. World news is collected every hour and Indian news every 2 hours from 7 am to 9 pm, but only while ECONEX is running.',
+  },
+  sectorImpact: {
+    what: 'For each sector: how many headlines it had, whether they were good or bad news, and how its shares moved on the same trading days.',
+    how: [
+      'News after the market closes at 3:30 pm counts for the next trading day.',
+      'A mood is shown only with at least 3 headlines. Whether prices moved the same way is judged only on days that have closed.',
+      'Sector move: the plain average of the companies ECONEX follows in that sector. “vs NIFTY 50” is that minus the whole market’s move.',
+    ],
+    example: 'Banking +1.50% while the NIFTY 50 rose 1.00%: banks did 0.50% better than the market. ₹10,000 in bank shares gained about ₹150.',
+    careful: 'The average uses the companies ECONEX follows, not every company in the sector. World news may matter little for Indian shares.',
+  },
+  sectorRecord: {
+    what: 'How often a clearly good or bad news mood pointed the same way as the sector’s move compared with the NIFTY 50.',
+    how: [
+      'Counts only days with at least 3 headlines, a clear mood and a move of at least 0.25%.',
+      'No percentage is shown before there are 30 such cases.',
+    ],
+    example: '18 of 30 cases = 60%. With so few cases, that could still be luck.',
+    careful: 'Only “next day” says anything about looking ahead. A high same-day number may just mean that headlines describe what prices already did.',
+  },
   about: {
     what: 'What this company does, in its own words (from the data provider).',
   },
@@ -623,7 +811,7 @@ export const EXPLAINERS = {
   },
   learningMode: {
     what: 'Beginner explanations add simple help boxes like this one under every section.',
-    how: ['Turn them off when you feel comfortable. You can still open any explanation with its “What’s this?” link.'],
+    how: ['Turn them off when you feel comfortable. With the switch off, all help boxes and page guides disappear. Underlined words still show their meaning when you tap or hover them.'],
   },
 };
 
@@ -637,8 +825,8 @@ export const MODULE_ABOUT = {
   '/esg/compare': 'Put 2 to 4 companies side by side on ESG.',
   '/esg/methods': 'Shows how the ESG ranking changes with three ways of weighting the items: configured, equal and data-driven (PCA).',
   '/esg/prediction': 'Tests whether a company’s ESG figures can be estimated from its financial data, using three models (linear regression, random forest, XGBoost) compared fairly against simple rules. Estimates are shown only where a model clearly works, always with a likely range; never a guarantee.',
-  '/news/impact': 'Tests whether adding news to price data helps explain what a share does next, by comparing a “price only” model with a “price + news” model on data they never saw. If news does not help, the page says so.',
-  '/news': 'Reads financial news and tells you if the news about a company is mostly positive, negative or neutral. Good news does not guarantee a price rise.',
+  '/news/impact': 'Shows, for each business type (sector), whether its news was good or bad and how its shares moved on the same days. It does not prove that the news caused the move.',
+  '/news': 'All the Indian and world business news collected each day, each article marked as good, bad or neutral for the business types it touches.',
   '/models': 'Shows how accurate each AI model really was when tested on data it had never seen.',
   '/recommendations': 'Suggests companies that match your goals, your comfort with risk and your ESG preferences, and explains why. Suggestions only: ECONEX never buys or sells for you.',
   '/portfolios/new': 'Helps you build a portfolio: a mix of several shares that balances growth, risk and sustainability.',

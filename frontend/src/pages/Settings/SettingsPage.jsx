@@ -19,7 +19,7 @@ export default function SettingsPage() {
         <CardHeader title="Learning mode" subtitle="Plain-language help on every page" explain="learningMode" action={<BeginnerToggle />} />
       </Card>
       <Card>
-        <CardHeader title="Account" subtitle="Investor preferences and consent controls arrive with the profiling module (Phase 6)" explain="account" />
+        <CardHeader title="Account" subtitle="Your goals and risk answers are on the Investor Profile page" explain="account" />
         <dl className="divide-y divide-white/5 text-sm">
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between py-2.5">

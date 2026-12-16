@@ -7,6 +7,7 @@ import PageIntro from '../../components/help/PageIntro.jsx';
 import Term from '../../components/help/Term.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
+import CollapsibleCard from '../../components/ui/CollapsibleCard.jsx';
 import { coverageReading } from '../../content/readings.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { esgService } from '../../services/esg.service.js';
@@ -35,8 +36,7 @@ export default function ReliabilityPage() {
     <div className="space-y-6">
       <PageIntro page="esgReliability" title="ESG data reliability" />
 
-      <Card>
-        <CardHeader title="What each check means" explain="reliabilityTable" reading={coverageReading(d?.coverage)} />
+      <CollapsibleCard title="What each check means" explain="reliabilityTable" reading={coverageReading(d?.coverage)}>
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {CHECKS.map(([k, label, plain, term]) => (
             <div key={k} className="rounded-lg bg-ink-900/60 px-3 py-2">
@@ -45,7 +45,7 @@ export default function ReliabilityPage() {
             </div>
           ))}
         </dl>
-      </Card>
+      </CollapsibleCard>
 
       <Card>
         <CardHeader title="Companies, least reliable data first" />

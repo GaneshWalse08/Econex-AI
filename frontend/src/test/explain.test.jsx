@@ -11,6 +11,7 @@ import {
   performanceReading, quoteReading, rangeReading, riskReading, rsiReading, sectorIndicesReading, sectorReading, smaReading,
   smaSummary, tenThousand, trendReading, vixReading,
 } from '../content/readings.js';
+import CollapsibleCard from '../components/ui/CollapsibleCard.jsx';
 import { setBeginnerMode } from '../hooks/useBeginnerMode.js';
 import { navGroups } from '../routes/navigation.js';
 
@@ -106,19 +107,35 @@ describe('content coverage', () => {
 });
 
 describe('Explain / PageIntro / Term', () => {
-  test('beginner mode shows the explanation open; turning it off collapses it behind “What’s this?”', async () => {
+  test('the beginner switch shows or completely hides the help boxes and the page guide', async () => {
     render(<><PageIntro page="marketOverview" title="Market overview" /><Explain id="breadth" reading="85 of 146 stocks rose." /></>);
     expect(screen.getByText(EXPLAINERS.breadth.what)).toBeVisible();
     expect(screen.getByText('85 of 146 stocks rose.')).toBeInTheDocument();
-    expect(screen.getByText('How to use this page').closest('details')).toHaveAttribute('open');
+    expect(screen.getByText('How to use this page')).toBeInTheDocument();
+    expect(screen.getByText(PAGE_INTROS.marketOverview.summary)).toBeInTheDocument();
 
     const toggle = screen.getByRole('switch', { name: /beginner explanations/i });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     expect(localStorage.getItem('econex:beginner-mode')).toBe('off');
-    expect(screen.getByText('What’s this?')).toBeInTheDocument();
-    expect(screen.getByText('How to use this page').closest('details')).not.toHaveAttribute('open');
+    for (const t of [EXPLAINERS.breadth.what, 'What’s this?', 'How to use this page', PAGE_INTROS.marketOverview.summary]) expect(screen.queryByText(t)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Market overview' })).toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(screen.getByText('How to use this page')).toBeInTheDocument();
+  });
+
+  test('a collapsible card loads its content only when opened', async () => {
+    const Inner = vi.fn(() => <p>table</p>);
+    render(<CollapsibleCard title="How it was tested" explain="breadth" reading="Conclusion."><Inner /></CollapsibleCard>);
+    const button = screen.getByRole('button', { name: 'How it was tested' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(Inner).not.toHaveBeenCalled();
+    await userEvent.click(button);
+    expect(screen.getByText('table')).toBeVisible();
+    expect(screen.getByText('Conclusion.')).toBeVisible();
+    await userEvent.click(button);
+    expect(screen.queryByText('table')).not.toBeInTheDocument();
   });
 
   test('a term exposes its plain definition as the accessible description', () => {

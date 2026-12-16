@@ -41,22 +41,17 @@ function Body({ entry, reading }) {
 }
 
 /**
- * Plain-language explanation under a card title. Beginner mode ON → shown open;
- * OFF → collapsed behind a small “What’s this?” link, so it is never more than one click away.
- * `spacing` = outer margin classes (default mb-4). `reading` is an optional sentence describing the CURRENT numbers (see content/readings.js).
+ * Plain-language explanation under a card title. Shown only while the beginner switch is ON; OFF shows nothing at all.
+ * `spacing` = outer margin classes (default mb-4). `reading` is an optional sentence describing the CURRENT numbers (see
+ * content/readings.js); anything the user must know with help switched off belongs on the card itself, not here.
  */
 export default function Explain({ id, reading, spacing = 'mb-4', className }) {
   const [beginner] = useBeginnerMode();
   const entry = EXPLAINERS[id];
-  if (!entry) return null;
-  const box = 'rounded-lg border border-sky-400/15 bg-sky-400/[0.05] px-3 py-2.5 text-xs leading-relaxed text-slate-300';
-  if (beginner) {
-    return <div className={cn(spacing, box, className)} data-testid={`explain-${id}`}><Body entry={entry} reading={reading} /></div>;
-  }
+  if (!entry || !beginner) return null;
   return (
-    <details className={cn(spacing === 'mb-4' ? 'mb-3' : spacing, 'text-xs', className)} data-testid={`explain-${id}`}>
-      <summary className="cursor-pointer select-none text-sky-300 hover:text-sky-200">What’s this?</summary>
-      <div className={cn('mt-2', box)}><Body entry={entry} reading={reading} /></div>
-    </details>
+    <div className={cn(spacing, 'rounded-lg border border-sky-400/15 bg-sky-400/[0.05] px-3 py-2.5 text-xs leading-relaxed text-slate-300', className)} data-testid={`explain-${id}`}>
+      <Body entry={entry} reading={reading} />
+    </div>
   );
 }

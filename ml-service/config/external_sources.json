@@ -129,6 +129,52 @@
       "redistribution": "allowed with attribution",
       "role": "not used (blocked); the downloader and safe tar extractor stay ready if KIT opens the path",
       "access": "Blocked for automation: radar.kit.edu/robots.txt disallows /radar-backend/, the only download path (the DOI 10.35097/kksgzxd5yw37tp4u and the KIT library record both point to it). No mirror on GitHub, Hugging Face or Zenodo was found. Alternatives used: EmeraldData (greenwashing labels), Green Claims and ClimateBERT (claim detection)."
+    },
+    {
+      "id": "sentfin",
+      "category": "news_sentiment",
+      "title": "SEntFiN 1.0: entity-level sentiment of 10,753 Indian financial news headlines (Economic Times)",
+      "kind": "github",
+      "repo": "pyRis/SEntFiN",
+      "branch": "main",
+      "files": [
+        "LICENSE",
+        "README.md",
+        "SEntFiN.csv",
+        "entity_list_comprehensive.csv"
+      ],
+      "homepage": "https://github.com/pyRis/SEntFiN",
+      "licence": "MIT",
+      "licenceUrl": "https://opensource.org/licenses/MIT",
+      "redistribution": "allowed with the licence notice",
+      "role": "Module 6 training, validation and test labels (Indian headlines). Paper: Sinha et al., JASIST 2022, doi:10.1002/asi.24634"
+    },
+    {
+      "id": "twitter_fin_news_sentiment",
+      "category": "news_sentiment",
+      "title": "Twitter Financial News Sentiment (zeroshot) on Hugging Face",
+      "kind": "huggingface",
+      "repo": "zeroshot/twitter-financial-news-sentiment",
+      "homepage": "https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment",
+      "licence": "MIT",
+      "redistribution": "allowed with the licence notice",
+      "role": "Module 6 out-of-domain test only (finance tweets; labels 0 bearish, 1 bullish, 2 neutral)"
+    },
+    {
+      "id": "financial_phrasebank",
+      "category": "news_sentiment",
+      "title": "Financial PhraseBank v1.0 (Malo et al., 2014) on Hugging Face",
+      "kind": "huggingface",
+      "repo": "takala/financial_phrasebank",
+      "files": [
+        "data/FinancialPhraseBank-v1.0.zip",
+        "README.md"
+      ],
+      "homepage": "https://huggingface.co/datasets/takala/financial_phrasebank",
+      "licence": "CC BY-NC-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "redistribution": "non-commercial, share-alike",
+      "role": "Module 6 out-of-domain test only (sentences all annotators agreed on). Non-commercial: research use in this project only"
     }
   ]
 }

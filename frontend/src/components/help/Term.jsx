@@ -24,7 +24,7 @@ export default function Term({ k, children, align = 'left', className, focusable
           aria-describedby still reads it as the term's description. */}
       <span role="tooltip" id={id} aria-hidden="true"
         className={cn(
-          'pointer-events-none invisible absolute top-full z-30 mt-1.5 w-64 rounded-lg border border-white/10 bg-ink-950 px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-slate-300 opacity-0 shadow-xl transition-opacity',
+          'pointer-events-none invisible absolute top-full z-30 mt-1.5 w-64 max-sm:fixed max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-4 max-sm:w-auto rounded-lg border border-white/10 bg-ink-950 px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-slate-300 opacity-0 shadow-xl transition-opacity',
           'group-hover/term:visible group-hover/term:opacity-100 group-focus-within/term:visible group-focus-within/term:opacity-100',
           align === 'right' ? 'right-0' : 'left-0',
         )}>

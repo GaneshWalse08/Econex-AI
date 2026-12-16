@@ -154,7 +154,7 @@ export default function EsgCompanyCard({ symbol }) {
           {reported?.raw && (
             <details className="rounded-lg border border-white/5 bg-ink-900/40 px-3 py-2">
               <summary className="cursor-pointer text-xs font-medium text-slate-300">The reported numbers and where each one came from</summary>
-              <table className="mt-2 w-full text-xs">
+              <div className="mt-2 overflow-x-auto"><table className="w-full text-xs">
                 <thead><tr className="text-left text-[11px] uppercase text-slate-500"><th className="py-1 font-medium">Item</th><th className="py-1 text-right font-medium">Value</th><th className="py-1 pl-3 font-medium">Source</th></tr></thead>
                 <tbody className="divide-y divide-white/5">
                   {Object.entries(reported.raw).map(([k, v]) => {
@@ -168,14 +168,14 @@ export default function EsgCompanyCard({ symbol }) {
                     );
                   })}
                 </tbody>
-              </table>
+              </table></div>
             </details>
           )}
 
           {history?.length > 1 && (
             <div>
               <p className="mb-1 text-xs font-medium text-slate-300">Year by year</p>
-              <table className="w-full text-xs">
+              <div className="overflow-x-auto"><table className="w-full text-xs">
                 <thead><tr className="text-left text-[11px] uppercase text-slate-500"><th className="py-1 font-medium">Year</th><th className="py-1 text-right font-medium">ESG</th><th className="py-1 text-right font-medium">E</th><th className="py-1 text-right font-medium">S</th><th className="py-1 text-right font-medium">G</th><th className="py-1 text-right font-medium">Reliability</th></tr></thead>
                 <tbody className="divide-y divide-white/5 tabular-nums">
                   {history.map((h) => (
@@ -187,7 +187,7 @@ export default function EsgCompanyCard({ symbol }) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
               <p className="mt-1 text-[11px] text-slate-500">Each year is compared with the companies that reported that same year.</p>
               {history.some((h) => h.basis === 'prior_year_column') && (
                 <p className="mt-1 text-[11px] leading-snug text-slate-500">

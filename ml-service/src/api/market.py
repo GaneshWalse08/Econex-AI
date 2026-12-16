@@ -22,8 +22,8 @@ from src.market.universe import load_universe
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/ml", tags=["market"], dependencies=[Depends(require_internal_key)])
 
-JobName = Literal["history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score"]
-_locks = {name: threading.Lock() for name in ("history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score")}
+JobName = Literal["history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score", "news", "news_world"]
+_locks = {name: threading.Lock() for name in ("history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score", "news", "news_world")}
 _status: dict[str, dict] = {}
 
 
@@ -37,12 +37,38 @@ def _run(job: str, settings: Settings) -> dict:
     if job == "quotes":
         return pipeline.run_quotes(db, uni)[0]
     if job == "eod":
-        return pipeline.run_eod(db, uni)
+        return {**pipeline.run_eod(db, uni), "recommendationFeatures": _refresh_features(db), "newsSectorDays": _refresh_sector_days(db)}
     if job == "fundamentals":
         return fundamentals_pipeline.run_fundamentals(db, uni)
     if job == "esg_score":
         return esg_pipeline.run_score(db, uni)
+    if job == "news":
+        from src.news.pipeline import run_live  # loads the language model: only when needed
+        return run_live(db)
+    if job == "news_world":
+        from src.news.pipeline import run_world
+        return run_world(db)
     return pipeline.run_profiles(db, uni)
+
+
+def _refresh_features(db) -> dict:
+    """Module 8 reads prices through this table. A problem here must not fail the price update itself."""
+    try:
+        from src.reco import features
+        return features.build(db)
+    except Exception as exc:
+        log.exception("recommendation features not refreshed")
+        return {"error": str(exc)[:300]}
+
+
+def _refresh_sector_days(db) -> dict:
+    """The new closing prices complete yesterday's and today's rows of the sector news table."""
+    try:
+        from src.news import sector_impact
+        return sector_impact.build(db)
+    except Exception as exc:
+        log.exception("sector news table not refreshed")
+        return {"error": str(exc)[:300]}
 
 
 class JobResult(BaseModel):

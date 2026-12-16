@@ -19,8 +19,8 @@ export function BeginnerToggle() {
 }
 
 /**
- * Page header: title, one-line purpose (always visible) and a “How to use this page” guide
- * (open by default in beginner mode, collapsed otherwise). `title` is optional for pages whose
+ * Page header: title and, only while the beginner switch is ON, what the page is for and a
+ * “How to use this page” guide. `title` is optional for pages whose
  * <h1> lives elsewhere (e.g. the company name on the stock page).
  */
 export default function PageIntro({ page, title, children }) {
@@ -31,14 +31,13 @@ export default function PageIntro({ page, title, children }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           {title && <h1 className="text-2xl font-semibold text-white">{title}</h1>}
-          {intro && <p className={title ? 'mt-1 text-sm text-slate-400' : 'text-sm text-slate-400'}>{intro.summary}</p>}
+          {intro && beginner && <p className={title ? 'mt-1 text-sm text-slate-400' : 'text-sm text-slate-400'}>{intro.summary}</p>}
           {children}
         </div>
         <BeginnerToggle />
       </div>
-      {intro?.steps?.length > 0 && (
-        // key forces the <details> to re-mount so its default open state follows the toggle
-        <details key={String(beginner)} open={beginner} className="rounded-xl border border-sky-400/15 bg-sky-400/[0.05] px-4 py-3 text-sm">
+      {beginner && intro?.steps?.length > 0 && (
+        <details className="rounded-xl border border-sky-400/15 bg-sky-400/[0.05] px-4 py-3 text-sm">
           <summary className="cursor-pointer select-none text-sm font-medium text-sky-300 hover:text-sky-200">How to use this page</summary>
           <ol className="mt-2 ml-5 list-decimal space-y-1 text-slate-300">
             {intro.steps.map((s) => <li key={s}>{s}</li>)}

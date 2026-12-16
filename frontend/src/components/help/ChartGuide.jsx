@@ -20,16 +20,16 @@ function Section({ title, children }) {
 /**
  * “How to read this chart”: a beginner guide under the price chart that explains every part of it
  * USING THIS COMPANY’S CURRENT NUMBERS (time range, O/H/L/C, each SMA value, Bollinger, colours).
- * Open by default in beginner mode, collapsed otherwise.
+ * Only while the beginner switch is ON; closed until clicked.
  */
 export default function ChartGuide({ rows, range, hasIndicators }) {
   const [beginner] = useBeginnerMode();
   const last = rows?.at(-1);
-  if (!last) return null;
+  if (!last || !beginner) return null;
   const summary = hasIndicators ? smaSummary(last) : null;
 
   return (
-    <details key={String(beginner)} open={beginner} className="mt-4 rounded-xl border border-sky-400/15 bg-sky-400/[0.04] p-4" data-testid="chart-guide">
+    <details className="mt-4 rounded-xl border border-sky-400/15 bg-sky-400/[0.04] p-4" data-testid="chart-guide">
       <summary className="flex cursor-pointer select-none items-center gap-2 text-sm font-medium text-sky-300 hover:text-sky-200">
         <BookOpen className="size-4" aria-hidden /> How to read this chart
       </summary>

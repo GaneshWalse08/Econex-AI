@@ -3,7 +3,7 @@ import Explain from '../help/Explain.jsx';
 
 export function Card({ className, children, ...props }) {
   return (
-    <section className={cn('rounded-2xl border border-white/5 bg-ink-800/80 p-5 shadow-sm', className)} {...props}>
+    <section className={cn('min-w-0 rounded-2xl border border-white/5 bg-ink-800/80 p-5 shadow-sm', className)} {...props}>
       {children}
     </section>
   );

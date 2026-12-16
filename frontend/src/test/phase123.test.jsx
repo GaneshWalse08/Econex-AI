@@ -121,6 +121,7 @@ describe('ESG pages', () => {
     renderWithProviders(<EsgMethodsPage />);
     expect(await screen.findByText('0.97')).toBeInTheDocument();
     expect(screen.getByText('8 of 10')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Weight of each item/ }));
     expect(await screen.findByText('GHG per ₹ crore')).toBeInTheDocument();
     expect(screen.getByText('Configured weights stay in production.')).toBeInTheDocument();
   });

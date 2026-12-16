@@ -10,6 +10,7 @@ import PageIntro from '../../components/help/PageIntro.jsx';
 import Term from '../../components/help/Term.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
+import CollapsibleCard from '../../components/ui/CollapsibleCard.jsx';
 import { coverageReading } from '../../content/readings.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { esgService } from '../../services/esg.service.js';
@@ -99,7 +100,8 @@ export default function EsgRankingsPage() {
       <PageIntro page="esgRankings" title="ESG rankings" />
 
       <Card>
-        <CardHeader title="ESG data coverage" explain="esgCoverage" reading={coverageReading(d?.coverage)} />
+        <CardHeader title="ESG data coverage" explain="esgCoverage" />
+        {d && <p className="text-xs text-slate-300">{coverageReading(d.coverage)}</p>}
         {res.loading && <LoadingState label="Loading ESG rankings…" />}
         {res.error && <ErrorState message={res.error.message} onRetry={res.reload} />}
         {d && d.coverage.withData === 0 && <NoDataYet coverage={d.coverage} />}
@@ -191,10 +193,9 @@ export default function EsgRankingsPage() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader title="How the score is made" subtitle="Every item, which way is better, and how much it counts" explain="esgMethodology" />
+      <CollapsibleCard title="How the score is made" subtitle="Every item, which way is better, and how much it counts" explain="esgMethodology">
         <Methodology />
-      </Card>
+      </CollapsibleCard>
     </div>
   );
 }

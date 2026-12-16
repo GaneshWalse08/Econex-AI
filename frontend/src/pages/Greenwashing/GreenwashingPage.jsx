@@ -6,6 +6,7 @@ import PageIntro from '../../components/help/PageIntro.jsx';
 import Term from '../../components/help/Term.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
+import CollapsibleCard from '../../components/ui/CollapsibleCard.jsx';
 import {
   amount, companyReading, pct, primaryScore, pText, SIGNAL_LABEL, VERDICT,
 } from '../../content/mlReadings.js';
@@ -215,8 +216,7 @@ function CompaniesCard({ companies, onOpen }) {
 
 function ModelsCard({ tasks }) {
   return (
-    <Card>
-      <CardHeader title="How the models were tested" subtitle="Each job, models scored on data they never saw" explain="gwModels" />
+    <CollapsibleCard title="How the models were tested" subtitle="Each job, models scored on data they never saw" explain="gwModels">
       <div className="space-y-5">
         {tasks.map((t) => (
           <section key={t.task} aria-label={t.label}>
@@ -266,7 +266,7 @@ function ModelsCard({ tasks }) {
           </section>
         ))}
       </div>
-    </Card>
+    </CollapsibleCard>
   );
 }
 

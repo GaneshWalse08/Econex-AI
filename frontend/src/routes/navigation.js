@@ -12,7 +12,7 @@ import {
  *   6 recommendations (M8) · 7 portfolio optimizer (M9) · 8 RAG assistant (M10)
  *   9 basic MLOps + testing · 10 deployment + documentation
  */
-export const CURRENT_PHASE = 4;
+export const CURRENT_PHASE = 6;
 
 /**
  * Single source of truth for the sidebar AND the router. `phase` = the roadmap phase that
@@ -46,7 +46,7 @@ export const navGroups = [
   {
     label: 'News · Modules 6–7',
     items: [
-      { path: '/news', label: 'News Sentiment', icon: Newspaper, phase: 5, module: 'M6' },
+      { path: '/news', label: 'News', icon: Newspaper, phase: 5, module: 'M6' },
       { path: '/news/impact', label: 'News Impact', icon: Zap, phase: 5, module: 'M7' },
     ],
   },

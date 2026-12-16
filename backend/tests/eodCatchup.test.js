@@ -37,14 +37,15 @@ describe('EOD catch-up', () => {
   afterEach(() => ingest.mockRestore());
 
   test('does nothing when the latest close is already stored', async () => {
-    await mongoose.connection.collection('marketsnapshots').insertOne({ sessionDate: '2026-12-14', fetchedAt: new Date() });
+    await mongoose.connection.collection('historicalprices').insertOne({ date: new Date('2026-12-14T00:00:00Z'), meta: { symbol: '^NSEI' }, close: 1 });
     const r = await checkEodFreshness(ist('2026-12-14', '17:00'));
     expect(r.action).toBe('fresh');
     expect(ingest).not.toHaveBeenCalled();
   });
 
   test('runs the EOD job when a weekday close is missing, at most twice per day', async () => {
-    await mongoose.connection.collection('marketsnapshots').insertOne({ sessionDate: '2026-12-11', fetchedAt: new Date() });
+    // A quote fetched in the middle of the 16th must not be mistaken for that day's close (happened on 15 December 2026).
+    await mongoose.connection.collection('marketsnapshots').insertOne({ sessionDate: '2026-12-16', fetchedAt: new Date() });
     const now = ist('2026-12-16', '17:00'); // a date no other test uses, so the attempt counter starts at 0
     expect((await checkEodFreshness(now)).action).toBe('ran');
     expect(ingest).toHaveBeenCalledWith('eod');

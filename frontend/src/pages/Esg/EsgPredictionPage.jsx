@@ -7,6 +7,7 @@ import PageIntro from '../../components/help/PageIntro.jsx';
 import Term from '../../components/help/Term.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
+import CollapsibleCard from '../../components/ui/CollapsibleCard.jsx';
 import {
   amount, beatsText, driverText, factor, targetVerdict, typicalError, verdictReading,
 } from '../../content/mlReadings.js';
@@ -53,8 +54,7 @@ function ModelsCard({ targets }) {
   const maxImp = Math.max(0.0001, ...imp.map((i) => i.maeIncrease));
   const closeLabel = t.kind === 'log_amount' ? 'Within ×2 of real' : 'Within 10 points';
   return (
-    <Card>
-      <CardHeader title="How the models were tested" subtitle={`${t.n} companies with a BRSR report · ${t.evaluation}`} explain="m4Models" reading={verdictReading(t)} />
+    <CollapsibleCard title="How the models were tested" subtitle={`${t.n} companies with a BRSR report · ${t.evaluation}`} explain="m4Models" reading={verdictReading(t)}>
       <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="ESG figure">
         {targets.map((x) => (
           <button key={x.target} type="button" role="tab" aria-selected={x.target === t.target} onClick={() => setSel(x.target)}
@@ -114,7 +114,7 @@ function ModelsCard({ targets }) {
           <Explain id="m4Importance" spacing="mb-0" />
         </div>
       )}
-    </Card>
+    </CollapsibleCard>
   );
 }
 
@@ -219,8 +219,7 @@ function ChecksCard({ checks, targets }) {
   const within2 = rows.filter((r) => r.f != null && r.f <= 2).length;
   const sample = rows.sort((a, b) => a.symbol.localeCompare(b.symbol));
   return (
-    <Card>
-      <CardHeader title="Test against reported figures" subtitle={`${within2} of ${rows.length} guesses were within ×2 of what the company reported`} explain="m4Checks" />
+    <CollapsibleCard title="Test against reported figures" subtitle={`${within2} of ${rows.length} guesses were within ×2 of what the company reported`} explain="m4Checks">
       <div className="mb-3 flex gap-1.5" role="tablist" aria-label="Footprint">
         {fp.map((x) => (
           <button key={x.target} type="button" role="tab" aria-selected={x.target === t.target} onClick={() => setSel(x.target)}
@@ -252,7 +251,7 @@ function ChecksCard({ checks, targets }) {
           </tbody>
         </table>
       </div>
-    </Card>
+    </CollapsibleCard>
   );
 }
 

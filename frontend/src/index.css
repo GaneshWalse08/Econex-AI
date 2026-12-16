@@ -40,3 +40,6 @@
 :root {
   color-scheme: dark;
 }
+
+/* Hidden labels inside a scrolling table must scroll with it, not widen the page on phones. */
+.overflow-x-auto { position: relative; }

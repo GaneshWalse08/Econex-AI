@@ -270,6 +270,9 @@ def plan(client: Client, src: dict) -> tuple[str, list[tuple[str, str, str | Non
         keep = [s["rfilename"] for s in info.get("siblings", [])
                 if s["rfilename"].lower().endswith((".csv", ".parquet", ".json", ".jsonl", ".tsv", ".md"))
                 and not s["rfilename"].startswith(".")]
+        if src.get("files"):  # a source may name its files (e.g. a zip the default filter would skip)
+            listed = {s["rfilename"] for s in info.get("siblings", [])}
+            keep = [f for f in src["files"] if f in listed]
         return sha[:12], [(f"https://huggingface.co/datasets/{src['repo']}/resolve/{sha}/{f}", f.replace("/", "__"), None)
                           for f in keep], f"revision {sha}; card data: {json.dumps(info.get('cardData', {}).get('license'))}"
     if kind == "zenodo":

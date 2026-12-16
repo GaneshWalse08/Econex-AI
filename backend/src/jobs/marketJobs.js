@@ -2,7 +2,8 @@ import { Queue, Worker } from 'bullmq';
 import { env } from '../config/env.js';
 import { bullConnection, getRedis } from '../config/redis.js';
 import { mlClient } from '../integrations/mlService.client.js';
-import { MarketSnapshot } from '../models/market.models.js';
+import { NewsRun } from '../models/ml.models.js';
+import { HistoricalPrice } from '../models/market.models.js';
 import { emitMarketUpdated } from '../sockets/index.js';
 import { delByPrefix } from '../utils/cache.js';
 import { logger } from '../utils/logger.js';
@@ -24,6 +25,11 @@ export const SCHEDULES = [
   { id: 'fundamentals-weekly', job: 'fundamentals', pattern: '30 8 * * 6' },
   // Re-scores ESG from whatever BRSR files are loaded (cheap; files are loaded manually via the ML CLI).
   { id: 'esg-score-weekly', job: 'esg_score', pattern: '0 9 * * 6' },
+  // Live news: 8 runs share 24 of the free plan's 25 requests a day. ml-service/src/news/live.py SLOTS_UTC repeats these
+  // times to divide the requests: change both together. News also breaks at weekends.
+  { id: 'news-live', job: 'news', pattern: '10 7-21/2 * * *' },
+  // World business news (Finnhub, free): every hour, day and night. Does nothing until FINNHUB_API_KEY is set.
+  { id: 'news-world', job: 'news_world', pattern: '35 * * * *' },
 ];
 
 let queue = null;
@@ -33,7 +39,12 @@ let worker = null;
 export async function runMarketJob(job) {
   const res = await mlClient.ingest(job);
   if (res.status !== 'completed') throw new Error(res.error || `Job ${job} failed`);
-  await Promise.all([delByPrefix('market:'), delByPrefix('stock:'), delByPrefix('stocks:'), delByPrefix('esg:')]);
+  if (job === 'news' || job === 'news_world') { // news changes no price or score
+    await Promise.all([delByPrefix('m6:'), delByPrefix('m8:')]); // recommendations show recent news next to a stock
+    if (res.result?.error && res.result.status !== 'not_configured') logger.warn(`news collection: ${res.result.status}: ${res.result.error}`);
+    return res;
+  }
+  await Promise.all([delByPrefix('market:'), delByPrefix('stock:'), delByPrefix('stocks:'), delByPrefix('esg:'), delByPrefix('m6:'), delByPrefix('m8:')]); // m6: sector moves
   emitMarketUpdated({ job, at: new Date().toISOString() });
   return res;
 }
@@ -95,8 +106,9 @@ export function expectedSessionDate(now = new Date()) {
 export async function checkEodFreshness(now = new Date()) {
   if (running) return { action: 'busy' };
   const expected = expectedSessionDate(now);
-  const latest = await MarketSnapshot.findOne({}, { _id: 0, sessionDate: 1 }).sort({ fetchedAt: -1 }).lean();
-  const have = latest?.sessionDate ?? null;
+  // The stored closing price itself, not the quote snapshot: a midday quote already carries today's session date.
+  const latest = await HistoricalPrice.findOne({ 'meta.symbol': '^NSEI' }, { _id: 0, date: 1 }).sort({ date: -1 }).lean();
+  const have = latest?.date.toISOString().slice(0, 10) ?? null;
   if (have && have >= expected) return { action: 'fresh', have, expected };
   const n = attempts.get(expected) ?? 0;
   if (n >= MAX_ATTEMPTS) return { action: 'gave_up', have, expected };
@@ -115,9 +127,54 @@ export async function checkEodFreshness(now = new Date()) {
   }
 }
 
+// ── News catch-up ─────────────────────────────────────────────────────────────
+// Same idea for live news: without Redis, or after the computer slept, collect when the last run is over 2½ hours old
+// (07:00-22:00 IST). The ML service refuses a second run within 100 minutes, so the daily allowance cannot be spent twice.
+const NEWS_STALE_MS = 150 * 60 * 1000;
+let newsRunning = false;
+let newsTriedAt = 0;
+
+export async function checkNewsFreshness(now = new Date()) {
+  const hour = new Date(now.getTime() + 330 * 60 * 1000).getUTCHours();
+  if (hour < 7 || hour >= 22) return { action: 'outside_hours' };
+  if (newsRunning || now.getTime() - newsTriedAt < NEWS_STALE_MS) return { action: 'waiting' };
+  const last = await NewsRun.findOne({ kind: 'live' }, { _id: 0, startedAt: 1 }).sort({ startedAt: -1 }).lean();
+  if (last && now - last.startedAt < NEWS_STALE_MS) return { action: 'fresh' };
+  newsRunning = true;
+  newsTriedAt = now.getTime();
+  try {
+    await runMarketJob('news');
+    return { action: 'ran' };
+  } catch (err) {
+    logger.error(`News catch-up failed: ${err.message}`);
+    return { action: 'failed' };
+  } finally {
+    newsRunning = false;
+  }
+}
+
+const WORLD_STALE_MS = 90 * 60 * 1000;
+let worldTriedAt = 0;
+
+/** World news has no daily limit, so it is caught up at any hour. */
+export async function checkWorldNewsFreshness(now = new Date()) {
+  if (now.getTime() - worldTriedAt < WORLD_STALE_MS) return { action: 'waiting' };
+  const last = await NewsRun.findOne({ kind: 'world' }, { _id: 0, startedAt: 1 }).sort({ startedAt: -1 }).lean();
+  if (last && now - last.startedAt < WORLD_STALE_MS) return { action: 'fresh' };
+  worldTriedAt = now.getTime();
+  try {
+    const res = await runMarketJob('news_world');
+    return { action: res.result?.status === 'not_configured' ? 'not_configured' : 'ran' };
+  } catch (err) {
+    logger.error(`World news catch-up failed: ${err.message}`);
+    return { action: 'failed' };
+  }
+}
+
 export function startEodCatchUp() {
   if (!env.JOBS_ENABLED) return false;
-  const tick = () => checkEodFreshness().catch((err) => logger.error(`EOD catch-up check failed: ${err.message}`));
+  const tick = () => checkEodFreshness().catch((err) => logger.error(`EOD catch-up check failed: ${err.message}`))
+    .then(() => checkNewsFreshness()).then(() => checkWorldNewsFreshness()).catch((err) => logger.error(`News catch-up check failed: ${err.message}`));
   setTimeout(tick, 30 * 1000); // give the ML service a moment to start alongside the backend
   catchupTimer = setInterval(tick, CATCHUP_EVERY_MS);
   catchupTimer.unref?.();

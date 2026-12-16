@@ -25,6 +25,10 @@ const EsgComparePage = lazy(() => import('../pages/Esg/EsgComparePage.jsx'));
 const EsgMethodsPage = lazy(() => import('../pages/Esg/EsgMethodsPage.jsx'));
 const EsgPredictionPage = lazy(() => import('../pages/Esg/EsgPredictionPage.jsx'));
 const GreenwashingPage = lazy(() => import('../pages/Greenwashing/GreenwashingPage.jsx'));
+const NewsPage = lazy(() => import('../pages/News/NewsPage.jsx'));
+const NewsImpactPage = lazy(() => import('../pages/News/NewsImpactPage.jsx'));
+const InvestorProfilePage = lazy(() => import('../pages/Recommendations/InvestorProfilePage.jsx'));
+const RecommendationsPage = lazy(() => import('../pages/Recommendations/RecommendationsPage.jsx'));
 const WatchlistPage = lazy(() => import('../pages/Watchlist/WatchlistPage.jsx'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage.jsx'));
 const SystemStatusPage = lazy(() => import('../pages/Settings/SystemStatusPage.jsx'));
@@ -41,6 +45,10 @@ const implemented = {
   '/esg/methods': EsgMethodsPage,
   '/esg/prediction': EsgPredictionPage,
   '/greenwashing': GreenwashingPage,
+  '/news': NewsPage,
+  '/news/impact': NewsImpactPage,
+  '/onboarding': InvestorProfilePage,
+  '/recommendations': RecommendationsPage,
   '/watchlist': WatchlistPage,
   '/settings': SettingsPage,
   '/system': SystemStatusPage,

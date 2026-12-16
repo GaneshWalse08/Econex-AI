@@ -7,6 +7,7 @@ import DataFooter from '../feedback/DataFooter.jsx';
 import { ErrorState, LoadingState } from '../feedback/States.jsx';
 import Term from '../help/Term.jsx';
 import { Card, CardHeader } from '../ui/Card.jsx';
+import { Disclosure } from '../ui/CollapsibleCard.jsx';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -26,7 +27,6 @@ function ScoreBreakdown({ fq }) {
   const w = fq.weights ?? {};
   return (
     <div>
-      <h3 className="text-sm font-semibold text-slate-100">How this score is calculated</h3>
       <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-xs text-slate-400">
         <li>Each number below is compared with similar companies. “vs peers” is how many standard steps (<Term k="zScore">z-score</Term>) it sits above (+) or below (−) their average; for debt, P/E and P/B lower counts as better, so the sign is flipped.</li>
         <li>The steps are averaged within each part (Profit, Safety from debt, Growth, Price).</li>
@@ -149,7 +149,7 @@ export default function FinancialHealthCard({ symbol }) {
         </div>
 
         <div className="lg:col-span-2">
-          <ScoreBreakdown fq={fq} />
+          <Disclosure title="How this score is calculated" className="rounded-xl border border-white/5 bg-ink-900/40 p-4"><ScoreBreakdown fq={fq} /></Disclosure>
           {currency !== 'INR' && (
             <p role="note" className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
               This company reports its results in {currency}, so P/E and P/B cannot be computed and the valuation part is left out. Percentages are not affected.

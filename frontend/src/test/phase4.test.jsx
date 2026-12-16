@@ -143,6 +143,7 @@ describe('Greenwashing page', () => {
     greenwashingService.company.mockResolvedValue({ data: { symbol: 'AAA', name: 'Aaa Ltd', fiscalYear: 'FY25', summary: overview.data.companies[0], claims: [claim], claimsStored: 1 }, meta: {} });
     renderWithProviders(<GreenwashingPage />);
     expect(await screen.findByText(/Signals to review, not a verdict/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^How the models were tested/ }));
     expect(screen.getByText('0.85')).toBeInTheDocument();
     expect(screen.getByText(/exact McNemar: p < 0.001/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'AAA' }));

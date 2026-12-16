@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import EsgCompanyCard from '../components/esg/EsgCompanyCard.jsx';
 import FinancialHealthCard from '../components/fundamentals/FinancialHealthCard.jsx';
@@ -63,6 +64,7 @@ describe('ESG pages and cards', () => {
     expect(await screen.findByText('No ESG reports have been loaded yet')).toBeInTheDocument();
     expect(screen.getByText(/ECONEX never invents ESG numbers/)).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^How the score is made/ }));
     expect(await screen.findByText('Greenhouse-gas emissions per ₹ crore')).toBeInTheDocument();
   });
 
@@ -117,7 +119,7 @@ describe('ESG pages and cards', () => {
     });
     renderWithProviders(<FinancialHealthCard symbol="HDFCBANK" />);
     expect(await screen.findByText(/Financial health is 50 out of 100/)).toBeInTheDocument();
-    expect(screen.getByText('How this score is calculated')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'How this score is calculated' }));
     const roeRow = screen.getByRole('rowheader', { name: 'ROE' }).closest('tr');
     expect(roeRow).toHaveTextContent('8.9%');
     expect(roeRow).toHaveTextContent('12.1%');

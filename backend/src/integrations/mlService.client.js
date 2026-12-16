@@ -36,4 +36,8 @@ export const mlClient = {
   ingestStatus: () => call('get', '/ml/ingest/market/status'),
   // Module 5: models run on CPU; the first call also loads them, so it can take a while.
   greenwashingCheck: (text, symbol) => call('post', '/ml/greenwashing/check', { text, symbol: symbol ?? null }, { timeout: 60000 }),
+  // Module 8: ranks the stored stock features for one set of answers (no user data beyond the answers).
+  recommend: (profile, limit = 10) => call('post', '/ml/recommend', { profile, limit }, { timeout: 20000 }),
+  // Module 6: the first call loads the sentiment model.
+  newsSentiment: (text, company) => call('post', '/ml/news/sentiment', { text, company: company ?? null }, { timeout: 60000 }),
 };
