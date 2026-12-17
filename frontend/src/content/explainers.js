@@ -184,6 +184,33 @@ export const PAGE_INTROS = {
       'The model list stays empty until AI models are built and tested in later phases.',
     ],
   },
+  portfolioOptimizer: {
+    summary: 'Choose some shares and an amount. ECONEX shows four ways to split the money between them, with whole shares in rupees, and you can save the one you like.',
+    steps: [
+      'Add 2 to 40 shares: search for them, or start from your recommendations or your watchlist.',
+      'Enter the amount, and if you like change the limits per stock and per business type.',
+      'Press “Build portfolios”, compare the four mixes, pick one and save it under a name.',
+    ],
+    careful: 'The mixes are built from the last 12 months of prices. They describe risk, not future returns. ECONEX never buys or sells for you.',
+  },
+  myPortfolios: {
+    summary: 'The portfolios you saved, what they are worth today and how they have done since you saved them, next to the NIFTY 50.',
+    steps: [
+      'Click a portfolio to see its shares and how its value has moved since you saved it.',
+      'Use “Create a portfolio yourself” to enter shares you own or want to follow.',
+      'Rename, change or delete a portfolio from its page.',
+    ],
+    careful: 'These are records, not real holdings: nothing is bought or sold. Past results do not predict future ones.',
+  },
+  suggestedPortfolios: {
+    summary: 'Ready-made portfolios: one that matches your investor profile, one for the business types you choose, and one spread over the whole market.',
+    steps: [
+      'Choose “For you”, “By business type” or “Overall”, and enter an amount.',
+      'Read why these shares were chosen and how the money is split. Compare it with an equal split.',
+      'Save it as your own portfolio if you want to follow it.',
+    ],
+    careful: 'A suggestion is a starting point for your own research, not investment advice. ECONEX is a student project, not a registered adviser.',
+  },
   settings: {
     summary: 'Your account details and how the app explains things to you.',
     steps: ['Use “Beginner explanations” to show or hide the help boxes on every page.'],
@@ -191,6 +218,45 @@ export const PAGE_INTROS = {
 };
 
 export const EXPLAINERS = {
+  // ── Portfolios (Module 9) ──
+  portfolioPick: {
+    what: 'The shares to build the portfolio from. Every mix uses only these.',
+    example: 'Add TCS, HDFC Bank and NTPC to spread ₹1,00,000 over IT, banking and power.',
+    how: ['Mark a share “Keep” if it must stay in every mix.', 'A share needs 12 months of prices; newer ones are left out and named.'],
+  },
+  portfolioLimits: {
+    what: 'How much money to split, and the most that may go into one share or one business type.',
+    example: '₹1,00,000 with at most 20% in one share means no share gets more than ₹20,000.',
+    careful: 'If the limits are impossible (5 shares with at most 10% each), ECONEX raises them just enough and tells you.',
+  },
+  portfolioCompare: {
+    what: 'Four ways to split the same money over the same shares, side by side. All numbers come from past prices.',
+    example: 'If “Lowest risk” shows 12% ups and downs and “Equal split” 16%, the first moved less in the past year.',
+    how: ['Pick the mix that suits you with the buttons above the table.', 'Lower ups and downs usually also means lower returns in good years.'],
+    careful: 'None of these numbers is a promise. A calm past year can be followed by a rough one.',
+  },
+  portfolioHoldings: {
+    what: 'How many whole shares of each company to buy for this mix, at the latest closing price, and the cash left over.',
+    example: '12 shares of a ₹2,500 share = ₹30,000, which is 30% of ₹1,00,000.',
+  },
+  portfolioMarket: {
+    what: 'What “current market conditions” means here: the 12 months of prices the risk was measured from, how bumpy the market was, and how much these shares moved together.',
+    careful: 'Conditions change. Rebuild the portfolio from time to time to use newer prices.',
+  },
+  portfolioTests: {
+    what: 'What would have happened if each method had rebuilt its portfolio every month since 2018, using only what was known at the time.',
+    example: 'If “Lowest risk” had smaller ups and downs than the equal split in every 3-year period, its calmness is not just luck.',
+    careful: 'The test uses today’s list of companies, which flatters every result. Compare the rows with each other, not with a bank deposit.',
+  },
+  portfolioTrack: {
+    what: 'The value of this portfolio on every trading day since you saved it, next to the same money in the NIFTY 50.',
+    example: '₹1,00,000 that became ₹1,04,000 while the NIFTY 50 line reached ₹1,02,000 did 2% better than the market in that time.',
+    careful: 'This line includes dividends; the value at the top uses today’s prices only, so the two can differ a little.',
+  },
+  suggestWhy: {
+    what: 'Why ECONEX chose these shares and this way of splitting the money.',
+    how: ['The shares come from the Recommendations ranking: how well they fit, not a forecast.', 'The split comes from the optimizer, using the last 12 months of prices.'],
+  },
   // ── Dashboard / market ───────────────────────────────────────────────────────
   keyIndices: {
     what: 'These are India’s main market scores. Each one is like an average of many companies’ share prices, so it tells you if the market as a whole went up or down.',
@@ -832,6 +898,7 @@ export const MODULE_ABOUT = {
   '/recommendations': 'Suggests companies that match your goals, your comfort with risk and your ESG preferences, and explains why. Suggestions only: ECONEX never buys or sells for you.',
   '/portfolios/new': 'Helps you build a portfolio: a mix of several shares that balances growth, risk and sustainability.',
   '/portfolios': 'Your saved portfolios and how they have done.',
+  '/portfolios/suggested': 'Ready-made portfolios: matched to your profile, to the business types you choose, or spread over the whole market.',
   '/onboarding': 'A short set of questions about your goals, how long you plan to invest, and how comfortable you are with ups and downs.',
   '/assistant': 'An AI helper that answers your questions using ECONEX data and shows where each answer came from. All calculations are done by the platform, not by the AI.',
 };

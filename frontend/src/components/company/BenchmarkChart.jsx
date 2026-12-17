@@ -5,7 +5,7 @@ import { formatDateIST, formatNumber, formatPct } from '../../utils/format.js';
 const ROLE_COLOR = { stock: chartColors.series[0], market: chartColors.series[1], sector: chartColors.series[2] };
 const ROLE_WORD = { stock: 'This share', market: 'Whole market', sector: 'Its sector' };
 
-function Tip({ active, payload, label, lines }) {
+function Tip({ active, payload, label, lines, base }) {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
@@ -14,15 +14,18 @@ function Tip({ active, payload, label, lines }) {
       {lines.map((l) => (
         <p key={l.symbol} className="flex items-center gap-1.5 text-slate-300">
           <span className="h-0.5 w-3 rounded" style={{ background: ROLE_COLOR[l.role] }} aria-hidden />
-          {l.name}: <span className="tabular-nums">₹100 → ₹{formatNumber(p[l.symbol], 1)}</span>
+          {l.name}: <span className="tabular-nums">₹{formatNumber(base, 0)} → ₹{formatNumber(p[l.symbol] * base / 100, base > 100 ? 0 : 1)}</span>
         </p>
       ))}
     </div>
   );
 }
 
-/** Pure presentational: stock vs NIFTY 50 vs sector index, all rebased to 100 (one shared scale). */
-export default function BenchmarkChart({ data }) {
+/**
+ * Pure presentational: stock vs NIFTY 50 vs sector index, all rebased to 100 (one shared scale).
+ * `words` renames the roles (a portfolio page calls the first line "Your portfolio"); `base` is the rupee amount 100 stands for.
+ */
+export default function BenchmarkChart({ data, words = ROLE_WORD, base = 100 }) {
   const { lines, points } = data;
   if (points.length < 2) return <p className="text-sm text-slate-400">Not enough shared trading days in this period to compare.</p>;
   const step = Math.max(1, Math.ceil(points.length / 600));
@@ -33,7 +36,7 @@ export default function BenchmarkChart({ data }) {
         {lines.map((l) => (
           <span key={l.symbol} className="inline-flex items-center gap-1.5 text-slate-300">
             <span className="h-0.5 w-4 rounded" style={{ background: ROLE_COLOR[l.role] }} aria-hidden />
-            <span className="text-slate-500">{ROLE_WORD[l.role]}:</span> {l.name}
+            <span className="text-slate-500">{words[l.role]}:</span> {l.name}
             <span className={`tabular-nums ${l.changePct >= 0 ? 'text-gain' : 'text-loss'}`}>{l.changePct >= 0 ? '▲' : '▼'} {formatPct(l.changePct, 1)}</span>
           </span>
         ))}
@@ -46,7 +49,7 @@ export default function BenchmarkChart({ data }) {
               tickFormatter={(d) => new Date(d).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })} />
             <YAxis tick={{ fill: chartColors.axis, fontSize: 11 }} tickLine={false} axisLine={false} width={40} domain={['auto', 'auto']} />
             <ReferenceLine y={100} stroke={chartColors.reference} strokeDasharray="3 3" />
-            <Tooltip content={<Tip lines={lines} />} cursor={{ stroke: chartColors.reference }} />
+            <Tooltip content={<Tip lines={lines} base={base} />} cursor={{ stroke: chartColors.reference }} />
             {lines.map((l) => (
               <Line key={l.symbol} type="monotone" dataKey={l.symbol} name={l.name} stroke={ROLE_COLOR[l.role]} strokeWidth={2}
                 dot={false} isAnimationActive={false} />

@@ -1,5 +1,5 @@
 import {
-  Activity, Bot, Briefcase, BrainCircuit, Columns3, Eye, Gauge, LayoutDashboard, Leaf, Newspaper,
+  Activity, Bot, Briefcase, BrainCircuit, Columns3, Eye, Gauge, LayoutDashboard, Leaf, Lightbulb, Newspaper,
   Search, Settings, ShieldCheck, Sigma, Sparkles, Target, TrendingUp, TriangleAlert, WandSparkles, Zap,
   ChartNoAxesCombined, PieChart,
 } from 'lucide-react';
@@ -12,7 +12,7 @@ import {
  *   6 recommendations (M8) · 7 portfolio optimizer (M9) · 8 RAG assistant (M10)
  *   9 basic MLOps + testing · 10 deployment + documentation
  */
-export const CURRENT_PHASE = 6;
+export const CURRENT_PHASE = 7;
 
 /**
  * Single source of truth for the sidebar AND the router. `phase` = the roadmap phase that
@@ -56,6 +56,7 @@ export const navGroups = [
       { path: '/onboarding', label: 'Investor Profile', icon: Target, phase: 6, module: 'M8' },
       { path: '/recommendations', label: 'Recommendations', icon: Sparkles, phase: 6, module: 'M8' },
       { path: '/portfolios/new', label: 'Portfolio Optimizer', icon: WandSparkles, phase: 7, module: 'M9' },
+      { path: '/portfolios/suggested', label: 'Suggested Portfolios', icon: Lightbulb, phase: 7, module: 'M9' },
       { path: '/portfolios', label: 'My Portfolios', icon: Briefcase, phase: 7, module: 'M9' },
     ],
   },

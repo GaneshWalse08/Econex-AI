@@ -23,12 +23,17 @@ async function newsFor(symbols) {
   return Object.fromEntries(rows.map(({ _id, ...r }) => [_id, r]));
 }
 
+/** The answers that affect a ranking, in the form the ML service expects (also used by Module 9). */
+export function rankingInput(profile, risk = riskProfile(profile)) {
+  return { goal: profile.goal, risk: risk.level, esgImportance: profile.esgImportance, esgFocus: profile.esgFocus, minEsg: profile.minEsg,
+    preferredSectors: [...profile.preferredSectors].sort(), avoidedSectors: [...profile.avoidedSectors].sort(), amount: profile.amount ?? null };
+}
+
 export async function getRecommendations(userId) {
   const profile = await InvestorProfile.findOne({ userId }).lean();
   if (!profile) return { data: null, meta: { needsProfile: true } };
   const risk = riskProfile(profile);
-  const input = { goal: profile.goal, risk: risk.level, esgImportance: profile.esgImportance, esgFocus: profile.esgFocus, minEsg: profile.minEsg,
-    preferredSectors: [...profile.preferredSectors].sort(), avoidedSectors: [...profile.avoidedSectors].sort(), amount: profile.amount ?? null };
+  const input = rankingInput(profile, risk);
   // The key holds only the answers that affect the ranking, so equal profiles share an entry and no user id is stored.
   const key = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 24);
   const result = await getOrSet(`m8:reco:${key}`, TTL, async () => {

@@ -9,12 +9,12 @@ The project scope is now **exactly 10 modules**. This document maps the earlier 
 | 1 | Market dashboard | 2 | ✅ Done. Market news overview waits for Module 6 | `/dashboard`, `/market`, `/market/movers`, `/watchlist` |
 | 2 | Stock intelligence | 2 | ✅ Done | `/stocks`, `/stocks/:symbol` |
 | 3 | ESG scoring | 3 | ✅ Done | `/esg`, `/esg/sectors`, `/esg/compare`, `/esg/methods`, `/esg/reliability` |
-| 4 | ESG prediction (LR / RF / XGBoost) | 4 | Planned | `/esg/prediction` |
-| 5 | Greenwashing (LR / SVM / DistilBERT; BM25 vs Sentence Transformers) | 4 | Planned | `/greenwashing` |
+| 4 | ESG prediction (LR / RF / XGBoost) | 4 | ✅ Done. Only energy use is predictable; ESG scores are not, and the page says so | `/esg/prediction` |
+| 5 | Greenwashing (LR / SVM / DistilBERT; BM25 vs Sentence Transformers) | 4 | ✅ Done | `/greenwashing` |
 | 6 | News sentiment (VADER / LR / FinBERT) | 5 | ✅ Done. Live through GDELT, Finnhub and Marketaux (all free) | `/news` |
 | 7 | News impact (price-only vs price + news) | 5 | ✅ Done. Tested on June to December 2026: news did not help predict next-day direction | `/news/impact` |
 | 8 | Recommendations (rule / content / hybrid) | 6 | ✅ Done | `/onboarding`, `/recommendations` |
-| 9 | Portfolio optimizer | 7 | Planned | `/portfolios/new`, `/portfolios` |
+| 9 | Portfolio optimizer (equal / min variance / risk parity / ESG-tilted) | 7 | ✅ Done. Tested 2018–2026: calmer than an equal split, not clearly more profitable | `/portfolios/new`, `/portfolios/suggested`, `/portfolios` |
 | 10 | RAG assistant | 8 | Planned | `/assistant` |
 | — | Basic MLOps (MLflow, DVC), model evaluation | 9 | Planned | `/models` |
 | — | Deployment and documentation | 10 | Planned | — |

@@ -30,6 +30,10 @@ const NewsImpactPage = lazy(() => import('../pages/News/NewsImpactPage.jsx'));
 const InvestorProfilePage = lazy(() => import('../pages/Recommendations/InvestorProfilePage.jsx'));
 const RecommendationsPage = lazy(() => import('../pages/Recommendations/RecommendationsPage.jsx'));
 const WatchlistPage = lazy(() => import('../pages/Watchlist/WatchlistPage.jsx'));
+const OptimizerPage = lazy(() => import('../pages/Portfolios/OptimizerPage.jsx'));
+const SuggestedPage = lazy(() => import('../pages/Portfolios/SuggestedPage.jsx'));
+const MyPortfoliosPage = lazy(() => import('../pages/Portfolios/MyPortfoliosPage.jsx'));
+const PortfolioDetailPage = lazy(() => import('../pages/Portfolios/PortfolioDetailPage.jsx'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage.jsx'));
 const SystemStatusPage = lazy(() => import('../pages/Settings/SystemStatusPage.jsx'));
 
@@ -49,6 +53,9 @@ const implemented = {
   '/news/impact': NewsImpactPage,
   '/onboarding': InvestorProfilePage,
   '/recommendations': RecommendationsPage,
+  '/portfolios/new': OptimizerPage,
+  '/portfolios/suggested': SuggestedPage,
+  '/portfolios': MyPortfoliosPage,
   '/watchlist': WatchlistPage,
   '/settings': SettingsPage,
   '/system': SystemStatusPage,
@@ -79,6 +86,7 @@ export default function AppRouter() {
             return <Route key={item.path} path={item.path} element={Page ? page(Page) : <PlannedPage item={item} />} />;
           })}
           <Route path="/stocks/:symbol" element={page(StockDetailsPage)} />
+          <Route path="/portfolios/:id" element={page(PortfolioDetailPage)} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

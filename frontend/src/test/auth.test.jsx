@@ -71,8 +71,8 @@ describe('routing & forms', () => {
   });
 
   test('future-phase modules render an honest planned page, not fake data', async () => {
-    renderWithProviders(<AppRouter />, { route: '/portfolios', preloadedState: authed });
-    expect(await screen.findByRole('heading', { name: 'My Portfolios' })).toBeInTheDocument();
-    expect(screen.getByText(/Planned · Phase 7/)).toBeInTheDocument();
+    renderWithProviders(<AppRouter />, { route: '/assistant', preloadedState: authed });
+    expect(await screen.findByRole('heading', { name: 'AI Research Assistant' })).toBeInTheDocument();
+    expect(screen.getByText(/Planned · Phase 8/)).toBeInTheDocument();
   });
 });

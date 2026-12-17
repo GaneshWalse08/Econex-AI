@@ -183,6 +183,19 @@ export const GLOSSARY = {
   sameDay: 'Same day: the sector’s move on the trading day the news belongs to. The news may only describe a move that already happened.',
   nextDay: 'Next day: the sector’s move on the trading day after the news. This is the one that matters for looking ahead.',
 
+  // ── Portfolios (Module 9) ──────────────────────────────────────────────────
+  portfolio: 'A portfolio is the set of shares you own together. Owning several shares means one bad company hurts less.',
+  upsAndDowns: 'Ups and downs a year (volatility): how much the whole mix typically moves up or down in a year, from the last 12 months of prices. 15% on ₹1,00,000 means a typical year could end roughly ₹15,000 higher or lower. It is not a forecast.',
+  worstFall: 'Worst fall: the biggest drop from a high point over the last 3 years, if you had held this mix the whole time. −20% on ₹1,00,000 means it was once worth ₹80,000 before recovering.',
+  stockLimit: 'Most in one stock: the largest share of your money any single stock may get. 20% of ₹1,00,000 = at most ₹20,000 in one company.',
+  sectorLimit: 'Most in one business type (sector): the largest share of your money that may go into one sector, such as banks. It stops one bad year for that sector from hurting too much.',
+  keepStock: 'Keep: the stock stays in every mix with at least 2% of the money, even if the method would leave it out.',
+  wholeShares: 'You can only buy whole shares. If a share costs ₹3,000 and the plan gives it ₹4,000, you buy 1 share and ₹1,000 is left. ECONEX buys the closest whole numbers and shows the cash left over.',
+  riskShare: 'Share of risk: how much of the portfolio’s ups and downs comes from this one stock. A small amount in a very jumpy share can still carry a large share of the risk.',
+  returnPerRisk: 'Return per unit of risk: the yearly return divided by the yearly ups and downs. 0.8 means 8% a year for every 10% of ups and downs. Higher is better.',
+  survivorship: 'Survivorship bias: testing on today’s companies leaves out those that failed or shrank in the past, so every past result looks better than it really was.',
+  correlation: 'Moving together (correlation): whether two shares tend to rise and fall on the same days. Spreading money over shares that do not move together smooths the ups and downs.',
+
   // ── Platform ────────────────────────────────────────────────────────────────
   dataQuality: 'A data warning means something in the raw data looks wrong, for example a price drop caused by a company splitting into two. Numbers around that date may be misleading.',
   mlService: 'The ML service is the part of ECONEX that does the maths: it loads prices and calculates the chart tools.',

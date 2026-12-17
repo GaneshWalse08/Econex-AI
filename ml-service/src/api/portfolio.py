@@ -1,0 +1,112 @@
+"""Module 9 endpoints: build a portfolio, suggest one, and follow a saved one. Nothing about the user is stored here."""
+from datetime import datetime, timezone
+from typing import Literal
+
+import pandas as pd
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from src.api.recommend import Profile, _clean
+from src.core import db as dbm
+from src.core.security import require_internal_key
+
+router = APIRouter(prefix="/ml/portfolio", tags=["portfolio"], dependencies=[Depends(require_internal_key)])
+HISTORY_YEARS = 4  # the risk window needs 1 year, the facts about a mix look back 3
+
+
+class Limits(BaseModel):
+    amount: float = Field(gt=0, le=1e10)
+    maxStock: float = Field(default=0.2, gt=0, le=1)
+    maxSector: float = Field(default=0.4, gt=0, le=1)
+
+
+class OptimizeRequest(Limits):
+    symbols: list[str] = Field(min_length=2, max_length=40)
+    keep: list[str] = Field(default_factory=list, max_length=40)
+
+
+class SuggestRequest(BaseModel):
+    kind: Literal["for_you", "sector", "overall"]
+    amount: float = Field(gt=0, le=1e10)
+    profile: Profile | None = None
+    sectors: list[str] = Field(default_factory=list, max_length=10)
+
+
+class Holding(BaseModel):
+    symbol: str = Field(max_length=30)
+    shares: int = Field(ge=0, le=10_000_000)
+
+
+class TrackRequest(BaseModel):
+    holdings: list[Holding] = Field(min_length=1, max_length=40)
+    cash: float = Field(default=0, ge=0)
+    since: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _info():
+    from src.portfolio import data
+    info = data.stock_info(dbm.get_db())
+    if info.empty:
+        raise HTTPException(status_code=503, detail="Stock features are not built yet: run python -m src.reco.features")
+    return info
+
+
+def _build(symbols: list[str], amount: float, max_stock: float, max_sector: float, keep: list[str], methods: tuple[str, ...] | None = None) -> dict:
+    from src.portfolio import data, optimizer as O
+    db, info = dbm.get_db(), _info()
+    unknown = sorted(set(symbols) - set(info.index[info["lastClose"].notna()]))
+    if unknown:
+        raise HTTPException(status_code=400, detail=f"No price for: {', '.join(unknown)}")
+    today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+    closes = data.closes(db, symbols, today - pd.DateOffset(years=HISTORY_YEARS))
+    market = data.closes(db, [data.MARKET, data.VIX], "2016-01-01")
+    try:
+        out = O.build(closes, info, amount, max_stock, max_sector, keep, methods or O.METHODS)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    r, _ = O.risk_window(closes[out["stocks"]])
+    price_date = info.loc[out["stocks"], "priceDate"].dropna().max()
+    return out | {"market": O.market_conditions(r, market.get(data.MARKET), market.get(data.VIX)),
+                  "sectors": {s: info.at[s, "sector"] for s in out["stocks"]}, "esg": {s: info.at[s, "esgScore"] for s in out["stocks"]},
+                  "pricesAsOf": price_date.date().isoformat() if pd.notna(price_date) else None, "generatedAt": datetime.now(timezone.utc).isoformat()}
+
+
+@router.post("/optimize")
+def optimize(req: OptimizeRequest) -> dict:
+    symbols = list(dict.fromkeys(req.symbols))
+    return _clean(_build(symbols, req.amount, req.maxStock, req.maxSector, [k for k in req.keep if k in symbols]))
+
+
+@router.post("/suggest")
+def suggest(req: SuggestRequest) -> dict:
+    from src.portfolio import suggest as S
+    try:
+        c = S.candidates(_info(), req.kind, req.profile.model_dump() if req.profile else None, req.sectors)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    max_stock, max_sector = c.pop("limits")
+    built = _build([s["symbol"] for s in c["picks"]], req.amount, max_stock, max_sector, [], tuple(dict.fromkeys([c["method"], "equal"])))
+    return _clean(c | built)
+
+
+@router.post("/track")
+def track(req: TrackRequest) -> dict:
+    """Value of saved holdings on every trading day since `since`, next to the NIFTY 50 scaled to the same start value.
+    Adjusted closes are used throughout, so dividends count as if reinvested."""
+    from src.portfolio import data
+    shares = pd.Series({h.symbol: h.shares for h in req.holdings}).groupby(level=0).sum()
+    px = data.closes(dbm.get_db(), [*shares.index, data.MARKET], pd.Timestamp(req.since) - pd.Timedelta(days=10))
+    if px.empty or data.MARKET not in px:
+        raise HTTPException(status_code=503, detail="No prices stored yet")
+    market = px.pop(data.MARKET)
+    missing = sorted(set(shares.index) - set(px.columns))
+    px = px.reindex(columns=[s for s in shares.index if s in px.columns]).ffill()
+    start = px.index[px.index <= pd.Timestamp(req.since)]
+    px = px.loc[start[-1]:] if len(start) else px  # value on the day saved (or the trading day before)
+    value = px.mul(shares[px.columns]).sum(axis=1, min_count=1) + req.cash
+    market = market.reindex(px.index).ffill()
+    nifty = market / market.iloc[0] * value.iloc[0]
+    series = [{"date": d.date().isoformat(), "value": round(float(v), 2), "nifty": round(float(n), 2)} for d, v, n in zip(value.index, value, nifty)]
+    return _clean({"series": series, "start": series[0], "latest": series[-1], "change": float(value.iloc[-1] / value.iloc[0] - 1),
+                   "niftyChange": float(market.iloc[-1] / market.iloc[0] - 1), "missing": missing,
+                   "latestPrices": {s: float(px[s].dropna().iloc[-1]) for s in px.columns if px[s].notna().any()}})
