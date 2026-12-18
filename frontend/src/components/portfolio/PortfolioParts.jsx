@@ -59,6 +59,22 @@ export function StockSearch({ have, onAdd, max = 40 }) {
   );
 }
 
+export const STOCK_LIMITS = [0.1, 0.15, 0.2, 0.25, 0.35, 0.5];
+export const SECTOR_LIMITS = [0.25, 0.4, 0.6, 1];
+const limitLabel = (v) => (v === 1 ? 'No limit' : `${Math.round(v * 100)}%`);
+
+/** A limit as a dropdown, with its glossary term on the label. */
+export function LimitSelect({ label: text, term, align, value, options, onChange }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-xs text-slate-400"><Term k={term} align={align}>{text}</Term></span>
+      <select value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm text-slate-100">
+        {options.map((o) => <option key={o} value={o}>{limitLabel(o)}</option>)}
+      </select>
+    </label>
+  );
+}
+
 /** A chosen stock as a removable chip, optionally with a "Keep" switch. */
 export function StockChip({ stock, onRemove, keep, onKeep }) {
   return (

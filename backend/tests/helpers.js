@@ -4,6 +4,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret-123';
 process.env.ML_SERVICE_API_KEY = 'test-internal-key-1234';
+process.env.ASSISTANT_EMBEDDINGS = 'off'; // the search model is tested by npm run assistant:eval
 process.env.ML_SERVICE_URL = 'http://127.0.0.1:65530'; // nothing listens here unless mocked
 
 let mongo;

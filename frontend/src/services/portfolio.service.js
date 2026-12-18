@@ -10,4 +10,5 @@ export const portfolioService = {
   create: (body) => requestWithMeta(api.post('/portfolios', body, { timeout: 35000 })),
   update: (id, body) => requestWithMeta(api.patch(`/portfolios/${id}`, body, { timeout: 35000 })),
   remove: (id) => requestWithMeta(api.delete(`/portfolios/${id}`)),
+  improve: (id, body) => requestWithMeta(api.post(`/portfolios/${id}/improve`, body, { timeout: 70000 })),
 };

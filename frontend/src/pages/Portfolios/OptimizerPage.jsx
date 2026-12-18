@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import DataFooter from '../../components/feedback/DataFooter.jsx';
 import { ErrorState, LoadingState } from '../../components/feedback/States.jsx';
 import PageIntro from '../../components/help/PageIntro.jsx';
-import Term from '../../components/help/Term.jsx';
-import { CompareTable, HoldingsTable, PastTest, SavePortfolio, SectorMix, StockChip, StockSearch } from '../../components/portfolio/PortfolioParts.jsx';
+import { CompareTable, HoldingsTable, LimitSelect as Select, PastTest, SECTOR_LIMITS, STOCK_LIMITS, SavePortfolio, SectorMix, StockChip, StockSearch } from '../../components/portfolio/PortfolioParts.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
 import CollapsibleCard, { Disclosure } from '../../components/ui/CollapsibleCard.jsx';
 import { leftOutReading, marketReading, mixReading } from '../../content/portfolioReadings.js';
@@ -11,23 +11,11 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { investorService, recoService } from '../../services/reco.service.js';
 import { portfolioService } from '../../services/portfolio.service.js';
 import { watchlistService } from '../../services/watchlist.service.js';
+import { cn } from '../../utils/cn.js';
 import { formatDateIST } from '../../utils/format.js';
+import ImproveSaved from './ImproveSaved.jsx';
 
 const ORDER = ['equal', 'min_risk', 'balanced_risk', 'esg_tilt'];
-const STOCK_LIMITS = [0.1, 0.15, 0.2, 0.25, 0.35, 0.5];
-const SECTOR_LIMITS = [0.25, 0.4, 0.6, 1];
-const label = (v) => (v === 1 ? 'No limit' : `${Math.round(v * 100)}%`);
-
-function Select({ label: text, term, align, value, options, onChange }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs text-slate-400"><Term k={term} align={align}>{text}</Term></span>
-      <select value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm text-slate-100">
-        {options.map((o) => <option key={o} value={o}>{label(o)}</option>)}
-      </select>
-    </label>
-  );
-}
 
 /** Shortcuts: start from the Module 8 list or from the watchlist. */
 function Starters({ onPick }) {
@@ -84,7 +72,34 @@ function Results({ res, amount, settings }) {
   );
 }
 
+const MODES = [['new', 'New portfolio'], ['improve', 'Improve a saved portfolio']];
+
 export default function OptimizerPage() {
+  const [params, setParams] = useSearchParams();
+  const saved = params.get('saved');
+  const mode = params.get('mode') === 'improve' || saved ? 'improve' : 'new';
+  const setMode = (m) => setParams(m === 'improve' ? { mode: 'improve' } : {}, { replace: true });
+  return (
+    <div className="space-y-6">
+      <PageIntro page={mode === 'improve' ? 'improvePortfolio' : 'portfolioOptimizer'} title="Portfolio Optimizer" />
+      <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-4 py-2.5 text-xs text-amber-200">
+        A tool for your own research, not investment advice. The mixes are built from past prices; nobody can promise a return. ECONEX never buys or sells for you.
+      </p>
+      <div role="tablist" aria-label="What to optimise" className="flex flex-wrap gap-2">
+        {MODES.map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
+            className={cn('rounded-lg border px-4 py-2 text-sm font-medium', mode === k ? 'border-brand-500/60 bg-brand-500/15 text-brand-200' : 'border-white/10 text-slate-300 hover:border-white/25')}>
+            {l}
+          </button>
+        ))}
+      </div>
+      {mode === 'improve' ? <ImproveSaved key={saved ?? 'any'} initialId={saved} /> : <NewPortfolio />}
+      <CollapsibleCard title="How the methods were tested on 2018–2026" explain="portfolioTests"><PastTest /></CollapsibleCard>
+    </div>
+  );
+}
+
+function NewPortfolio() {
   const profile = useAsync(() => investorService.get(), []);
   const [stocks, setStocks] = useState([]);
   const [keep, setKeep] = useState(new Set());
@@ -102,11 +117,7 @@ export default function OptimizerPage() {
     try { setRun({ loading: false, error: null, data: await portfolioService.optimize(body), body }); } catch (e) { setRun({ loading: false, error: e.message, data: null, body }); }
   };
   return (
-    <div className="space-y-6">
-      <PageIntro page="portfolioOptimizer" title="Portfolio Optimizer" />
-      <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-4 py-2.5 text-xs text-amber-200">
-        A tool for your own research, not investment advice. The mixes are built from past prices; nobody can promise a return. ECONEX never buys or sells for you.
-      </p>
+    <>
       <Card>
         <CardHeader title="1. Choose the shares" subtitle={`${stocks.length} chosen (2 to 40)`} explain="portfolioPick" />
         <div className="space-y-3">
@@ -142,7 +153,6 @@ export default function OptimizerPage() {
       {run.loading && <LoadingState label="Reading 12 months of prices and building four mixes… (up to half a minute)" />}
       {run.error && <ErrorState message={run.error} onRetry={build} />}
       {run.data && <Results res={run.data} amount={run.body.amount} settings={{ amount: run.body.amount, maxStock: run.body.maxStock, maxSector: run.body.maxSector, keep: run.body.keep }} />}
-      <CollapsibleCard title="How the methods were tested on 2018–2026" explain="portfolioTests"><PastTest /></CollapsibleCard>
-    </div>
+    </>
   );
 }

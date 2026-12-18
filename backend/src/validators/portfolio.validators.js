@@ -22,6 +22,19 @@ export const suggestBody = z.object({
   sectors: z.array(z.string().trim().min(1).max(60)).max(10).default([]).transform((a) => [...new Set(a)].sort()),
 }).refine((b) => b.kind !== 'sector' || b.sectors.length > 0, { message: 'Pick at least one sector', path: ['sectors'] });
 
+export const GOALS = ['balanced_risk', 'min_risk', 'esg_tilt', 'equal', 'max_sharpe'];
+
+/** Improve a saved portfolio: a goal, limits, and optional swaps (shares to add and shares to sell completely). */
+export const improveBody = z.object({
+  goal: z.enum(GOALS).default('balanced_risk'),
+  maxStock: share.default(0.2),
+  maxSector: share.default(0.4),
+  extra: z.number().min(0).max(1e10).default(0),
+  keep: z.array(symbol).max(HOLDINGS_MAX).default([]),
+  add: z.array(symbol).max(10).default([]).transform((a) => [...new Set(a)]),
+  drop: z.array(symbol).max(HOLDINGS_MAX).default([]).transform((a) => [...new Set(a)]),
+}).refine((b) => !b.add.some((a) => b.drop.includes(a)), { message: 'A stock cannot be added and removed at once', path: ['add'] });
+
 const holdings = z.array(z.object({ symbol, shares: z.number().int().min(1).max(1e7) })).min(1, 'Add at least one stock').max(HOLDINGS_MAX)
   .refine((h) => new Set(h.map((x) => x.symbol)).size === h.length, 'Each stock may appear once');
 

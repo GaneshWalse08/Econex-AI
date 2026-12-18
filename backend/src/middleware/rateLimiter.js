@@ -23,6 +23,18 @@ export const authLimiter = rateLimit({
   handler,
 });
 
+/** Assistant questions: each one can use a free AI request, so the limit is per signed-in user. */
+export const assistantLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.user._id),
+  skip: () => env.isTest,
+  handler: (_req, res) =>
+    res.status(429).json({ success: false, error: { code: 'RATE_LIMITED', message: 'That was many questions in one minute. Please wait a moment.' } }),
+});
+
 /** Endpoints that run ML models on request (CPU-heavy): a tighter per-client limit. */
 export const mlLimiter = rateLimit({
   windowMs: 60 * 1000,

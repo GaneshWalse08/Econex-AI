@@ -10,4 +10,5 @@ export const update = async (req, res) => send(res, await pf.update(req.user._id
 export const remove = async (req, res) => send(res, await pf.remove(req.user._id, req.validated.params.id));
 export const optimize = async (req, res) => send(res, await pf.optimize(req.validated.body));
 export const suggest = async (req, res) => send(res, await pf.suggest(req.user._id, req.validated.body));
+export const improve = async (req, res) => send(res, await pf.improve(req.user._id, req.validated.params.id, req.validated.body));
 export const evaluation = async (_req, res) => send(res, await pf.evaluation());

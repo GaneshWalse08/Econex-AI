@@ -128,6 +128,25 @@ describe('saved portfolios', () => {
     expect(res.body.meta.trackError).toBeTruthy();
   });
 
+  test('improve: checks the input, sends the stored shares, adds names, and only for the owner', async () => {
+    const improved = { goal: 'min_risk', sectors: { AAA: 'Banking', BBB: 'Power' }, trades: [{ symbol: 'BBB', action: 'sell' }, { symbol: 'AAA', action: 'buy' }],
+      before: { holdings: [{ symbol: 'BBB' }], facts: {} }, after: { holdings: [{ symbol: 'AAA' }], facts: {}, cash: 5 },
+      weak: [{ symbol: 'BBB', reasons: [], alternatives: [{ symbol: 'AAA', rank: 1 }] }], pricesAsOf: '2026-12-16', generatedAt: 'x' };
+    const spy = mlReply(improved);
+    for (const body of [{ goal: 'guess' }, { add: ['AAA'], drop: ['AAA'] }, { maxStock: 3 }, { extra: -1 }]) {
+      expect((await request(app).post(`/api/portfolios/${id}/improve`).set('Cookie', alice).send(body)).status).toBe(400);
+    }
+    expect(spy).not.toHaveBeenCalled();
+    expect((await request(app).post(`/api/portfolios/${id}/improve`).set('Cookie', bob).send({})).status).toBe(404);
+    const res = await request(app).post(`/api/portfolios/${id}/improve`).set('Cookie', alice).send({ goal: 'min_risk', add: ['aaa'], drop: ['CCC'], keep: ['ZZZ'] });
+    expect(res.status).toBe(200);
+    expect(spy.mock.calls[0][0]).toMatchObject({ url: '/ml/portfolio/improve',
+      data: { holdings: [{ symbol: 'BBB', shares: 5 }], cash: 100, goal: 'min_risk', add: ['AAA'], drop: [], keep: [], profile: null, maxStock: 0.2 } });
+    expect(res.body.data).toMatchObject({ profileUsed: false, portfolio: { id, name: 'Renamed' } });
+    expect(res.body.data.trades[0].name).toBe('Bbb Power');
+    expect(res.body.data.weak[0].alternatives[0].name).toBe('Aaa Bank');
+  });
+
   test('repeated stocks and bad ids are refused; delete works', async () => {
     expect((await request(app).post('/api/portfolios').set('Cookie', alice).send({ name: 'R', holdings: [{ symbol: 'AAA', shares: 1 }, { symbol: 'aaa', shares: 2 }] })).status).toBe(400);
     expect((await request(app).get('/api/portfolios/not-an-id').set('Cookie', alice)).status).toBe(400);

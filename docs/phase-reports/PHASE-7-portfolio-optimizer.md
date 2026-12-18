@@ -6,6 +6,7 @@
 > - A user chooses shares and an amount. ECONEX shows four ways to split the money, as whole shares in rupees with the cash left over.
 > - Suggested Portfolios offers three ready-made starting points: "For you" (from the investor profile), "By business type" and "Overall".
 > - Any of them can be saved, renamed, changed, deleted and followed against the NIFTY 50.
+> - **Update 2026-12-18:** a saved portfolio can also be **improved**: before and after, the whole shares to sell and buy, a weak-share check with swaps, past outcome ranges and the efficient frontier (section 7).
 > - **Nothing is ever bought or sold, and no return is promised.** All numbers come from past prices.
 > - In a 2018–2026 test the risk-based mixes were **calmer** than an equal split, but **not clearly more profitable**. The page says so.
 
@@ -79,13 +80,33 @@ Each suggestion shows the reason for the shares and for the split, and compares 
 - Changing the shares restarts the "since saved" date, with a warning first. Deleting takes two clicks.
 - Users can also enter their own shares by hand ("Create a portfolio yourself").
 
-## 7. "What was checked?"
+## 7. "Can I improve a portfolio I already saved?"
 
-- **Automated tests:** ML service 17 new (limits, risk parity, ESG tilt, Keep, price breaks, whole shares within limits, no look-ahead in the backtest, bootstrap, endpoints) — 256 in total pass; backend 12 new — 114 pass; frontend 10 new — 101 pass. The production build works.
-- **Browser, with real data,** at 1440 px and 390 px with beginner help on: build a mix, open the test, save, view the detail page, Overall and By business type suggestions, the list, and delete. No console errors, no failed requests, no sideways scrolling.
+Yes: Portfolio Optimizer → "Improve a saved portfolio", or "Improve this portfolio" on a saved portfolio's page. The user picks a goal (balanced risk, lowest risk, ESG-tilted, equal split, or "highest past return per risk"), the limits, and optionally money to add.
+
+| Part | What it shows | How |
+|---|---|---|
+| What this means | A few sentences on the result | Written by fixed rules from the numbers below. No AI model writes or calculates them |
+| Before and after | Money per business type (two donuts, same colour per type), ups and downs, worst fall, ESG score, largest holding | Both mixes described from the same 12 months of prices |
+| What to sell and buy | Whole shares per company, ₹ amounts, turnover, cost at 0.2% a trade | Today's shares at the latest close against the goal's mix; leftover cash never buys past a limit |
+| Shares to look at | Shares breaking a fixed rule, with better-ranked shares of the same business type to try | Rules: ≥1.5× as much of the risk as of the money (and ≥10% of the risk); above the stock limit; bottom third of the Module 8 ranking, or left out by it |
+| What the money became in the past | Worst, typical and best result over every past 1, 3 and 5-year period, for today's mix, the new mix and the NIFTY 50 | Constant weights, from the day the youngest share listed; about one period starts each month |
+| Efficient frontier | The calmest mix for each level of past return, with today's mix, the new mix and the other methods marked | Past 3-year returns, within the user's limits |
+| Keep the result | Save as a new portfolio, or replace the shares of the saved one (after a warning that its record restarts) | |
+
+**Honesty changes from the requested design.** The reference screenshots showed an "expected return of 102%" and a ₹16.9 lakh 5-year projection. Those come from assuming one past year repeats. ECONEX shows the range of past outcomes instead, labelled as past. "Maximize return" is offered as "Highest past return per risk", with a warning that it was not clearly better in the 2018–2026 test.
+
+**Hindsight is the main trap here, and the page says so.** On a real 8-share test portfolio holding Adani Enterprises, today's mix "would have" turned ₹1.48 lakh into ₹8.6 lakh over a typical past 5 years, against ₹4.9 lakh for the calmer balanced mix and ₹2.8 lakh for the NIFTY 50. That gap exists only because we already know which shares rose. The verdict says this in words whenever today's mix looks better in the past.
+
+**Found and fixed in the browser check:** after a swap, "today" was described without the share being swapped out; alternatives could rank lower than the share they would replace; the cash was missing from the first sentence; the facts table stretched to the donut height.
+
+## 8. "What was checked?"
+
+- **Automated tests:** ML service 17 new (limits, risk parity, ESG tilt, Keep, price breaks, whole shares within limits, no look-ahead in the backtest, bootstrap, endpoints) ; improving a saved portfolio 7 more (trades, money and limits kept, swaps, too-short history, outcome ranges, frontier, weak-share rules, endpoint) — 263 in total pass; backend 13 new — 115 pass; frontend 20 new — 111 pass. The production build works.
+- **Browser, with real data,** at 1440 px and 390 px with beginner help on: build a mix, open the test, save, view the detail page, Overall and By business type suggestions, the list, and delete; then improve a saved portfolio, try a swap and undo it, choose the return goal (warning shown), save as new, and replace. No console errors, no failed requests, no sideways scrolling.
 - **Found and fixed in the browser check:** whole shares bought with leftover cash could push a share past the user's limit (20.8% with a 20% limit); a hidden help pop-up made the page scroll sideways; uneven decimals ("54" next to "50.9").
 
-## 8. "What is missing or limited?"
+## 9. "What is missing or limited?"
 
 | Limit | Why |
 |---|---|
@@ -94,13 +115,15 @@ Each suggestion shows the reason for the shares and for the split, and compares 
 | Taxes, and costs other than 0.2% a trade | Not modelled |
 | Lowest risk trades a lot | 380% a year would cost more in practice |
 | Covariance from 12 months | Calm years can make the next year look safer than it is |
+| Tax on selling | Improving a portfolio can mean selling at a profit (capital gains tax). Not modelled; the page says taxes are not included |
+| Past outcome ranges use today's shares | Hindsight and survivorship make them look better than anyone could have earned |
 | No rebalancing alerts | The saved portfolio is followed, not managed |
 
-## 9. Where things are
+## 10. Where things are
 
 - **Pages:** `/portfolios/new` (Portfolio Optimizer), `/portfolios/suggested` (Suggested Portfolios, its own menu item), `/portfolios` (My Portfolios), `/portfolios/:id`
-- **ML service:** `ml-service/src/portfolio/` (`optimizer.py`, `suggest.py`, `evaluate.py`, `data.py`), `POST /ml/portfolio/optimize`, `/suggest`, `/track`
-- **Backend:** `portfolio.service.js`, routes `/api/portfolios` (optimize, suggest, evaluation, list, create, detail, update, delete)
+- **ML service:** `ml-service/src/portfolio/` (`optimizer.py`, `suggest.py`, `improve.py`, `evaluate.py`, `data.py`), `POST /ml/portfolio/optimize`, `/suggest`, `/improve`, `/track`
+- **Backend:** `portfolio.service.js`, routes `/api/portfolios` (optimize, suggest, evaluation, list, create, detail, update, delete, `POST /:id/improve`)
 - **Data:** `portfolios` (one per saved portfolio, private), test results in `modelevaluations` (module M9)
 - **Command** (from `ml-service/`): `python -m src.portfolio.evaluate run`
 

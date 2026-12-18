@@ -40,6 +40,9 @@ Thumbs.db
 !.vscode/extensions.json
 *.log
 
+# Downloaded search model of the assistant
+backend/.cache/
+
 # Local tools and run stores
 .tools/
 ml-service/mlflow.db

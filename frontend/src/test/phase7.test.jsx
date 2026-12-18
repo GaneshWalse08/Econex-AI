@@ -59,7 +59,7 @@ beforeEach(() => {
 
 describe('Phase 7 wiring and words', () => {
   test('three pages in the menu, all built', () => {
-    expect(CURRENT_PHASE).toBe(7);
+    expect(CURRENT_PHASE).toBeGreaterThanOrEqual(7);
     const m9 = allNavItems.filter((i) => i.module === 'M9').map((i) => i.label);
     expect(m9).toEqual(['Portfolio Optimizer', 'Suggested Portfolios', 'My Portfolios']);
   });

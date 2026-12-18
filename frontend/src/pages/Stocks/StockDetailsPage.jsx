@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, ExternalLink, ListChecks } from 'lucide-react';
+import { ArrowLeft, Bot, ChevronDown, ExternalLink, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import PriceChart, { DEFAULT_LAYERS } from '../../charts/PriceChart.jsx';
@@ -100,7 +100,10 @@ export default function StockDetailsPage() {
                 </a>
               )}
             </div>
-            <div className="mt-3"><WatchlistButton symbol={symbol} /></div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <WatchlistButton symbol={symbol} />
+              <Link to={`/assistant?ask=${encodeURIComponent(`Tell me about ${name}`)}`} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-sky-300 hover:bg-white/5 hover:text-sky-200"><Bot className="size-4" aria-hidden /> Ask the assistant</Link>
+            </div>
           </div>
           {quote && (
             <div className="text-right">

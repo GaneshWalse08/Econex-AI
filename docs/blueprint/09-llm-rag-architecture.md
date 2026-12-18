@@ -1,5 +1,7 @@
 # 09 — LLM, RAG & Tool-Calling Architecture
 
+> **Update 2026-12-18 (Phase 8):** the principle below was kept, the components were simplified. There is no separate `ai-engine/` and no Qdrant: the assistant runs inside the backend (`backend/src/assistant/`) with its vectors in MongoDB, and uses Gemini and Groq. Reasons and results: [Phase 8 report](../phase-reports/PHASE-8-research-assistant.md).
+
 ## 1. Principle
 
 **The LLM explains; it never computes.** Prices, returns, ratios, weights, probabilities and scores come only from tool outputs, which are deterministic Python/Node functions or validated models. The LLM's job has four parts:

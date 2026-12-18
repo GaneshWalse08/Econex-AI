@@ -1,0 +1,163 @@
+[
+ {
+  "topic": "ghg_projects",
+  "sections": [
+   "Details of project related to reducing green house gas emission"
+  ],
+  "plain": "What is the business doing to cut the pollution that warms the planet?",
+  "keyword": "projects to reduce greenhouse gas emissions"
+ },
+ {
+  "topic": "waste",
+  "sections": [
+   "Details of waste management practices adopted in your establishments and the strategy adopted by company to reduce usage of hazardous and to"
+  ],
+  "plain": "How does the firm deal with the rubbish and dangerous chemicals it produces?",
+  "keyword": "waste management practices hazardous toxic chemicals"
+ },
+ {
+  "topic": "targets",
+  "sections": [
+   "Specific commitments goals and targets set by the entity with defined timelines"
+  ],
+  "plain": "Which promises with deadlines has the business made about its future impact?",
+  "keyword": "sustainability commitments goals targets timelines"
+ },
+ {
+  "topic": "target_performance",
+  "sections": [
+   "Performance of the entity against the specific commitments goals and targets along with reasons in case the same are not met"
+  ],
+  "plain": "Did they actually deliver on the promises they made, and if not why?",
+  "keyword": "performance against goals and targets"
+ },
+ {
+  "topic": "workplace_safety",
+  "sections": [
+   "Describe the measures taken by the entity to ensurea safe and healthy work place",
+   "Details of occupational health and safety management system"
+  ],
+  "plain": "How are staff protected from getting hurt or sick on the job?",
+  "keyword": "occupational health and safety measures workplace"
+ },
+ {
+  "topic": "hazard_identification",
+  "sections": [
+   "Desclosure of the processes used to identify work related hazards and assess risks ona routine and non routine basis by the entity"
+  ],
+  "plain": "How do they spot dangers at work before accidents happen?",
+  "keyword": "process to identify work-related hazards and assess risks"
+ },
+ {
+  "topic": "anti_corruption",
+  "sections": [
+   "Anti corruption or anti bribery policy"
+  ],
+  "plain": "Are there rules stopping people from taking or paying bribes?",
+  "keyword": "anti-corruption anti-bribery policy"
+ },
+ {
+  "topic": "consumer_complaints",
+  "sections": [
+   "Describe the mechanisms in place to receive and respond to consumer complaints and feedback"
+  ],
+  "plain": "If a buyer is unhappy, how can they tell the business and get it fixed?",
+  "keyword": "consumer complaints and feedback mechanism"
+ },
+ {
+  "topic": "community_grievances",
+  "sections": [
+   "Describe the mechanisms to receive and redress grievances of the community"
+  ],
+  "plain": "How can people living near its sites raise problems with the business?",
+  "keyword": "community grievance redressal mechanism"
+ },
+ {
+  "topic": "human_rights_grievances",
+  "sections": [
+   "Describe the internal mechanisms in place to redress grievances related to human rights issues"
+  ],
+  "plain": "What happens when someone says their basic rights were violated?",
+  "keyword": "grievances related to human rights issues"
+ },
+ {
+  "topic": "director_statement",
+  "sections": [
+   "Statement by director responsible for the business responsibility report highlightingesg related challenges targets and achievements"
+  ],
+  "plain": "What does the senior leader say were this year's biggest challenges and wins?",
+  "keyword": "director statement ESG challenges targets achievements"
+ },
+ {
+  "topic": "sustainability_committee",
+  "sections": [
+   "Details of specified committee of the board or director responsible for decision making on sustainability related issues"
+  ],
+  "plain": "Who at the top is in charge of decisions on its social and environmental impact?",
+  "keyword": "board committee responsible for sustainability"
+ },
+ {
+  "topic": "plastic_reclaim",
+  "sections": [
+   "Describe the processes in place to safely reclaim your products for reusing recycling and disposing at the end of life for plastics includin"
+  ],
+  "plain": "What happens to the packaging after customers throw it away?",
+  "keyword": "reclaim plastic packaging recycling end of life"
+ },
+ {
+  "topic": "ewaste_reclaim",
+  "sections": [
+   "Describe the processes in place to safely reclaim your products for reusing recycling and disposing at the end of life fore waste"
+  ],
+  "plain": "How are old electronic devices collected and disposed of?",
+  "keyword": "e-waste reclaim recycling disposal"
+ },
+ {
+  "topic": "zero_liquid_discharge",
+  "sections": [
+   "Details of coverage and implementation if for zero liquid discharge"
+  ],
+  "plain": "Does dirty water from its plants get released or fully reused?",
+  "keyword": "zero liquid discharge implementation"
+ },
+ {
+  "topic": "conflict_of_interest",
+  "sections": [
+   "Details of the entity have processes in place to avoid or manage conflict of interests involving members of the board"
+  ],
+  "plain": "How do they stop board members from favouring their own private interests?",
+  "keyword": "conflict of interest board members"
+ },
+ {
+  "topic": "stakeholder_identification",
+  "sections": [
+   "Describe the processes for identifying key stakeholder groups of the entity"
+  ],
+  "plain": "How does the business decide whose views matter most to it?",
+  "keyword": "process for identifying key stakeholder groups"
+ },
+ {
+  "topic": "value_chain_impact",
+  "sections": [
+   "Disclose any significant adverse impact to the environment arising from the value chain of the entity what mitigation or adaptation measures"
+  ],
+  "plain": "Do its suppliers harm nature, and what is being done about it?",
+  "keyword": "adverse environmental impact value chain mitigation"
+ },
+ {
+  "topic": "vulnerable_groups",
+  "sections": [
+   "Details of instances of engagement with and actions taken to address the concerns of vulnerable marginalized stakeholder groups"
+  ],
+  "plain": "How does it help poor or excluded people affected by its work?",
+  "keyword": "vulnerable marginalized stakeholder groups engagement"
+ },
+ {
+  "topic": "biodiversity",
+  "sections": [
+   "Details of significant direct and indirect impact of the entity on biodiversity in such areas along with prevention and remediation activiti"
+  ],
+  "plain": "Is it damaging forests, animals or protected land, and how is that repaired?",
+  "keyword": "impact on biodiversity prevention remediation"
+ }
+]

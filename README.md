@@ -12,9 +12,8 @@ ECONEX AI has 10 modules: (1) market dashboard, (2) stock intelligence, (3) ESG 
 | Path | Responsibility |
 |---|---|
 | `frontend/` | React + Vite + Tailwind + Redux Toolkit UI |
-| `backend/` | Node.js/Express API gateway: auth, users, portfolios, orchestration, caching, jobs |
+| `backend/` | Node.js/Express API gateway: auth, users, portfolios, orchestration, caching, jobs; the research assistant (`src/assistant/`) |
 | `ml-service/` | Python FastAPI service: features, ESG scoring and prediction, NLP, news impact, optimization |
-| `ai-engine/` | (Phase 8) RAG, embeddings, LLM provider abstraction, tools |
 | `docs/blueprint/` | Phase 0 technical blueprint |
 | `docs/phase-reports/` | Per-phase explanation reports |
 | `infrastructure/` | (later) monitoring, MLOps, deployment configs |
@@ -32,8 +31,9 @@ ECONEX AI has 10 modules: (1) market dashboard, (2) stock intelligence, (3) ESG 
 | Automated external data | ✅ Done: one command downloads, validates, maps, versions (DVC), tracks (MLflow) and stores 7 open datasets; 2 blocked sources reported ([report](docs/datasets/D6-automated-dataset-pipeline.md), [data dictionary](docs/datasets/D6-data-dictionary.md)) |
 | 5 News sentiment + impact (M6, M7) | ✅ Done: FinBERT reads live headlines (macro-F1 0.874) from GDELT, Finnhub and Marketaux. Tested on 198 days of past news: mood and price move together weakly on the same day, but news did not help predict next-day direction, and the page says so ([report](docs/phase-reports/PHASE-5-news-sentiment-impact.md), [datasheet](docs/datasets/D11-live-news.md)) |
 | 6 Investor profile + recommendations (M8) | ✅ Done: risk level from visible points; rule-based vs content-based vs hybrid lists with reasons and warnings; no reliable evidence that they beat the market, and the page says so ([report](docs/phase-reports/PHASE-6-recommendations.md)) |
-| 7 Portfolio optimizer (M9) | ✅ Done: four ways to split chosen shares (equal, lowest risk, balanced risk, ESG-tilted) into whole shares in rupees; suggested portfolios (for you / by business type / overall); saved portfolios followed against the NIFTY 50. In a 2018–2026 monthly test the risk-based mixes were calmer than an equal split but not clearly more profitable, and the page says so ([report](docs/phase-reports/PHASE-7-portfolio-optimizer.md)) |
-| 7–10 | Planned: Modules 9–10, MLOps, deployment. See [module alignment](docs/blueprint/13-ten-module-alignment.md) |
+| 7 Portfolio optimizer (M9) | ✅ Done: four ways to split chosen shares (equal, lowest risk, balanced risk, ESG-tilted) into whole shares in rupees; suggested portfolios (for you / by business type / overall); saved portfolios followed against the NIFTY 50 and improved (before/after, whole shares to sell and buy, weak-share swaps, past outcome ranges, efficient frontier). In a 2018–2026 monthly test the risk-based mixes were calmer than an equal split but not clearly more profitable, and the page says so ([report](docs/phase-reports/PHASE-7-portfolio-optimizer.md)) |
+| 8 Research assistant (M10) | ✅ Done: answers questions from ECONEX data with a source for every fact; free AI (Gemini, Groq) only words the answer and every number is checked; works without a key too. Right data chosen for 48 of 54 unseen questions. In a live test 18 of 20 answers were worded by the AI and passed the check ([report](docs/phase-reports/PHASE-8-research-assistant.md)) |
+| 9–10 | Planned: MLOps and model evaluation, deployment. See [module alignment](docs/blueprint/13-ten-module-alignment.md) |
 
 ## Quick start (local, without Docker)
 
@@ -57,6 +57,10 @@ docker compose up -d redis              # then set REDIS_URL=redis://localhost:6
 
 # Backend (new terminal)
 cd backend && npm install && npm run dev   # http://localhost:5000/api/health
+
+# Research assistant, once: report passages and search model. Free AI keys are optional (see .env.example)
+cd ml-service && python -m src.ml.greenwashing.publish
+cd backend && npm run assistant:model
 
 # Frontend (new terminal)
 cd frontend && npm install && npm run dev  # http://localhost:5173

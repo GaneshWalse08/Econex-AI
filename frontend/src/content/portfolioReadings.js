@@ -64,3 +64,75 @@ export function pastReading(d) {
   if (n && eq.perYear > n.perYear) parts.push(`Even the equal split made ${pct(eq.perYear, 1)} a year against the NIFTY 50’s ${pct(n.perYear, 1)}. Part of that gap is not real: the test only includes companies that are still listed today, so do not expect it in the future.`);
   return parts.join(' ');
 }
+
+/** Goals for improving a saved portfolio. `warn` is shown next to a goal the past test did not support. */
+export const GOALS = {
+  balanced_risk: { label: 'Balanced risk', text: METHODS.balanced_risk.text },
+  min_risk: { label: 'Lowest risk', text: METHODS.min_risk.text },
+  esg_tilt: { label: 'ESG-tilted', text: METHODS.esg_tilt.text },
+  equal: { label: 'Equal split', text: METHODS.equal.text },
+  max_sharpe: {
+    label: 'Highest past return per risk',
+    text: 'Puts the most money in the shares that earned most over the last 3 years for their ups and downs.',
+    warn: 'Careful: this trusts past returns. In the 2018–2026 test it was not clearly better than an equal split, and it traded about 7 times as much.',
+  },
+};
+
+const rupee = (v) => `₹${formatNumber(v, 0)}`;
+const longest = (o) => (o ? Object.values(o.periods).filter((p) => p.count > 0).sort((a, b) => b.years - a.years)[0] : null);
+
+/** "What this means": the improvement in plain sentences, built by fixed rules from the numbers on the page. */
+export function improveReading(d) {
+  const b = d.before.facts;
+  const a = d.after.facts;
+  const out = [];
+  if (b) {
+    const top = [...d.before.holdings].sort((x, y) => y.value - x.value)[0];
+    const risk = b.riskShare?.[top.symbol];
+    const cash = d.cash + d.extra;
+    out.push(`Today ${d.before.holdings.length} shares are worth ${rupee(d.valueNow)}${cash >= 1 ? `, plus ${rupee(cash)} in cash${d.extra ? ' (including the money you add)' : ''}` : ''}. The largest, ${top.name ?? top.symbol}, holds ${pct(top.weight)} of the money${isNum(risk) ? ` and carries ${pct(risk)} of the risk` : ''}.`);
+    const calmer = a.volatility < b.volatility - 0.005 ? 'calmer' : a.volatility > b.volatility + 0.005 ? 'bumpier' : 'about as bumpy';
+    let s = `With “${d.goalLabel}”, the mix would be ${calmer}: ups and downs of ${pct(a.volatility, 1)} a year instead of ${pct(b.volatility, 1)}, and a worst fall over the last 3 years of ${pct(a.worstFall, 1)} instead of ${pct(b.worstFall, 1)}.`;
+    if (isNum(a.esgScore) && isNum(b.esgScore)) s += ` The ESG score would be ${a.esgScore.toFixed(1)} instead of ${b.esgScore.toFixed(1)}.`;
+    out.push(s);
+  }
+  const moves = d.trades.filter((t) => t.action !== 'keep').length;
+  out.push(moves ? `To get there: ${moves} trades, selling about ${rupee(d.sold)} and buying about ${rupee(d.bought)}, which would cost about ${rupee(d.costEstimate)} at ${pct(d.costRate, 1)} a trade (taxes not included).`
+    : 'The portfolio already matches this goal: nothing needs to be sold or bought.');
+  const lb = longest(d.outcomes.before);
+  const la = d.outcomes.after?.periods?.[lb?.years];
+  if (lb && la?.count) {
+    const diff = la.typical - lb.typical;
+    if (Math.abs(diff) > 0.02 * lb.typical) {
+      out.push(diff < 0
+        ? `Over a typical ${lb.years}-year period in the past, today’s mix would have ended higher (${rupee(lb.typical)} against ${rupee(la.typical)}). That is hindsight: those shares are easy to like now that we know they rose. The new mix aims for less risk, not more return.`
+        : `Over a typical ${lb.years}-year period in the past, the new mix would have ended higher (${rupee(la.typical)} against ${rupee(lb.typical)}). That is hindsight too, not a promise.`);
+    }
+  }
+  if (d.weak.length) out.push(`${d.weak.length === 1 ? '1 share breaks' : `${d.weak.length} shares break`} a rule: see “Shares to look at”.`);
+  return out;
+}
+
+/** Notes about what could not be changed or had to be loosened. */
+export function improveNotes(d) {
+  const out = [...(d.limits?.notes ?? [])];
+  const n = d.names ?? {};
+  if (d.stuck?.length) out.push(`Left exactly as they are, because they have less than 12 months of prices: ${d.stuck.map((s) => n[s] ?? s).join(', ')}.`);
+  if (d.after.notBought?.length) out.push(`Not bought, because one share costs more than its part of the money: ${d.after.notBought.map((s) => n[s] ?? s).join(', ')}.`);
+  return out;
+}
+
+/** Where today's portfolio sits against the efficient frontier, in one sentence. */
+export function frontierReading(f) {
+  const b = f.points.before;
+  if (!b || f.curve.length < 2) return null;
+  const c = f.curve;
+  const i = c.findIndex((p) => p.ret >= b.ret);
+  if (i <= 0) return i === 0 ? 'Your portfolio today is close to the calmest mix these shares allowed in the past.' : 'Your portfolio today had a higher past return than any mix within your limits, because it holds more of some shares than the limits allow.';
+  const t = (b.ret - c[i - 1].ret) / (c[i].ret - c[i - 1].ret || 1);
+  const needed = c[i - 1].risk + t * (c[i].risk - c[i - 1].risk);
+  const extra = b.risk - needed;
+  return extra > 0.01
+    ? `Your portfolio today had ${pct(b.risk, 1)} ups and downs a year for a past return of ${pct(b.ret, 1)} a year. A mix of the same shares had the same past return with about ${pct(needed, 1)}: ${(extra * 100).toFixed(1)} percentage points less ups and downs.`
+    : 'Your portfolio today is close to the line: for its past return, it took little more risk than needed.';
+}

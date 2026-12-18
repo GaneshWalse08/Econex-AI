@@ -15,7 +15,7 @@ The project scope is now **exactly 10 modules**. This document maps the earlier 
 | 7 | News impact (price-only vs price + news) | 5 | ✅ Done. Tested on June to December 2026: news did not help predict next-day direction | `/news/impact` |
 | 8 | Recommendations (rule / content / hybrid) | 6 | ✅ Done | `/onboarding`, `/recommendations` |
 | 9 | Portfolio optimizer (equal / min variance / risk parity / ESG-tilted) | 7 | ✅ Done. Tested 2018–2026: calmer than an equal split, not clearly more profitable | `/portfolios/new`, `/portfolios/suggested`, `/portfolios` |
-| 10 | RAG assistant | 8 | Planned | `/assistant` |
+| 10 | RAG assistant | 8 | ✅ Done. Every number is checked against its source; works with or without a free AI key | `/assistant` |
 | — | Basic MLOps (MLflow, DVC), model evaluation | 9 | Planned | `/models` |
 | — | Deployment and documentation | 10 | Planned | — |
 

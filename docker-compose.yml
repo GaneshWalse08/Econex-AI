@@ -1,7 +1,7 @@
 # ECONEX AI — local full stack.  Usage: cp .env.example .env  (set secrets)  →  docker compose up --build
 # Mongo is published on host port 27018 so it does not clash with a local MongoDB on 27017.
 # Set MONGODB_URI in .env to use Atlas instead of the bundled mongo container.
-# Qdrant and MLflow are added in the phases that first use them.
+# The assistant (Phase 8) searches inside the backend, with its vectors in MongoDB: no separate vector database is needed.
 name: econex
 
 services:
@@ -52,6 +52,9 @@ services:
       ML_SERVICE_URL: http://ml-service:8000
       ML_SERVICE_API_KEY: ${ML_SERVICE_API_KEY}
       CLIENT_ORIGIN: http://localhost:8080
+      # Research assistant: both keys are optional and free. Without them ECONEX words the answers itself.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     ports: ["5000:5000"]
 
   frontend:

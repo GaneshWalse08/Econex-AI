@@ -10,7 +10,7 @@ const pillars = [
   { icon: TriangleAlert, title: 'Evidence-based greenwashing risk', text: 'Claims are checked against retrieved evidence and disclosed metrics, with sources shown.' },
   { icon: BrainCircuit, title: 'News and ESG models, fairly tested', text: 'News sentiment, news impact and ESG prediction models are compared against simple baselines on data they never saw.' },
   { icon: Scale, title: 'ESG-constrained optimisation', text: 'Portfolios sized in whole shares, optimised under your risk, sector and sustainability constraints.' },
-  { icon: Sparkles, title: 'Grounded AI explanations', text: 'The assistant explains platform calculations with citations — it never invents numbers.' },
+  { icon: Sparkles, title: 'Grounded AI explanations', text: 'The assistant answers from platform data with sources, and every number is checked before you see it.' },
 ];
 
 export default function LandingPage() {

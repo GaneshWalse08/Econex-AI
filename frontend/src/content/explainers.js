@@ -14,6 +14,16 @@
  */
 
 export const PAGE_INTROS = {
+  assistant: {
+    summary: 'Ask a question in your own words. The answer comes from ECONEX data and shows where every fact was found.',
+    steps: [
+      'Type a question, or press one of the examples. Name the company if it is about one, for example “How much debt does Tata Steel have?”',
+      'Press a small number such as 1 in the answer to see the source behind that sentence.',
+      'Ask a follow-up like “and its water use?”. The assistant remembers which company you meant.',
+      'Press “Open this page in ECONEX” in a source to see the full page.',
+    ],
+    careful: 'It explains facts. It cannot tell you what to buy, and nobody can know future prices.',
+  },
   investorProfile: {
     summary: 'A few questions about your goal, your money and your comfort with ups and downs. ECONEX uses your answers to suggest companies to look into.',
     steps: [
@@ -193,6 +203,15 @@ export const PAGE_INTROS = {
     ],
     careful: 'The mixes are built from the last 12 months of prices. They describe risk, not future returns. ECONEX never buys or sells for you.',
   },
+  improvePortfolio: {
+    summary: 'Pick a portfolio you saved and a goal. ECONEX shows how its mix would change, the whole shares to sell and buy, which shares carry too much risk, and how both mixes did in the past.',
+    steps: [
+      'Choose a saved portfolio and a goal, for example “Balanced risk”, then press “Analyse”.',
+      'Read “What this means”, then compare before and after, and look at the list of shares to sell and buy.',
+      'Under “Shares to look at”, try a suggested swap to see its effect. Keep the result as a new portfolio, or replace the old one.',
+    ],
+    careful: 'Nothing is bought or sold. The numbers come from past prices, and the past results of shares you already chose look better than they really were (hindsight).',
+  },
   myPortfolios: {
     summary: 'The portfolios you saved, what they are worth today and how they have done since you saved them, next to the NIFTY 50.',
     steps: [
@@ -218,6 +237,20 @@ export const PAGE_INTROS = {
 };
 
 export const EXPLAINERS = {
+  assistantChat: {
+    what: 'You can ask about a company, compare companies, look for companies, ask what a word means, or ask about your own portfolio.',
+    example: '“Compare TCS and Infosys” shows their ESG scores, profits and debt side by side.',
+    careful: 'It knows only what ECONEX has collected: 146 large Indian companies. If something is missing, it says so.',
+  },
+  assistantHow: {
+    what: 'The AI is used like a writer, not like a calculator. ECONEX finds the facts; the AI only puts them into simple words.',
+    why: 'AI chatbots sometimes invent numbers that sound right. Checking each number against its source stops most of that.',
+    careful: 'The check reads figures such as 48.7%. It cannot catch every mistake, for example a number written as a word. Look at the sources for anything important.',
+  },
+  assistantTests: {
+    what: 'Results of testing the assistant on questions with known answers.',
+    careful: 'Test questions are never exactly like real ones, so expect it to misunderstand you sometimes. Saying it in other words usually helps.',
+  },
   // ── Portfolios (Module 9) ──
   portfolioPick: {
     what: 'The shares to build the portfolio from. Every mix uses only these.',
@@ -252,6 +285,44 @@ export const EXPLAINERS = {
     what: 'The value of this portfolio on every trading day since you saved it, next to the same money in the NIFTY 50.',
     example: '₹1,00,000 that became ₹1,04,000 while the NIFTY 50 line reached ₹1,02,000 did 2% better than the market in that time.',
     careful: 'This line includes dividends; the value at the top uses today’s prices only, so the two can differ a little.',
+  },
+  improvePick: {
+    what: 'Which saved portfolio to improve, and what “better” should mean for it.',
+    example: 'Goal “Lowest risk”: ECONEX looks for the calmest mix of the same shares, within your limits.',
+    how: ['Add money if you want to invest more at the same time; it is split along with the rest.', 'Shares with less than 12 months of prices are left exactly as they are.'],
+    careful: '“Highest past return per risk” trusts the last 3 years’ returns. In the 2018–2026 test this was not clearly better than an equal split and traded far more, so it is offered with a warning.',
+  },
+  improveVerdict: {
+    what: 'The result in a few sentences, written from the numbers below by fixed rules. No AI model writes or calculates these numbers.',
+    careful: 'It describes the past. It is not advice to buy or sell.',
+  },
+  improveBeforeAfter: {
+    what: 'Your portfolio today next to the suggested mix: money per business type, and the past facts about each.',
+    example: 'If ups and downs fall from 18% to 15% a year, the new mix moved less in the last 12 months. It does not mean it will earn more.',
+  },
+  improveTrades: {
+    what: 'The whole shares to sell and to buy to get from today’s mix to the new one, at the latest closing prices.',
+    example: 'Sell 14 shares of a ₹2,400 share (about ₹33,600) and use the money to buy smaller amounts of seven others.',
+    careful: 'Trading costs and taxes are real. The cost shown assumes 0.2% per trade; selling shares at a profit can also mean capital gains tax.',
+  },
+  improveWeak: {
+    what: 'Shares that break one of three fixed rules, with better-ranked shares of the same business type you could try instead.',
+    how: [
+      'Risk-heavy: it carries at least 1.5 times as much of the risk as of the money (and at least 10% of the risk).',
+      'Too big: it holds more of the money than your limit per stock.',
+      'Ranked low: it is in the bottom third of the Recommendations ranking for your profile, or the ranking leaves it out.',
+    ],
+    careful: 'The ranking scores fit (ESG, finances, value, calm prices), not future returns. A flag is a reason to look, not a reason to sell.',
+  },
+  improveOutcomes: {
+    what: 'What the money would have become over every past 1, 3 and 5-year period, for today’s mix, the new mix and the NIFTY 50.',
+    example: '“Typical ₹1,20,000, from ₹90,000 to ₹1,60,000” over 1 year means half of the past 1-year periods ended above ₹1,20,000, the worst at ₹90,000 and the best at ₹1,60,000.',
+    careful: 'These are today’s shares looked at backwards. Shares that rose a lot are easy to choose afterwards, so these ranges look better than anyone could have earned. They are not a forecast.',
+  },
+  improveFrontier: {
+    what: 'Each dot is a mix of these shares: how bumpy it was (across) and its past return (up). The line is the calmest mix for each level of past return.',
+    example: 'A dot far to the right of the line took more risk than it needed for the return it had.',
+    careful: 'Past returns of the last 3 years only. The line will look different next year.',
   },
   suggestWhy: {
     what: 'Why ECONEX chose these shares and this way of splitting the money.',
@@ -900,5 +971,5 @@ export const MODULE_ABOUT = {
   '/portfolios': 'Your saved portfolios and how they have done.',
   '/portfolios/suggested': 'Ready-made portfolios: matched to your profile, to the business types you choose, or spread over the whole market.',
   '/onboarding': 'A short set of questions about your goals, how long you plan to invest, and how comfortable you are with ups and downs.',
-  '/assistant': 'An AI helper that answers your questions using ECONEX data and shows where each answer came from. All calculations are done by the platform, not by the AI.',
+  '/assistant': 'An AI helper that answers your questions from ECONEX data and shows where each fact came from. The platform does all the calculations; the AI only puts the facts into simple words, and every number is checked.',
 };

@@ -13,6 +13,9 @@
     "start": "node src/server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "make-admin": "node --env-file-if-exists=.env scripts/makeAdmin.js",
+    "assistant:knowledge": "node --env-file-if-exists=.env scripts/buildKnowledge.mjs",
+    "assistant:eval": "node --env-file-if-exists=.env scripts/evalAssistant.mjs",
+    "assistant:model": "node scripts/fetchModel.mjs",
     "cache:clear": "node --env-file-if-exists=.env scripts/clearCache.js"
   },
   "jest": {
@@ -21,6 +24,7 @@
     "testTimeout": 60000
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "axios": "^1.22.0",
     "bcryptjs": "^3.0.3",
     "bullmq": "^6.7.13",

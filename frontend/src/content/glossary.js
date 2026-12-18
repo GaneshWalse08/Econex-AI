@@ -194,7 +194,34 @@ export const GLOSSARY = {
   riskShare: 'Share of risk: how much of the portfolio’s ups and downs comes from this one stock. A small amount in a very jumpy share can still carry a large share of the risk.',
   returnPerRisk: 'Return per unit of risk: the yearly return divided by the yearly ups and downs. 0.8 means 8% a year for every 10% of ups and downs. Higher is better.',
   survivorship: 'Survivorship bias: testing on today’s companies leaves out those that failed or shrank in the past, so every past result looks better than it really was.',
+  efficientFrontier: 'Efficient frontier: for each level of past return, the calmest mix these shares allowed. A portfolio below the line took more risk than it needed for what it earned in the past. It is drawn from the past and says nothing certain about the future.',
+  turnover: 'Turnover: how much of the portfolio is sold and bought again to make a change. 25% on ₹1,00,000 means about ₹25,000 of shares sold and the same bought. Every trade costs money, so lower is cheaper.',
+  hindsight: 'Hindsight: judging today’s choice of shares by how they did before you chose them. Shares that rose a lot are easy to pick afterwards, so past results of today’s holdings look better than anyone could have earned.',
+  pastPeriods: 'Past periods: ECONEX looks at every 1, 3 and 5-year stretch in the price history, starting about once a month, and shows the worst, the typical (middle) and the best result. It shows how wide the range was, not what will happen.',
   correlation: 'Moving together (correlation): whether two shares tend to rise and fall on the same days. Spreading money over shares that do not move together smooths the ups and downs.',
+
+  // ── Everyday investing words (also answered by the AI Research Assistant) ────
+  diversification: 'Diversification means not putting all your money in one place. If you own one company and it fails, you lose a lot. If you own 15 companies from different types of business, one failure hurts much less. It lowers risk but cannot remove it.',
+  stockExchange: 'A stock exchange is the marketplace where shares are bought and sold. India has two big ones: the NSE (National Stock Exchange) and the BSE (Bombay Stock Exchange).',
+  sebi: 'SEBI (Securities and Exchange Board of India) is the government body that makes and enforces the rules for India’s share market, so that companies and brokers treat investors fairly.',
+  demat: 'A demat account holds your shares in electronic form, like a bank account holds your money. You need one, plus a broker, to buy shares in India.',
+  ipo: 'IPO (initial public offering): the first time a company sells its shares to the public. After that, people buy and sell the shares among themselves on the stock exchange.',
+  mutualFund: 'A mutual fund collects money from many people and a manager invests it in many shares or bonds. You own units of the fund, and the price of one unit is called the NAV (net asset value). ECONEX covers shares, not mutual funds.',
+  sip: 'SIP (systematic investment plan): investing a fixed amount regularly, for example ₹1,000 every month, instead of a large sum at once. You buy more when prices are low and less when they are high.',
+  bond: 'A bond is a loan you give to a company or the government. They pay you interest and return the money on a fixed date. Bonds usually move less than shares, but they can also lose value. ECONEX does not cover bonds.',
+  bullBear: 'A bull market is a long period of rising prices; a bear market is a long period of falling prices, often described as a fall of 20% or more from the top.',
+  stockSplit: 'A stock split cuts each share into smaller ones. One ₹1,000 share split 1-to-10 becomes ten ₹100 shares. You own the same value as before.',
+  bonusShares: 'Bonus shares are extra shares a company gives its owners for free. The price falls to match, so the total value stays about the same.',
+  inflation: 'Inflation is how fast everyday prices rise. At 6% inflation, something that costs ₹100 today costs about ₹106 next year, so savings that grow slower than that lose buying power.',
+  liquidity: 'Liquidity means how easily something can be turned into cash without changing its price. Shares of big companies are easy to sell quickly; shares that trade rarely are not.',
+  dividend: 'A dividend is a part of the profit that a company pays in cash to its owners. If it pays ₹10 per share and you own 20 shares, you get ₹200. A company can cut or stop it at any time.',
+  netZero: 'Net zero means a company removes as much greenhouse gas from the air as it still puts in. A promise for 2050 is only a plan: look for targets for the next few years and for real falls in emissions.',
+  carbonOffset: 'A carbon offset pays for a project that saves or removes greenhouse gas somewhere else, such as planting trees, to balance a company’s own emissions. It does not reduce what the company itself emits.',
+
+  // ── Research assistant (Module 10) ──────────────────────────────────────────
+  llm: 'A language model (LLM) is an AI program that has learned to write by reading huge amounts of text. It writes well but can make things up, so ECONEX gives it the facts and checks what it writes.',
+  rag: 'Retrieval (RAG, retrieval-augmented generation): first find the right facts, then let the AI write using only those facts. It is like an open-book exam instead of answering from memory.',
+  citation: 'A source number, such as 1, shows where a fact was found. Press it to see the source and check the fact yourself.',
 
   // ── Platform ────────────────────────────────────────────────────────────────
   dataQuality: 'A data warning means something in the raw data looks wrong, for example a price drop caused by a company splitting into two. Numbers around that date may be misleading.',

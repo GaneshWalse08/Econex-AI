@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import adminRoutes from './admin.routes.js';
+import assistantRoutes from './assistant.routes.js';
 import authRoutes from './auth.routes.js';
 import esgRoutes from './esg.routes.js';
 import greenwashingRoutes from './greenwashing.routes.js';
@@ -24,8 +25,8 @@ router.use('/news', newsRoutes);
 router.use('/investor', investorRoutes);
 router.use('/recommendations', recommendationRoutes);
 router.use('/portfolios', portfolioRoutes);
+router.use('/assistant', assistantRoutes);
 router.use('/admin', adminRoutes);
 router.use('/', systemRoutes);
-// Phase 8+: assistant
 
 export default router;

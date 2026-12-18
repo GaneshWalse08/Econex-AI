@@ -131,6 +131,30 @@ export async function remove(userId, id) {
   return list(userId);
 }
 
+/**
+ * Improve a saved portfolio: the ML service compares today's mix with the goal's mix for the same shares (plus any swaps)
+ * and lists the whole shares to sell and buy. The user's investor profile, if any, is used to rank the shares for the
+ * weak-share check; without one, an average investor's ranking is used and the page says so. Nothing is saved or traded here.
+ */
+export async function improve(userId, id, body) {
+  const p = await own(userId, id);
+  const doc = await InvestorProfile.findOne({ userId }).lean();
+  const profile = doc ? rankingInput(doc, riskProfile(doc)) : null;
+  const held = new Set(p.holdings.map((h) => h.symbol));
+  const input = { holdings: p.holdings.map(({ symbol, shares }) => ({ symbol, shares })), cash: p.cash, ...body,
+    keep: body.keep.filter((k) => held.has(k) || body.add.includes(k)), drop: body.drop.filter((d) => held.has(d)), profile };
+  const data = await getOrSet(`m9:imp:${hash(input)}`, TTL, async () => {
+    const res = await mlClient.portfolioImprove(input);
+    const n = await names(Object.keys(res.sectors ?? {}));
+    const named = (rows) => rows?.map((r) => ({ ...r, name: n[r.symbol] ?? null }));
+    return { ...res, names: n, trades: named(res.trades), before: { ...res.before, holdings: named(res.before.holdings) },
+      after: { ...res.after, holdings: named(res.after.holdings) },
+      weak: res.weak.map((w) => ({ ...w, name: n[w.symbol] ?? null, alternatives: named(w.alternatives) })) };
+  });
+  return { data: { ...data, portfolio: { id: String(p._id), name: p.name, startedOn: p.startedOn }, profileUsed: Boolean(profile) },
+    meta: { asOf: data.pricesAsOf, generatedAt: data.generatedAt } };
+}
+
 /** How the methods did on past data (python -m src.portfolio.evaluate run). */
 export async function evaluation() {
   return getOrSet('m9:evaluation', 3600, async () => {

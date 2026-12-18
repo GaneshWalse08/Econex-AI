@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// An empty line in .env (KEY=) counts as "not set".
+const optionalKey = z.string().trim().optional().transform((v) => v || undefined);
+
 /**
  * Centralised, validated configuration. The process refuses to start with an
  * invalid configuration instead of failing later with a confusing error.
@@ -24,6 +27,16 @@ const schema = z.object({
   REDIS_URL: z.string().optional(),
   JOBS_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
   ML_INGEST_TIMEOUT_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
+  // Phase 8: research assistant. Both keys are optional and free: without them ECONEX writes the answers itself.
+  GEMINI_API_KEY: optionalKey,
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
+  GEMINI_BACKUP_MODEL: z.string().trim().default('gemini-3.1-flash-lite'), // empty = no backup model
+  GEMINI_DAILY_LIMIT: z.coerce.number().int().min(0).default(400),
+  GROQ_API_KEY: optionalKey,
+  GROQ_MODEL: z.string().default('openai/gpt-oss-120b'),
+  GROQ_DAILY_LIMIT: z.coerce.number().int().min(0).default(90),
+  ASSISTANT_USER_DAILY_LIMIT: z.coerce.number().int().min(0).default(40),
+  ASSISTANT_EMBEDDINGS: z.enum(['on', 'off']).default('on'),
 });
 
 const parsed = schema.safeParse(process.env);

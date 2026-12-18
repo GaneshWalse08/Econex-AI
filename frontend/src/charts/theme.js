@@ -11,6 +11,10 @@ export const chartColors = {
   text: '#cbd5e1',
   textMuted: '#94a3b8',
   series: ['#338ced', '#e76624', '#00a888'],
+  // Eight-slot categorical order from the dataviz reference palette (dark steps); slots 1–6 validated on #131a18
+  // (adjacent CVD ΔE ≥ 10.7, normal ΔE ≥ 20.1, contrast ≥ 3:1). Assign in this order, never cycle; fold the rest into "Other".
+  categorical: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#9887ef'],
+  other: '#64748b',
   gain: '#10b981',
   loss: '#d03a3c',
   neutralBand: 'rgba(148,163,184,0.55)',

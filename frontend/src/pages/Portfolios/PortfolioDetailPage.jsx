@@ -7,7 +7,7 @@ import PageIntro from '../../components/help/PageIntro.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
 import { Disclosure } from '../../components/ui/CollapsibleCard.jsx';
-import { METHODS, SOURCE, pct } from '../../content/portfolioReadings.js';
+import { GOALS, METHODS, SOURCE, pct } from '../../content/portfolioReadings.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { portfolioService } from '../../services/portfolio.service.js';
 import { cn } from '../../utils/cn.js';
@@ -109,9 +109,12 @@ export default function PortfolioDetailPage() {
         <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
           <Link to="/portfolios" className="text-sky-300 hover:text-sky-200">← My Portfolios</Link>
           <Badge>{SOURCE[p.source]}</Badge>
-          {p.method && METHODS[p.method] && <span>{METHODS[p.method].label}</span>}
+          {p.method && (GOALS[p.method] ?? METHODS[p.method]) && <span>{(GOALS[p.method] ?? METHODS[p.method]).label}</span>}
           <span>Followed since {formatDateIST(p.startedOn)}</span>
         </p>
+        <Link to={`/portfolios/new?saved=${p._id}`} className="mt-3 inline-flex rounded-lg border border-brand-500/50 bg-brand-500/10 px-3 py-1.5 text-sm font-medium text-brand-200 hover:bg-brand-500/20">
+          Improve this portfolio
+        </Link>
       </PageIntro>
       <div className="grid gap-4 sm:grid-cols-3">
         <Card><p className="text-xs text-slate-400">Worth today</p><p className="mt-1 text-2xl font-semibold tabular-nums text-white">{rupees(p.valueNow)}</p></Card>

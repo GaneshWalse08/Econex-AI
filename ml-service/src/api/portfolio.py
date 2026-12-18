@@ -37,6 +37,19 @@ class Holding(BaseModel):
     shares: int = Field(ge=0, le=10_000_000)
 
 
+class ImproveRequest(BaseModel):
+    holdings: list[Holding] = Field(min_length=1, max_length=40)
+    cash: float = Field(default=0, ge=0, le=1e10)
+    extra: float = Field(default=0, ge=0, le=1e10)
+    goal: Literal["balanced_risk", "min_risk", "esg_tilt", "equal", "max_sharpe"] = "balanced_risk"
+    maxStock: float = Field(default=0.2, gt=0, le=1)
+    maxSector: float = Field(default=0.4, gt=0, le=1)
+    keep: list[str] = Field(default_factory=list, max_length=40)
+    add: list[str] = Field(default_factory=list, max_length=10)
+    drop: list[str] = Field(default_factory=list, max_length=40)
+    profile: Profile | None = None
+
+
 class TrackRequest(BaseModel):
     holdings: list[Holding] = Field(min_length=1, max_length=40)
     cash: float = Field(default=0, ge=0)
@@ -87,6 +100,40 @@ def suggest(req: SuggestRequest) -> dict:
     max_stock, max_sector = c.pop("limits")
     built = _build([s["symbol"] for s in c["picks"]], req.amount, max_stock, max_sector, [], tuple(dict.fromkeys([c["method"], "equal"])))
     return _clean(c | built)
+
+
+@router.post("/improve")
+def improve(req: ImproveRequest) -> dict:
+    """Improve a saved portfolio: today's mix, the goal's mix for the same shares (plus swaps), the trades between them,
+    and past facts, outcome ranges and the efficient frontier. Nothing is forecast and nothing is traded."""
+    from src.portfolio import data, improve as I
+    db, info = dbm.get_db(), _info()
+    shares = pd.Series({h.symbol: h.shares for h in req.holdings}).groupby(level=0).sum()
+    symbols = list(dict.fromkeys([*shares.index, *req.add]))
+    unknown = sorted(set(symbols) - set(info.index[info["lastClose"].notna()]))
+    if unknown:
+        raise HTTPException(status_code=400, detail=f"No price for: {', '.join(unknown)}")
+    long = data.closes(db, symbols, "2016-01-01")
+    today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+    recent = long.loc[today - pd.DateOffset(years=HISTORY_YEARS):]
+    market = data.closes(db, [data.MARKET, data.VIX], "2016-01-01")
+    try:
+        out = I.improve(shares, req.cash, recent, long, info, req.goal, req.maxStock, req.maxSector, req.keep, req.add, req.drop,
+                        req.extra, req.profile.model_dump() if req.profile else None)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    from src.portfolio import optimizer as O
+    if data.MARKET in market:  # the NIFTY 50 over exactly the same past periods, as a yardstick
+        start = out["outcomes"]["after"]["from"]
+        out["outcomes"]["nifty"] = I.outcomes(pd.Series({data.MARKET: 1.0}), market[[data.MARKET]].loc[start:], out["total"])
+    r, _ = O.risk_window(recent[out["stocks"]])
+    names = sorted({*symbols, *(a["symbol"] for w in out["weak"] for a in w["alternatives"])})
+    price_date = info.loc[out["stocks"], "priceDate"].dropna().max()
+    return _clean(out | {"market": O.market_conditions(r, market.get(data.MARKET), market.get(data.VIX)),
+                         "sectors": {s: info.at[s, "sector"] for s in names if s in info.index},
+                         "esg": {s: info.at[s, "esgScore"] for s in names if s in info.index},
+                         "pricesAsOf": price_date.date().isoformat() if pd.notna(price_date) else None,
+                         "generatedAt": datetime.now(timezone.utc).isoformat()})
 
 
 @router.post("/track")
