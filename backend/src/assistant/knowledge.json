@@ -1302,17 +1302,17 @@
    "max drawdown",
    "maximum drawdown"
   ],
-  "text": "Worst fall: the biggest drop from a high point over the last 3 years, if you had held this mix the whole time. −20% on ₹1,00,000 means it was once worth ₹80,000 before recovering.",
+  "text": "Worst fall: the biggest drop from a high point over the last 3 years, if you had held this mix the whole time. −20% on ₹1,00,000 means it was once worth ₹80,000.",
   "page": "/portfolios/new",
-  "vec": "/QD6Bv0BBRj9/f8BBAIB/wb8/gP++fgBCvwC/fv/BA0C/vz7BAII+f0DBvgEAAYM+wUFBwMC/f79/QEIBgP/AQf2CfcFEgT4+/b9/AT6+wAIAAD//PwK/gb4Cgr/CgIA//f8BQID/gAB8wj6BAP9BQUC9f8BA/YL/g4BA/D+/QAE+Pv7+/n7+AIGBPv/AAb+//4DA/n8AP4GDP78+QD8/fb1+wIGBPz+9Qj/+wMBAQf4BPb3/gv6AwD3AwP++fX39AIE/PT/+f8A+gkCCgEJBgUJDfEMCgPv+wEA/AoBCQD1BwEI+/4DD/oF/wwACQj+Bf0C+QQC/Qb3B/38APIB//sL/P//9fgGARD+/Aj4/QYM+v36AAgDAAsB+P79BfkO/wP9/gD8AwH++AMI+wwHAQEEA/wCAPn6BwT5/wX+/gD3/v3/BQX+BAgE/P70APP8/QIB+AYFCPz6/gUN+gL7AwIA+AUICAgK/PP9//wB//8C7wAE+wf6+/EJ9fz+7fAL"
+  "vec": "/QH6BfsABBn8/f4ABAIB/wX9/wP/+fcBCf0D/fz+BA4D/vz5BAMI+v0ECPcDAAYM+QUGBwMB/f3++wEIBwP+AQf3CfgDEgb4+/f9/AX4+gAHAP79/P0M/Qb4Cgv/CgIA/vb/BAIC/gEA8gj5AwP7BQUA9QABBPYJ/Q7/A/H+/QAE+Pv6/fj7+AEGA/v/AQb8AP0EA/n7//0GDf79+gD9/PX2/AIGBfz99Qf+/AQCAAf6BPb4/Qz8AwD3AwT++fX39QIF/PX9+P4A+gkBCQAKBQUKDPALCQPw+wL//AoCCQD2BwAK+v8DDfsF/wz/Cgj/Bv0D+QQB/QX4B/38AfMC//sM+v8A9foFABEA/Qj5/QcL+f36/wcD/wsC+f/+BfgN/wP8/gL8AwIA+AIG/AwIAgAGBP0A//n5CAT3/gb9/gD4/f4ABgYAAwkE/f30AvL8/QIC+AcGCPv6/QUM+QL6BAL++AYHCAgK/PP9/f0B/v4C7wEE/Af7+/EJ9v397vEL"
  },
  {
   "key": "stockLimit",
   "title": "stock limit",
   "aliases": [],
-  "text": "Most in one stock: the largest share of your money any single stock may get. 20% of ₹1,00,000 = at most ₹20,000 in one company.",
+  "text": "Most in one stock: the largest share of your money any single stock may get. 20% of ₹1,00,000 = about ₹20,000 at most in one company (up to 1% more, because only whole shares can be bought).",
   "page": "/portfolios/new",
-  "vec": "Bff1A/v5CAgCAAIC/P8DAwX6+v/99f//Bfz8/P75CgUDAPb6/gQM+v4LBPgI+fwNDAL+Af0GAfD8///+AAMJAQb8/QT6DwT1/QXyAP8DBvz/Agv2/QQIBAH9AgUFAv0B9v0A/wcACQb5+gb5BP39DfwC9gH9CfwH/Qb8/PX9AAD/+/gF/wEG/fcEAfYCAgL+Av0H9v4B+AMA/gQA/QIFCvX8A/8CAv8C/QL49vgM+Qz3CvQD+AUD/fn2BAL29PwB9A4C/vgI//kA/fv+DPwADPsECP4JCP0B/AMA+AcDAQD8AAT7+wECBvsPAQwDBfT5CAn+/Pf+DxIBCfQFAgEB/v0G/PT+/AcJ/gUD/gb5Av0I+QL/DgL9BAMG+vgHCf8P+AD4BAP/DP0LBPwO//YCCQYIBQD9+wD5Bfv6/wD//gD48wn9AwP7+AcL/wLv+/T49v8D+QkCDf///AYD/wD/+gQB/wUIBwQB++0N/vz+8v4A8AEB+wL5BPQE9fj79fsH"
+  "vec": "B/b1A/r5CQgBAAEC/P8CBQX5+QD79f/+Bfr++/35CgQEAPf6/wUM+v4MA/sK+/4MCwH7Av8FAPH8///+AAMIAAX7+gT7DwT3/AbwAP4EB/7/AAr2/AIHBv//AQQFA/8E+PwA/wcBCwT7+wf7BP39DfsB+AD+CPwH/gf7/Pb+/wAC/PcE/wEI/vYGAPYCAgT+AfwG9/4D+AT//QMA/QEGC/b9A/0CAv4D/QH49vcM+Qv3C/UE9wYC/fj3BAL49f4A9A8D/foFAPcA/Pr+DPoAC/wDCv0JCvwC/QIA9wUCAAD9AAL6/AACCPkOAQwGBfT5BwsA/Pb+DxQCCvMEAf8C/v0G/fT//QkHAAQD/wn5Av0H+QP8DgMABAIE+/cGCP8N9wL4BQL/CvwJBPwPAPcDCQQIB/79+gD5BP36AAD8/wD68wb9BQP++gcO/gHv+/L7+AAD+QkDCwH//QQCAAAA+QMA/wMHBAMB++wN/vz/8P0B8QMC+gH6BPMF9fj79PoG"
  },
  {
   "key": "sectorLimit",
@@ -1323,20 +1323,12 @@
   "vec": "CPb6/QT4/gED/QIBAAEG+vr2/P0G/fcF+wD++vj5/Qz/A/8K/gME/f4ABfcG/QIDAwcAB/8PAfkBBvz9+f8D9AP/+wHvBgPq+gAD/P0ICfkBAf369gUC/AQFAAQQBAUD8/gL/wgBBwX68QQHBvYBCgb4+/sA/wQJBgn1/v8I9wAA/gL7+AX7//oCAwIAAgv7/wYI/wECAAQB+v0ABgMFBwD3AQMD/wD77/wCBPwPAwnuAP/8/v0F+//2+AH/+AEH9gYHCvwCAfwBCv39Agj+BO/9BvgBAwf//vjw/AoOAwD/AwL/APz/BP8I+AcJBPrwAgAF//r4ChH7BOX/BPv//P8A/fcB8QUABPUAAwT6BAcK9/8FBwgCCQME9vwBAgAT+fsE+wcACwQFCfUF/vcFAwIBAgQA/Af4Af/09PcE+gD//vz2Avf/AwcPAQH1/P/9/vwG/QMAAfcD+AcNBP0A+v/8AAYABAX/AfUL//z+9QcG/PgJCAb+/Pr8+P8E+wEK"
  },
  {
-  "key": "keepStock",
-  "title": "keep stock",
-  "aliases": [],
-  "text": "Keep: the stock stays in every mix with at least 2% of the money, even if the method would leave it out.",
-  "page": "/portfolios/new",
-  "vec": "/Qr8AP7/Av3+AgQK9/f9B/8E9/z38gEICQcEBAX3AwL4+vcH9wkF//wB+PwBAv8IDgP8+/sC/P4K/gL/CAr+BgoD/wwBDAcF9v77BgXzBw76/wX4BAAI/Av6/gkQ9wEF+P3/AQkA/fz/8gP/B///DfwJ+wwCAgABBAwEAvoCBADx/vsI+AYCAvoGAPr5AAH0BQML8wMA+v0G/AIB+wIIB/b///j6AQf4+wj9/wf/AQL7/v0DAgLx8gP1/fkJBQEJ9Q38AewIBAAF/fbz/QAG9wwB+gQEAAIBBQn6/AICBgD6CAcB9wQC/gUF/wb8//X8/P3+9vv4/Q8E//YGBP/6+AT4/PcC/QMHAv76/gr8BPwFAwH5/AH4EQMD9/n7AQUD//v/CfwBBAgNAP8BAvMKB/3/BQD8Afn1Af76/gb89gD89w8IAwQG/AX6/wXyBPTyAAL9+QEADf4D/g0NAwcC+QMG9gQDBwEF/v/8BP/8+/YE/Qf5/gsJ9voE+Pz48/8I"
- },
- {
   "key": "wholeShares",
   "title": "whole shares",
   "aliases": [],
-  "text": "You can only buy whole shares. If a share costs ₹3,000 and the plan gives it ₹4,000, you buy 1 share and ₹1,000 is left. ECONEX buys the closest whole numbers and shows the cash left over.",
+  "text": "You can only buy whole shares. If a share costs ₹3,000 and the plan gives it ₹4,000, you buy 1 share and ₹1,000 is left. ECONEX then uses the rest for shares of your other companies, so nearly all your money is invested.",
   "page": "/portfolios/new",
-  "vec": "BQX7AQL9AgYG//7///0J+/r9/AL7+f0CBgMI/wT5DQn8/vf6+gQF+PoL+P8I/f0KDgABBvgH/Pz7+wMBB/oH/wX8/gb3BwP8BgD9BQj+/wHzBQf6BgQI/vz3BAP+Av/++P0AAQYDA/739Qj/Bff2AQAD+AX7+wn//gcABfX+AwDz/fz9/gUI9fgB/PkFDQf4AAIF+AIGAAEG+wgABgMBBfUAAQv+APz8/Ab28vQB+Av+B/QE9/r6+//5Bfr79/cC8Bn++/QF+f8M/gD//gUEB/3/BgUEBgIGBgX//AEF+wD6BAEB+AUA/gEKAQYAAP0BB/oG//kDBgoBDv0MBPf8+PYB+/j9BQYLAf4GBwn5BvgA/gcICv7+BwUG//UFBwII/QL2/Qb7AP4D8wIO+PoBB/4FBwUB/fn8/gH9/xD7AwD78REBAPkABgMRBADx+e38BfsB+PwABgYIAgQGAvz/AAcE/foHDf0C+fMI/gAC9fEE8AX9AAn6//AC+Pj78/oC"
+  "vec": "CAT6AgP9BgYIAP39A/0G+/r++f/49v0CBAQHAwT6DAf6APT++gEC+PoL+v8J+v0ICv0CA/oG/f/6+wQACvkIAQP8/An2BgL5A//9Bwf/A//3Bgf8BAQJ/fr8BQEEAv/9+P3+AAMABAD09AcBCPn2AQAE+Ab7+QsC/QX/Bvj9AADyAPz+/wYG9vb6/P8EEgj4/wQE+AgEAQQF+Ab/BgMFBvUB/wv9A/v//Ab59vMD9wr7BfUE+Pr//P33Bfv49/YF8hsA+/UG+f0K/AEA+wMACvr+BQQCBP8KCAYC+wEF+wD7AwQC/AP+/wIIAAgBAfv9BvwE/Pb/CAYEDfsLBff5/PUD+P77BQUHAvsFBAX7Avr//QUHCPz/BAgH/fgFCQQK+AD0/gf4AP8A9v4M/Pj+Cf0ICQT//vr9/wP8/w7+BAD78hIC/PUDBgcRBQD0/e/8B/4C+P0ACAUJAgX/AP37/wcI+foHC/gC/PUJ//8C9/QI8gb/AQj3Au3/+vf48f8A"
  },
  {
   "key": "riskShare",
@@ -1646,28 +1638,12 @@
   "vec": "+wb/B/v9CgT8/v/4AgL6AAv5+v7+/wcGAPv8+PsAAPv/CQb+Agf//Pr1APsE+gAA+f3+//0E+QMA/vsL+fX8DwD9/vv98P4DBQ8R/P77CAP5/v4DBwkG/vb+Afj4Awr/CfkC/g0B/AH4Bfv4Dvj2/QAB+wD9Bfn9AgUEAAkHAwAFAAkG/gH6CwoCBAX+BPkT/wb8BAH7Cf//+vwCBAD48/IBAAUJ9v0A9/0DA/77+/0KBfz+//0ABQMB/AYD/AEI+fwD/gkI+PoBBwr7+QINABD2AvoC/gH3BvUECP4GCAAE/vIIAv0B8/oB+/v4AP36/vT7CfUGCff1+wH/BAQGBAAG/wAO8v4FAgAF/fwD+AD3AwEC/QP7AfQGAQT7Cv4N+/79AQEAAf0E/AkG+PEB9P71ABD1BwUKAQEK//sG/QD8AAYB+f71CALz+f///w/+AwMB+P4E/wf8Cf0T9QAM/Pz5Eg4D9wAE8wYH/vz7/f779QL2/P8A/AP8+gURDQD9"
  },
  {
-  "key": "card:portfolioPick",
-  "title": "portfolio pick",
-  "aliases": [],
-  "text": "The shares to build the portfolio from. Every mix uses only these. Mark a share “Keep” if it must stay in every mix. A share needs 12 months of prices; newer ones are left out and named.",
-  "page": "/portfolios/new",
-  "vec": "+f77BwAGAvIG/wIE9/v5CwEA/v7v9vsFEAUDAQf/Av8F+fUE9wMEAf7/+wX7/gEFCgL7/fP+9gD6/wD++f0EBA74AA4BAvsG/f/3Dgf3CPrxCP3+CgAF/gL9AAUH+PwM8v7+BAIABgL59P/9AQH7Bfj++gj79AcF+wQC+vMFCgD1+AAQ+gAG/vn9CP0CCgb0BwUP8gAI/f8B+AYC9gMFBvj9AAf6AAwG//34AgL//gj8BAT+/QD+B/z6AvgGA/sO+BP+AP0DAf4EAATy9wD/Cf8E+QP8/wL/Af78AAIIDgABAggL//n9+f0J+wL8+fUG+fUB/P/7AAoDAPz+Cvz1+QT3/vv+/QIM//4JDwQAA/gF+wIB8/75C/kMA/8C/wIF/ff9AvwDBv0N9f0BB/oHAvsD/Az+Bv/6+fcD/AYC9gD/+Q0CCAEA/wwLCgHvAfT4AAT8+v8ADQEC/AQFAwIBAwgCAg/7AgIH9wQI/PsB8/v8AQL3/wQKAf0A/vT8+fQK"
- },
- {
-  "key": "card:portfolioLimits",
-  "title": "portfolio limits",
-  "aliases": [],
-  "text": "How much money to split, and the most that may go into one share or one business type. Be careful: If the limits are impossible (5 shares with at most 10% each), ECONEX raises them just enough and tells you.",
-  "page": "/portfolios/new",
-  "vec": "APv//AQA/wb8/fgA+/8FBPz98gAD8f0BAwIDAP/5CP35A/b/AAD/AfwI8/sI+P8GDgH9A/kF+P/z/f/9BfwDAgf+9gj1Bfz3+P4ABgH8Avj5BQD5//8DBAEBAgILAwQC8v4HAAX/DQD58gn/CPj/BwD6+wT4+Q8IAAYFBAIG9wDzAwAMBAv9/vD+AQQECgb1BQgF8QL9/gz78f0CBAMDBfn+Agz7AQQA9QIC+fIA/wr8//gCAwECAAH7AP35//0E9RoACf0Q+/8J+QAE//0AB/j+CgT7BAEJ/wQB+AQAAQD5BQH+Bf7+//4FAgcGAu74BfwP/ff4CA4ICv39Cfzx+wAF/vz1AQ4HAPUB/wQB/v4B/gANBAP+/wUJ9//+CwAK/Pry/wH8AAcM+vcIA/EACPv6BwD8Av4AAP78+goB+QAA+gsBAPsAAgQPB/70CfbwAAEE+v0BBgAFAwMEAfj//PsHAQb3EfkFAPsKAQIE+gAL+QQABAP6BPMA+/v59vkD"
- },
- {
   "key": "card:portfolioCompare",
   "title": "portfolio compare",
   "aliases": [],
-  "text": "Four ways to split the same money over the same shares, side by side. All numbers come from past prices. Pick the mix that suits you with the buttons above the table. Lower ups and downs usually also means lower returns in good years. Be careful: None of these numbers is a promise. A calm past year can be followed by a rough one.",
+  "text": "Four ways to split the same money over the same shares, side by side. All numbers come from past prices. Pick the mix that suits you with the big buttons near the top of the page. Lower ups and downs usually also means lower returns in good years. Be careful: None of these numbers is a promise. A calm past year can be followed by a rough one.",
   "page": "/portfolios/new",
-  "vec": "+//7/foE/v/+AfoH/P8ABP0F+gP77fUFCwn9Bv//Bv/8+u4A/woECPj//vv7A/sNCgH6Cfb99Qz1Af8A+QQLBBD2AQX6Bgb/+/b3Agb7/gEACff7AP0G+P/6CQsMBwEH+AMDCAP+A/wC8wX6APj9DvkB+P30AAcLAgMHBwACAQD6/QQIAgH7AvQFCQUEAwL1/AAG8PoDAgQJ8P4C9/8KAPP8/wn+AQj+8AL4+gIBAgT8/AD2AgL8+gMAAv4C/fb68Q8DAwUK/QAMAAUC+f//A/4LAAD/BwT8BgEE/wr8DQD3BgcE/fsC/v4OBAP4+vb8AwIE+f0CAAUA/AH7BP35+QX/+AD29AUE/QIL/gUB/wMG/gEE+Qb7/AYA8gH8BfwP+/35+P/+9/sI+gYE//79C/38Av/rDf73+Pn8+Qz7/gAG9wwC+Pz6AAQEAwPxBvv7+QQCAgIFCggACf0M/v0B/gf/BAf+DwUIAPsEBAcBBf0D8wf8B/7/AvMC//sC9vYK"
+  "vec": "+//9//kC/QIB/voL/P7/Av8H+QH87vQHCgb7Bf8BBQD++PMC/goFB/n//vz7AvoMCP/7B/T89gz2Av3/+gEJBRH3BAX5CAT++/f2Agf8/gACCff7/v4H9wD7CAgMCP8G+AQCCAH+BPgD8wb5//r7DfkC+v34AAYKAwIHBf8BAgD9/QMJAAL3//QFCQcCBAPy/AAK8voDAQEK8P0A8/8IAfP7/gf+AAb97wD4/AEAAAH9/gD4AgH7+wQBAP0C/fX58QwDBQEM+wALAQcC+P7+BPwKAv8DCAX9CP8A/wv9DgD5BAcH+/sD//0NAwX5/Pj8AgAG+fwC/wL+/AL9A/n7+gUB9gD38wMG/QIM/QQA/wMI/gAF+gr5+wcA9AX8A/sO+fz49/7++vsH+QYCAv8ACf//AAPrD/v6+Pj++g79/AAG9gwB+v77AAQDAgDwBv78+AcCAQMECwkBCf4L/f0DAQj9AwoADwYJ/foGBQb/Bv0D8Qf9CP79AfUC/PwD9/cJ"
  },
  {
   "key": "card:portfolioHoldings",
@@ -1700,22 +1676,6 @@
   "text": "The value of this portfolio on every trading day since you saved it, next to the same money in the NIFTY 50. Be careful: This line includes dividends; the value at the top uses today’s prices only, so the two can differ a little.",
   "page": "/portfolios/new",
   "vec": "/ATyBgYCD/4D/AAG9wTzAfz/9/n8/f4KAAr8AgT8+wIDAPf1/wIGAP76AQf/+v4FBwv8//b//xAA9gb6/QEGBgv3+QT++wT4/vcCAgj9APkAAgQECv0KBwr5+wL//vcG9wj9BQ4FAAX88wIG//v+CQAEBQDuBwMKAwMBAPAHCAD6+gP7+P76AfsCBAj5Cfjz+AoGAQID9/gL/vj//QYFAP32//4D+wP7+QX69vEFCQr7Avj5+vj4/AL2AP0JAf78/xACAgUT+wMKAAn19wD5Avv4/QEDBPv7+vn9/wT/AAAA/gAJAAAE/gERAwP5AQH9/fP99Pz6/QYECQH7BP35/AH7/gID9v4F/AkIBvwI/BAN/QAJ/Aj2DfsD/P79CPkJ+wD9+/kFAAMG9fUBB/oEAPz9AwH5Avr//P4EAPEE9wD1/gUFBgIKAAQDD/ftBfz6BfsEAgz/Bf34/wwNC/8BBgYAAwv7BgAD/vgFAQMB+f0E9fv8BQoEBf72/f8G+fwK"
- },
- {
-  "key": "card:improvePick",
-  "title": "improve pick",
-  "aliases": [],
-  "text": "Which saved portfolio to improve, and what “better” should mean for it. Add money if you want to invest more at the same time; it is split along with the rest. Shares with less than 12 months of prices are left exactly as they are. Be careful: “Highest past return per risk” trusts the last 3 years’ returns. In the 2018–2026 test this was not clearly better than an equal split and traded far more, so it is offered with a warning.",
-  "page": "/portfolios/new",
-  "vec": "APr8BPwD9v0BBf4I9fgDB/wA/f308v8GDgP+AwP+CwEC9PUD/AAFAf7+/gH2AAL+DgD5Avb/8wPx/gH8BAYKAAf0/wT/CgEC9vX9CQL3C/sAAv4BBP8D+PwDEQH+CQIJ9vv6CQkAAPoA9AX///8EDvn//Av1/wMKAQkIBv0ACgD5/wUD/AcI/fX1AP3+/AH1/QQE9gQBA/cE9QUD9gEECPYAAgb6AwUA+wQB/wf//P/3AAH2/f/3/wEC//4D//kK8g8FA/0I//sHAQL4+wMDAAYFBP0EA/76B/8AAAcHCAD/AQwK+vYBB/gIBQIFA/n8APQF9gAB/gwBA/7+APr5/wQBCPsB9AERBQIGBQoCBQAKBQX58wj//PwA/P/5CfoCAwD5/wP6/vz+8gQGAwAGDPcC+gD8CQH39fn9/QX9/AAI+AP/Bvj4BAQCCf/4/vj3+Qb++wYBDQP+BgEH+v0F+AUD+wz+BQQN/gAM//j4/f788AH4BQEDB/QH7P0A6fUO"
- },
- {
-  "key": "card:improveVerdict",
-  "title": "improve verdict",
-  "aliases": [],
-  "text": "The result in a few sentences, written from the numbers below by fixed rules. No AI model writes or calculates these numbers. Be careful: It describes the past. It is not advice to buy or sell.",
-  "page": "/portfolios/new",
-  "vec": "/w0C+wEGBgr4BAgJBfv1BQP8+fQBBgP/AAD6AwT4+QYH/v32Af8CAAr2+/8GAvcABgLtBf76Avr7/v73CPz9AQn9+vb5CA4ICP/0A///Cvz29/gE/fsH9wICDP8GAwYI+/n+DgAJ8PL8AgYOAPn+BQAEBQX+CgUABgYEBfwA/QD7///8/gH2//8F9ff8AAcE/AIBBgj7/vj4BQD8AgL+AAEBAAj8BQAD9gf8+/wI+vUCBPoACQD7/gAFAQYO/v3/8gv++gr4+wMJCf76/PwF+ggE/v4JAfn6AAP9+wQB+wDyBPcE+v76/wj+AQcFCQH5/fYB/wkO+g79Bv7///YA+PoKBf4T6vwCBf/5AQb/BPwHAQD++gT4/Qb4BQr3BPYDAf76AgL8/vn0/gAH+wr9/QT4AgEEBAv4+gvy/AP68wAB+goRAf/1CPX3BADzAQID/gz8+AcIBvv9AQMM9QYGBQUAAwAGBgIA+wUAAQv/+Pb99Av6AgML/QL6/QII/gH/"
  },
  {
   "key": "card:improveBeforeAfter",
@@ -1756,14 +1716,6 @@
   "text": "Each dot is a mix of these shares: how bumpy it was (across) and its past return (up). The line is the calmest mix for each level of past return. Be careful: Past returns of the last 3 years only. The line will look different next year.",
   "page": "/portfolios/new",
   "vec": "+fQB/wL9+/z4AvsJ/Pz9BPn9Afj3BP8FCAgACP/6+Qb++/j9BggD/wD8Af4C/P/+DP0C/fD6/Qz5BgP2//0G/gz1+gcAB/4B9fT7DgYGBfj/BvoDAAAA7QkBCQYICP4G/PkADgIB9/n/BAgJ/QQABPL/+v/+/gMCAAf+APgDCwD8AwMC+gD1+PwD/wX+AATx/wD+/foE+/QI9f8H9wIBAv77/QkC+QL/9//8/AAJAwL5B/cABf74/AT9/vwM9/758gv/Bv0J/AgABQz6+gkF+fr7+P4G/QX6Av/8/Q0F/wD/CAEJ+/0CBwAI/QMA+wUAB/8I+wX8AgD9APv78/v49wME+/4J7P38AwQIAgQDAAoADAUKAAj4AgUG9wT7AfECC/gD+P/9Bvv3+wX+DfgBCAABCg36EQABAwj++fwGAAD6Af4DAv38BvwABgLv/AEB9wv29wALCwH+BAMKAf4DAAT8+wMCCwUV9QIOAQAD+vz66AMEAAT9/PII+gEG+fgI"
- },
- {
-  "key": "card:suggestWhy",
-  "title": "suggest why",
-  "aliases": [],
-  "text": "Why ECONEX chose these shares and this way of splitting the money. The shares come from the Recommendations ranking: how well they fit, not a forecast. The split comes from the optimizer, using the last 12 months of prices.",
-  "page": "/portfolios/new",
-  "vec": "+/8LCQkA+gUK/vn/Af0B/Prx+/z79v7/CAcACgD8BQH6/+z+/v4B/v8H9Pz9+/4CCf33/gAF/gzv/AT/BfwA/wv6AgX7/f8CAP//BwL6Af37AfwBAP8H9/v+Cf4CAQYA9wUFAQYFAv/88gIBDv37B/378wb5+xAI+wQBCAgD9wDyBQP7Awn5+vn19QcEBwT2Agb6+gcJCAb48AEEBQMA//n8/wf3AQD7AgL++fsC9v8D/fsBA/oC/gX9Afr2B/0A9RYGCvQLAAIJ+QkB9/oDAPsBBAL7+f4JBwkC/QEIAQD/BQUCAAD5AAADBgn7Af3+CvkJ+Pr/+QkFBQgGBvz0/wII/wrx/gcK9/4B/AQFBf8CAwkMAvv5/PsO/P8CCAQF9f7zAAP5/v4A/fsI//n4CPoDCP76CQH9//wF9QoF+gAC8g4LAPcFCwcRA/jwBv31/QQB9/4ABAQGAf0A/AL9AgIG+QL7DPn/A/8DAQH9BP8N+Qb7BQQC/+v7+vr38/wI"
  },
  {
   "key": "card:keyIndices",

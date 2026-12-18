@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import BenchmarkChart from '../../components/company/BenchmarkChart.jsx';
 import DataFooter from '../../components/feedback/DataFooter.jsx';
 import { ErrorState, LoadingState } from '../../components/feedback/States.jsx';
@@ -97,6 +97,7 @@ function Delete({ id }) {
 
 export default function PortfolioDetailPage() {
   const { id } = useParams();
+  const done = useLocation().state?.done;
   const res = useAsync(() => portfolioService.get(id), [id]);
   const [fresh, setFresh] = useState(null);
   const p = fresh?.data ?? res.data?.data;
@@ -116,6 +117,7 @@ export default function PortfolioDetailPage() {
           Improve this portfolio
         </Link>
       </PageIntro>
+      {done && <p role="status" className="rounded-xl border border-gain/30 bg-gain/10 px-4 py-2.5 text-sm text-slate-100">{done}</p>}
       <div className="grid gap-4 sm:grid-cols-3">
         <Card><p className="text-xs text-slate-400">Worth today</p><p className="mt-1 text-2xl font-semibold tabular-nums text-white">{rupees(p.valueNow)}</p></Card>
         <Card><p className="text-xs text-slate-400">When saved</p><p className="mt-1 text-2xl font-semibold tabular-nums text-slate-200">{rupees(p.valueAtStart)}</p></Card>

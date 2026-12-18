@@ -36,7 +36,7 @@ export function marketReading(m) {
 export function mixReading(r, amount) {
   if (!r?.facts) return null;
   const f = r.facts;
-  return `In a typical year this mix moved about ${pct(f.volatility)} up or down. Its worst fall over the last 3 years was ${pct(Math.abs(f.worstFall))}: ₹${formatNumber(amount, 0)} would have dropped to about ₹${formatNumber(amount * (1 + f.worstFall), 0)} before recovering.`;
+  return `In a typical year this mix moved about ${pct(f.volatility)} up or down. Its worst fall over the last 3 years was ${pct(Math.abs(f.worstFall))}: ₹${formatNumber(amount, 0)} would have dropped to about ₹${formatNumber(amount * (1 + f.worstFall), 0)}.`;
 }
 
 /** The limits ECONEX had to loosen, and stocks it could not use. */
@@ -81,36 +81,76 @@ export const GOALS = {
 const rupee = (v) => `₹${formatNumber(v, 0)}`;
 const longest = (o) => (o ? Object.values(o.periods).filter((p) => p.count > 0).sort((a, b) => b.years - a.years)[0] : null);
 
-/** "What this means": the improvement in plain sentences, built by fixed rules from the numbers on the page. */
-export function improveReading(d) {
+/** The same goals in everyday words: `goal` on the improve page, `mix` where a new portfolio is built. */
+export const CHOICES = {
+  balanced_risk: { goal: 'Balance it', mix: 'Balanced', plain: 'No single company can hurt you too much. A good place to start.' },
+  min_risk: { goal: 'Make it calmer', mix: 'Calmest', plain: 'Aims for the smallest ups and downs. More money in steady shares.' },
+  esg_tilt: { goal: 'Make it greener', mix: 'Greener', plain: 'Calm, but with a better ESG score: kinder to people and nature.' },
+  equal: { goal: 'Split it equally', mix: 'Equal', plain: 'The same amount of money in every company.' },
+  max_sharpe: { goal: 'Follow past winners', mix: 'Past winners', plain: 'More money in shares that did best in the last 3 years.', warn: GOALS.max_sharpe.warn },
+};
+
+const changes = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
+
+/** The answer in one line: is a change worth a look, and what does it do? Fixed rules on the numbers shown. */
+export function improveHeadline(d) {
   const b = d.before.facts;
   const a = d.after.facts;
-  const out = [];
-  if (b) {
-    const top = [...d.before.holdings].sort((x, y) => y.value - x.value)[0];
-    const risk = b.riskShare?.[top.symbol];
-    const cash = d.cash + d.extra;
-    out.push(`Today ${d.before.holdings.length} shares are worth ${rupee(d.valueNow)}${cash >= 1 ? `, plus ${rupee(cash)} in cash${d.extra ? ' (including the money you add)' : ''}` : ''}. The largest, ${top.name ?? top.symbol}, holds ${pct(top.weight)} of the money${isNum(risk) ? ` and carries ${pct(risk)} of the risk` : ''}.`);
-    const calmer = a.volatility < b.volatility - 0.005 ? 'calmer' : a.volatility > b.volatility + 0.005 ? 'bumpier' : 'about as bumpy';
-    let s = `With “${d.goalLabel}”, the mix would be ${calmer}: ups and downs of ${pct(a.volatility, 1)} a year instead of ${pct(b.volatility, 1)}, and a worst fall over the last 3 years of ${pct(a.worstFall, 1)} instead of ${pct(b.worstFall, 1)}.`;
-    if (isNum(a.esgScore) && isNum(b.esgScore)) s += ` The ESG score would be ${a.esgScore.toFixed(1)} instead of ${b.esgScore.toFixed(1)}.`;
-    out.push(s);
+  const n = d.trades.filter((t) => t.action !== 'keep').length;
+  if (!n) return { title: 'Your portfolio is already fine for this goal', text: 'You do not need to sell or buy anything.' };
+  if (d.turnover < 0.03) return { title: 'Your portfolio is already very close to this goal', text: 'The changes below are small. You can leave it as it is.' };
+  if (!b) return { title: `${changes(n)} would bring your portfolio to this goal`, text: 'See what to sell and buy below.' };
+  const calm = b.volatility - a.volatility;
+  const esg = isNum(a.esgScore) && isNum(b.esgScore) ? a.esgScore - b.esgScore : 0;
+  if (calm > 0.005) return { title: `${changes(n)} can make your portfolio calmer${esg >= 0.5 ? ' and greener' : ''}`, text: `In the past it would have moved up and down by about ${pct(a.volatility)} a year, instead of ${pct(b.volatility)}.` };
+  if (esg >= 0.5) return { title: `${changes(n)} can make your portfolio greener`, text: `Its ESG score would go from ${b.esgScore.toFixed(0)} to ${a.esgScore.toFixed(0)}.${calm < -0.005 ? ' But it would have had bigger ups and downs.' : ''}` };
+  return calm < -0.005
+    ? { title: 'These changes would not make your portfolio calmer', text: 'For this goal the new mix had bigger ups and downs in the past. Keeping what you have, or another goal, may suit you better.' }
+    : { title: 'These changes would make little difference', text: 'The new mix moved about as much as yours in the past. You can leave your portfolio as it is.' };
+}
+
+/** Said on the page itself when the new mix is less green than the old one. */
+export function lowerEsgNote(d) {
+  const b = d.before.facts?.esgScore;
+  const a = d.after.facts?.esgScore;
+  return isNum(a) && isNum(b) && b - a >= 0.5 ? `the ESG score goes down a little, from ${b.toFixed(0)} to ${a.toFixed(0)}. Choose “Make it greener” if that matters to you.` : null;
+}
+
+/** Why one share is sold or bought: the first fixed rule that fits, with its own numbers. */
+export function changeReason(t, d) {
+  const held = d.before.holdings.find((h) => h.symbol === t.symbol);
+  const money = held && d.valueNow ? held.value / d.valueNow : 0;
+  const risk = d.before.facts?.riskShare?.[t.symbol];
+  const limit = d.limits;
+  const sector = d.sectors?.[t.symbol];
+  const sectorMoney = d.before.facts?.sectors?.find((s) => s.sector === sector)?.weight ?? 0;
+  if (t.action === 'sell') {
+    if (d.dropped?.includes(t.symbol)) return 'You chose to take it out.';
+    if (isNum(limit?.maxStock) && money > limit.maxStock + 0.005) return `${pct(money)} of your money is in this one company. That is above the ${pct(limit.maxStock)} limit: if it falls, you lose a lot at once.`;
+    if (isNum(limit?.maxSector) && sectorMoney > limit.maxSector + 0.005) return `${pct(sectorMoney)} of your money is in one business type (${sector}). That is above the ${pct(limit.maxSector)} limit: such companies often fall together.`;
+    if (d.goal === 'equal') return 'You have more money in it than in an equal split.';
+    if (d.goal === 'esg_tilt') return 'A calm mix with a better ESG score needs less of it.';
+    if (isNum(risk) && risk > money * 1.15) return `It jumps around a lot: it causes ${pct(risk)} of the ups and downs with only ${pct(money)} of your money.`;
+    if (d.goal === 'max_sharpe') return 'For its ups and downs, it did less well in the past than the others.';
+    return 'This frees money to spread the risk better over your other shares.';
   }
-  const moves = d.trades.filter((t) => t.action !== 'keep').length;
-  out.push(moves ? `To get there: ${moves} trades, selling about ${rupee(d.sold)} and buying about ${rupee(d.bought)}, which would cost about ${rupee(d.costEstimate)} at ${pct(d.costRate, 1)} a trade (taxes not included).`
-    : 'The portfolio already matches this goal: nothing needs to be sold or bought.');
-  const lb = longest(d.outcomes.before);
-  const la = d.outcomes.after?.periods?.[lb?.years];
-  if (lb && la?.count) {
-    const diff = la.typical - lb.typical;
-    if (Math.abs(diff) > 0.02 * lb.typical) {
-      out.push(diff < 0
-        ? `Over a typical ${lb.years}-year period in the past, today’s mix would have ended higher (${rupee(lb.typical)} against ${rupee(la.typical)}). That is hindsight: those shares are easy to like now that we know they rose. The new mix aims for less risk, not more return.`
-        : `Over a typical ${lb.years}-year period in the past, the new mix would have ended higher (${rupee(la.typical)} against ${rupee(lb.typical)}). That is hindsight too, not a promise.`);
-    }
-  }
-  if (d.weak.length) out.push(`${d.weak.length === 1 ? '1 share breaks' : `${d.weak.length} shares break`} a rule: see “Shares to look at”.`);
-  return out;
+  if (d.added?.includes(t.symbol)) return 'You chose to add it.';
+  if (d.goal === 'equal') return 'You have less money in it than in an equal split.';
+  if (d.goal === 'esg_tilt') return 'More of it helps to reach a calm mix with a better ESG score.';
+  if (isNum(risk) && risk < money * 0.85) return `It is one of your calmer shares: it causes only ${pct(risk)} of the ups and downs with ${pct(money)} of your money.`;
+  if (d.goal === 'max_sharpe') return 'For its ups and downs, it did better in the past than the others. That may not continue.';
+  return 'More money here spreads the risk better over your shares.';
+}
+
+/** Honest note when the calmer mix grew less (or more) in the past. */
+export function pastGrowthNote(d) {
+  const lb = longest(d.outcomes?.before);
+  const la = d.outcomes?.after?.periods?.[lb?.years];
+  if (!lb || !la?.count || Math.abs(la.typical - lb.typical) <= 0.02 * lb.typical) return null;
+  const years = `${lb.years} ${lb.years === 1 ? 'year' : 'years'}`;
+  return la.typical < lb.typical
+    ? `in a typical ${years} in the past, your portfolio as it is grew more (${rupee(d.total)} became ${rupee(lb.typical)}, against ${rupee(la.typical)} after the changes). The changes aim for less risk, not more profit.`
+    : `in a typical ${years} in the past, the new mix grew more (${rupee(d.total)} became ${rupee(la.typical)}, against ${rupee(lb.typical)} as it is). That is no promise for the future.`;
 }
 
 /** Notes about what could not be changed or had to be loosened. */

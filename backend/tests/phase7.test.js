@@ -76,6 +76,20 @@ describe('suggested portfolios', () => {
     expect(res.body.data.picks[0].name).toBe('Aaa Bank');
   });
 
+  test('the ready-made drafts: names added, asked from the ML service once, and a draft can be divided', async () => {
+    expect((await request(app).get('/api/portfolios/drafts')).status).toBe(401);
+    const spy = mlReply({ drafts: [{ kind: 'greenest', holdings: [{ symbol: 'AAA', weight: 0.6 }, { symbol: 'BBB', weight: 0.4 }], facts: {} }], marketVolatility: 0.15, pricesAsOf: '2026-12-16', generatedAt: 'x' });
+    const res = await request(app).get('/api/portfolios/drafts').set('Cookie', alice);
+    expect(res.status).toBe(200);
+    expect(res.body.data.drafts[0].holdings.map((h) => h.name)).toEqual(['Aaa Bank', 'Bbb Power']);
+    await request(app).get('/api/portfolios/drafts').set('Cookie', bob).expect(200);
+    expect(spy).toHaveBeenCalledTimes(1);
+    mlReply({ ...built, kind: 'greenest', method: 'equal', stocks: ['AAA'], tooDear: [{ symbol: 'BBB', price: 45 }] });
+    const one = await request(app).post('/api/portfolios/suggest').set('Cookie', alice).send({ kind: 'greenest', amount: 5000 });
+    expect(one.body.data.names.BBB).toBe('Bbb Power');
+    expect((await request(app).post('/api/portfolios/suggest').set('Cookie', alice).send({ kind: 'get_rich', amount: 5000 })).status).toBe(400);
+  });
+
   test('a sector suggestion needs a sector', async () => {
     expect((await request(app).post('/api/portfolios/suggest').set('Cookie', alice).send({ kind: 'sector', amount: 50000 })).status).toBe(400);
   });

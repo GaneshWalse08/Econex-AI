@@ -11,6 +11,7 @@ router.use(requireAuth);
 // Fixed paths before /:id
 router.post('/optimize', mlLimiter, validate(optimizeBody, 'body'), ctrl.optimize);
 router.post('/suggest', mlLimiter, validate(suggestBody, 'body'), ctrl.suggest);
+router.get('/drafts', mlLimiter, ctrl.drafts);
 router.get('/evaluation', ctrl.evaluation);
 router.get('/', ctrl.list);
 router.post('/', validate(createBody, 'body'), ctrl.create);

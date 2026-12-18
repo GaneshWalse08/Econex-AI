@@ -1,10 +1,8 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts';
 import { chartColors } from '../../charts/theme.js';
 import Term from '../help/Term.jsx';
 import { GOALS, METHODS, pct } from '../../content/portfolioReadings.js';
-import { portfolioService } from '../../services/portfolio.service.js';
 import { cn } from '../../utils/cn.js';
 import { formatDateIST, formatNumber, formatRupee } from '../../utils/format.js';
 
@@ -175,7 +173,7 @@ export function WeakList({ d, onSwap, onDrop, busy }) {
             <Link to={`/stocks/${encodeURIComponent(w.symbol)}`} className="text-sm font-semibold text-slate-100 hover:text-sky-200">{w.name ?? w.symbol}</Link>
             <span className="text-slate-400">{w.sector} · {pct(w.weight, 0)} of the money · {pct(w.riskShare, 0)} of the risk</span>
           </div>
-          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-amber-200">{w.reasons.map((r) => <li key={r.rule}>{r.text}</li>)}</ul>
+          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-amber-200">{w.reasons.map((r) => <li key={r.rule}>{r.text.replace(/the Module 8 ranking( for this profile)?/, 'the Recommendations list')}</li>)}</ul>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {w.alternatives.length > 0 && <span className="text-slate-400">Try instead:</span>}
             {w.alternatives.map((a) => (
@@ -297,54 +295,5 @@ export function FrontierChart({ frontier, goal }) {
         <tbody>{named.map(([k, v]) => <tr key={k}><th>{POINT_LABEL[k] ?? METHODS[k]?.label ?? k}</th><td>{pct(v.risk, 1)}</td><td>{pct(v.ret, 1)}</td></tr>)}</tbody>
       </table>
     </figure>
-  );
-}
-
-/** Keep the result: as a new portfolio, or by replacing the shares of the saved one (which restarts its record). */
-export function KeepResult({ d, settings }) {
-  const navigate = useNavigate();
-  const [name, setName] = useState(`${d.portfolio.name} (${GOALS[d.goal]?.label ?? d.goal})`.slice(0, 60));
-  const [sure, setSure] = useState(false);
-  const [busy, setBusy] = useState(null);
-  const [error, setError] = useState(null);
-  const holdings = d.after.holdings.map(({ symbol, shares }) => ({ symbol, shares }));
-  const act = async (which) => {
-    setBusy(which); setError(null);
-    try {
-      if (which === 'new') {
-        const res = await portfolioService.create({ name, source: 'optimizer', method: d.goal, cash: d.after.cash, settings, holdings });
-        navigate(`/portfolios/${res.data._id}`);
-      } else {
-        await portfolioService.update(d.portfolio.id, { holdings, cash: d.after.cash });
-        navigate(`/portfolios/${d.portfolio.id}`);
-      }
-    } catch (e) { setError(e.message); setBusy(null); }
-  };
-  return (
-    <div className="space-y-4 text-xs">
-      <form onSubmit={(e) => { e.preventDefault(); act('new'); }} className="flex flex-wrap items-end gap-2">
-        <label className="block min-w-0 flex-1 sm:max-w-xs">
-          <span className="mb-1 block text-slate-400">Name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required
-            className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none" />
-        </label>
-        <button type="submit" disabled={Boolean(busy) || !name.trim()} className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-brand-400 disabled:opacity-50">
-          {busy === 'new' ? 'Saving…' : 'Save as a new portfolio'}
-        </button>
-      </form>
-      <div className="border-t border-white/5 pt-3">
-        {!sure ? (
-          <button type="button" onClick={() => setSure(true)} className="rounded-lg border border-white/10 px-3 py-1.5 text-slate-200 hover:border-white/25">Replace the shares of “{d.portfolio.name}”</button>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-amber-200">Its “since saved” record will restart from the latest trading day. Continue?</span>
-            <button type="button" disabled={Boolean(busy)} onClick={() => act('replace')} className="rounded-lg bg-amber-400/90 px-3 py-1.5 font-semibold text-ink-950 hover:bg-amber-300 disabled:opacity-50">{busy === 'replace' ? 'Replacing…' : 'Yes, replace'}</button>
-            <button type="button" onClick={() => setSure(false)} className="rounded-lg border border-white/10 px-3 py-1.5 text-slate-300">Cancel</button>
-          </div>
-        )}
-      </div>
-      {error && <p role="alert" className="text-loss">{error}</p>}
-      <p className="text-[11px] text-slate-500">Saving keeps a record to follow. Nothing is bought or sold.</p>
-    </div>
   );
 }

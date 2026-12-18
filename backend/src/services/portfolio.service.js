@@ -24,7 +24,7 @@ async function names(symbols) {
 
 /** Company names on every list of stocks in a result from the ML service. */
 async function withNames(res) {
-  const all = [...new Set([...(res.stocks ?? []), ...(res.picks ?? []).map((p) => p.symbol), ...(res.leftOut ?? [])])];
+  const all = [...new Set([...(res.stocks ?? []), ...(res.picks ?? []).map((p) => p.symbol), ...(res.leftOut ?? []), ...(res.tooDear ?? []).map((d) => d.symbol)])];
   const n = await names(all);
   const methods = Object.fromEntries(Object.entries(res.methods).map(([m, r]) => [m, r.holdings ? { ...r, holdings: r.holdings.map((h) => ({ ...h, name: n[h.symbol] ?? null })) } : r]));
   return { ...res, methods, names: n, picks: res.picks?.map((p) => ({ ...p, name: n[p.symbol] ?? null })) };
@@ -45,6 +45,16 @@ export async function suggest(userId, { kind, amount, sectors }) {
   const input = { kind, amount, sectors: kind === 'sector' ? sectors : [], profile };
   const data = await getOrSet(`m9:sug:${hash(input)}`, TTL, async () => withNames(await mlClient.portfolioSuggest(input)));
   return { data: { ...data, profileUsed: profile }, meta: { asOf: data.pricesAsOf, generatedAt: data.generatedAt } };
+}
+
+/** Every ready-made draft with its split of the money. The same for all users; prices change once a day. */
+export async function drafts() {
+  const data = await getOrSet('m9:drafts', 3 * TTL, async () => {
+    const res = await mlClient.portfolioDrafts();
+    const n = await names([...new Set(res.drafts.flatMap((d) => d.holdings.map((h) => h.symbol)))]);
+    return { ...res, drafts: res.drafts.map((d) => ({ ...d, holdings: d.holdings.map((h) => ({ ...h, name: n[h.symbol] ?? null })) })) };
+  });
+  return { data, meta: { asOf: data.pricesAsOf, generatedAt: data.generatedAt } };
 }
 
 /** The latest trading day with a stored close: a saved portfolio is followed from there. */

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.portfolio import evaluate, optimizer as O, suggest
+from src.portfolio import drafts, evaluate, optimizer as O, suggest
 
 SECTORS = pd.Series({f"S{i}": f"Sector{i % 4}" for i in range(12)})
 
@@ -86,10 +86,22 @@ def test_whole_shares_keep_to_the_limits():
     sectors = pd.Series({"A": "X", "B": "Y", "C": "Y"})
     free = O.allocate(target, price, 10000)  # the ₹100 left after 1 A buys one more B: sector Y ends at 81 %
     assert {h["symbol"]: h["shares"] for h in free["holdings"]} == {"A": 1, "B": 41, "C": 40} and free["cash"] == 0
-    capped = O.allocate(target, price, 10000, max_stock=0.4, sectors=sectors, max_sector=0.8)  # with the limits it stays cash
-    assert {h["symbol"]: h["shares"] for h in capped["holdings"]} == {"A": 1, "B": 40, "C": 40} and capped["cash"] == 100
+    capped = O.allocate(target, price, 10000, max_stock=0.4, sectors=sectors, max_sector=0.8)  # whole shares: 1 point past the limit is allowed
+    assert {h["symbol"]: h["shares"] for h in capped["holdings"]} == {"A": 1, "B": 41, "C": 40} and capped["cash"] == 0
     one = O.allocate(pd.Series({"A": 0.5, "B": 0.5}), pd.Series({"A": 300.0, "B": 7000.0}), 10000, max_stock=0.5)
-    assert all(h["weight"] <= 0.5 + 1e-9 for h in one["holdings"])  # no extra A beyond 50 %, even with ₹3,000 left
+    assert all(h["weight"] <= 0.5 + O.LIMIT_SLACK + 1e-9 for h in one["holdings"])  # A stays near 50 %, even with a lot left
+
+
+def test_nearly_all_the_money_is_used():
+    """Three real-sized prices: giving up one share for others of another company uses the rest, close to the target."""
+    price = pd.Series({"NTPC": 322.55, "HDFCBANK": 876.45, "INFY": 1098.90})
+    target = pd.Series({"NTPC": 0.40, "HDFCBANK": 0.35, "INFY": 0.25})
+    for amount in (25000, 100000, 500000):
+        out = O.allocate(target, price, amount, max_stock=0.5, sectors=pd.Series({"NTPC": "P", "HDFCBANK": "B", "INFY": "I"}), max_sector=0.6)
+        assert 0 <= out["cash"] < min(price) and out["cash"] < 0.005 * amount
+        assert out["invested"] + out["cash"] == pytest.approx(amount)
+        for h in out["holdings"]:
+            assert abs(h["value"] - h["target"] * amount) <= max(price.max(), 0.01 * amount) + 0.01  # off by a share or so
 
 
 def test_price_breaks_do_not_count_as_moves():
@@ -167,6 +179,35 @@ def test_suggestions_pick_the_right_stocks_and_method():
         suggest.candidates(info, "for_you")
 
 
+def test_drafts_follow_their_one_rule():
+    info = stock_table()
+    info.loc["S3", "esgScore"] = np.nan                        # no score: never guessed, so never in "greenest"
+    info.loc["S4", "lastClose"] = drafts.MAX_PRICE + 1
+    info.loc["S5", ["quality", "dividendYield"]] = [10, 0.2]   # highest dividend, weak finances
+    info.loc["S6", "lossMaking"] = True
+    info.loc["S6", "dividendYield"] = 0.19
+    ret = pd.Series({f"S{i}": i / 10 for i in range(30)}).drop("S29")
+    by = {k: [p["symbol"] for p in drafts.candidates(info, k, ret)["picks"]] for k, t in drafts.THEMES.items() if t.group != "sector"}
+    for k, picks in by.items():
+        assert len(picks) == len(set(picks)) <= drafts.SIZE and "S4" not in picks, k
+        assert info.loc[picks, "sector"].value_counts().max() <= 2, k
+    assert "S3" not in by["greenest"] and not {"S5", "S6"} & set(by["dividends"])
+    assert by["greenest"][0] == info.drop("S4")["esgScore"].idxmax() and by["calm"][0] == info.drop("S4")["vol"].idxmin()
+    sound = info[(info["quality"] >= drafts.SOUND) & ~info["lossMaking"].eq(True)].index
+    assert by["past_winners"][0] == max((s for s in sound if s not in ("S29", "S4")), key=lambda s: int(s[1:]))
+    with pytest.raises(ValueError, match="Too few"):
+        drafts.candidates(info, "banks")  # no such sector in the made-up table
+    with pytest.raises(ValueError, match="unknown"):
+        drafts.candidates(info, "get_rich")
+
+
+def test_three_year_return_needs_three_years():
+    c = fake_closes(2, 3 * O.YEAR + 50)
+    c.iloc[:200, 1] = np.nan
+    r = drafts.past_returns(c)
+    assert r.iloc[0] == pytest.approx(c.iloc[-1, 0] / c.iloc[-3 * O.YEAR - 1, 0] - 1) and np.isnan(r.iloc[1])
+
+
 def test_endpoints(client, auth, monkeypatch):
     from src.core import db as dbm
     db = mongomock.MongoClient(tz_aware=True).db
@@ -189,6 +230,14 @@ def test_endpoints(client, auth, monkeypatch):
     assert client.post("/ml/portfolio/optimize", json={**body, "amount": -5}, headers=auth).status_code == 422
     s = client.post("/ml/portfolio/suggest", json={"kind": "overall", "amount": 100000}, headers=auth).json()
     assert s["method"] == "balanced_risk" and set(s["methods"]) == {"balanced_risk", "equal"} and 2 <= len(s["picks"]) <= 10
+    d = client.get("/ml/portfolio/drafts", headers=auth).json()
+    assert {"greenest", "calm", "overall"} <= {x["kind"] for x in d["drafts"]} and d["marketVolatility"] > 0
+    assert all(sum(h["weight"] for h in x["holdings"]) == pytest.approx(1) for x in d["drafts"])
+    g = client.post("/ml/portfolio/suggest", json={"kind": "greenest", "amount": 1500}, headers=auth).json()  # too little for all 10
+    m = g["methods"][g["method"]]
+    assert g["tooDear"] and not m["notBought"] and m["invested"] + m["cash"] == pytest.approx(1500) and m["cash"] < 0.2 * 1500
+    assert not {t["symbol"] for t in g["tooDear"]} & {h["symbol"] for h in m["holdings"]}
+    assert client.post("/ml/portfolio/suggest", json={"kind": "get_rich", "amount": 1500}, headers=auth).status_code == 400
     since = str(c.index[-30].date())
     t = client.post("/ml/portfolio/track", json={"holdings": [{"symbol": "S0", "shares": 10}, {"symbol": "GONE", "shares": 1}], "cash": 50, "since": since}, headers=auth).json()
     assert t["start"]["date"] == since and len(t["series"]) == 30 and t["missing"] == ["GONE"]

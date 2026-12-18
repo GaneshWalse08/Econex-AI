@@ -164,12 +164,48 @@ def _max_esg(ev, has, sectors, max_stock, max_sector, keep_mask) -> float:
 
 
 # ---------------------------------------------------------------- whole shares
+LIMIT_SLACK = 0.01  # whole shares may take a stock or sector this much past its limit
+
+
+def use_up(shares: pd.Series, cash: float, p: pd.Series, goal: pd.Series, stock_cap: pd.Series, sec: pd.Series, sector_cap: pd.Series,
+           slack: float) -> tuple[pd.Series, float]:
+    """Invest the cash that is left: buy one more share, or give up one share of a stock for shares of another, whichever
+    leaves the least cash. Repeats until nothing lowers it. A stock may move away from its goal by one of its own shares, or by
+    `slack` if that is more; caps may be passed by `slack`."""
+    names, n, price = list(shares.index), shares.to_dict(), p.to_dict()
+    in_sector = {s: [x for x in names if sec[x] == sec[s]] for s in names}
+
+    def allowed(new: dict, s: str) -> bool:
+        value = new[s] * price[s]
+        return (abs(value - goal[s]) <= max(price[s], slack) + 1e-6 and value <= stock_cap[s] + slack
+                and sum(new[x] * price[x] for x in in_sector[s]) <= sector_cap[sec[s]] + slack)
+
+    for _ in range(100):
+        best, best_cash = None, cash - 0.01
+        for give in [None, *(s for s in names if n[s] > 1)]:
+            free = cash + (price[give] if give else 0.0)
+            for take in names:
+                k = int(free // price[take])
+                left = free - k * price[take]
+                if take == give or k < 1 or left >= best_cash:
+                    continue
+                new = {**n, take: n[take] + k} | ({give: n[give] - 1} if give else {})
+                if allowed(new, take) and (give is None or allowed(new, give)):
+                    best, best_cash = new, left
+        if best is None:
+            break
+        n, cash = best, best_cash
+    return pd.Series(n).reindex(shares.index).astype(int), float(cash)
+
+
 def allocate(target: pd.Series, price: pd.Series, amount: float, max_stock: float | None = None,
-             sectors: pd.Series | None = None, max_sector: float | None = None) -> dict:
+             sectors: pd.Series | None = None, max_sector: float | None = None, stretch: bool = False) -> dict:
     """Whole shares closest to the target weights. First every stock gets the shares that fit its target; then the cash
     left buys one more share at a time of the stock furthest below its target (or least above it) that the cash can still
-    pay for, until no share is affordable. Only stocks with a target are bought. An extra share is never bought if it would
-    take its stock past `max_stock` or its sector past `max_sector` (unless the target itself was already above it)."""
+    pay for, until no share is affordable. Only stocks with a target are bought. At last `use_up` trades single shares to
+    invest the small rest. The limits hold (unless the target itself was already above them), except that this last step may
+    pass them by at most LIMIT_SLACK of the money: whole shares rarely fit a limit exactly, and idle cash helps nobody.
+    `stretch` (ready-made portfolios): when more than 2 % is still idle, which happens with small amounts, the limits are doubled."""
     target = target[target > 0]
     p = price.reindex(target.index)
     shares = np.floor(target * amount / p).astype(int)
@@ -187,6 +223,16 @@ def allocate(target: pd.Series, price: pd.Series, amount: float, max_stock: floa
         s = can.idxmax()
         shares[s] += 1
         cash -= float(p[s])
+    shares, cash = use_up(shares, cash, p, target * amount, stock_cap, sec, sector_cap, LIMIT_SLACK * amount)
+    if stretch and cash > 0.02 * amount:
+        while True:
+            value = shares * p
+            can = ((value + p) / target)[(p <= cash) & (value + p <= 2 * stock_cap)]
+            if can.empty:
+                break
+            s = can.idxmin()
+            shares[s] += 1
+            cash -= float(p[s])
     value = shares * p
     invested = float(value.sum())
     rows = [{"symbol": s, "shares": int(shares[s]), "price": float(p[s]), "value": float(value[s]), "weight": float(value[s] / amount),
@@ -228,7 +274,7 @@ def market_conditions(r: pd.DataFrame, market: pd.Series | None, vix: pd.Series 
 
 
 def build(closes: pd.DataFrame, info: pd.DataFrame, amount: float, max_stock: float, max_sector: float, keep: list[str] | None = None,
-          methods: tuple[str, ...] = METHODS) -> dict:
+          methods: tuple[str, ...] = METHODS, stretch: bool = False) -> dict:
     """All methods for one list of stocks. `info`: index symbol, columns sector, esgScore, lastClose."""
     r3 = daily_returns(closes).iloc[-3 * YEAR:]
     r, left_out = risk_window(closes)
@@ -245,6 +291,6 @@ def build(closes: pd.DataFrame, info: pd.DataFrame, amount: float, max_stock: fl
             out[m] = {"method": m, "label": LABELS[m], "error": str(e)}
             continue
         out[m] = {"method": m, "label": LABELS[m], "weights": {s: float(v) for s, v in w[w > 0].items()}, **extra,
-                  "facts": describe(w, cov, r3.reindex(columns=cov.index), sectors, esg), **allocate(w, info["lastClose"], amount, max_stock, sectors, max_sector)}
+                  "facts": describe(w, cov, r3.reindex(columns=cov.index), sectors, esg), **allocate(w, info["lastClose"], amount, max_stock, sectors, max_sector, stretch)}
     return {"methods": out, "leftOut": left_out, "limits": {"maxStock": max_stock, "maxSector": max_sector, "keep": keep or [], "notes": notes},
             "stocks": cov.index.tolist(), "version": VERSION}

@@ -4,6 +4,7 @@ import { api, requestWithMeta } from './api.js';
 export const portfolioService = {
   optimize: (body) => requestWithMeta(api.post('/portfolios/optimize', body, { timeout: 70000 })),
   suggest: (body) => requestWithMeta(api.post('/portfolios/suggest', body, { timeout: 70000 })),
+  drafts: () => requestWithMeta(api.get('/portfolios/drafts', { timeout: 70000 })),
   evaluation: () => requestWithMeta(api.get('/portfolios/evaluation')),
   list: () => requestWithMeta(api.get('/portfolios')),
   get: (id) => requestWithMeta(api.get(`/portfolios/${id}`, { timeout: 35000 })),

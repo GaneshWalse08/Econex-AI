@@ -38,7 +38,7 @@ def candidates(info: pd.DataFrame, kind: str, profile: dict | None = None, secto
             raise ValueError("a profile is needed")
         ranked = engine.pick(engine.score_all(df, profile)["hybrid"], SIZE, "hybrid")
         method, why = method_for(profile)
-        reason = "Matches your investor profile (Module 8 ranking), at most 3 stocks per sector."
+        reason = "The best matches for your Investor Profile, at most 3 companies from one business type."
     elif kind == "sector":
         sectors = [s for s in (sectors or []) if s in set(df["sector"])]
         if not sectors:
@@ -48,12 +48,12 @@ def candidates(info: pd.DataFrame, kind: str, profile: dict | None = None, secto
         per = math.ceil(SIZE / len(sectors))
         ranked = ranked[ranked.groupby("sector").cumcount() < per].head(SIZE)
         method, why = "balanced_risk", "Each stock adds about the same amount of risk, so no single share dominates."
-        reason = f"The best-ranked stocks of {', '.join(sectors)} for an average investor (the bumpiest quarter of all shares is left out)."
+        reason = f"The best-ranked companies of {', '.join(sectors)} for an average investor. The jumpiest quarter of all shares is left out."
     elif kind == "overall":
         ranked = engine.score_all(df, NEUTRAL)["hybrid"]
         ranked = ranked[ranked.groupby("sector").cumcount() < 2].head(OVERALL_SIZE)
         method, why = "balanced_risk", "Each stock adds about the same amount of risk, so no single share dominates."
-        reason = "Spread over many sectors: the 2 best-ranked stocks of each, for an average investor (the bumpiest quarter of all shares is left out)."
+        reason = "The 2 best-ranked companies of every business type, for an average investor. The jumpiest quarter of all shares is left out."
     else:
         raise ValueError(f"unknown kind {kind}")
     if len(ranked) < 2:

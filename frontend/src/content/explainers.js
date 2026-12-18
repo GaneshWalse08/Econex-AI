@@ -195,20 +195,20 @@ export const PAGE_INTROS = {
     ],
   },
   portfolioOptimizer: {
-    summary: 'Choose some shares and an amount. ECONEX shows four ways to split the money between them, with whole shares in rupees, and you can save the one you like.',
+    summary: 'Choose some companies and an amount. ECONEX shows how many shares of each to hold, and you can save the result.',
     steps: [
-      'Add 2 to 40 shares: search for them, or start from your recommendations or your watchlist.',
-      'Enter the amount, and if you like change the limits per stock and per business type.',
-      'Press “Build portfolios”, compare the four mixes, pick one and save it under a name.',
+      'Add at least 2 companies: search for them, or start from your recommendations or your watchlist.',
+      'Enter how much money you want to use.',
+      'Press “Build my portfolio”. Switch between Balanced, Calmest, Greener and Equal to compare, then save the one you like.',
     ],
     careful: 'The mixes are built from the last 12 months of prices. They describe risk, not future returns. ECONEX never buys or sells for you.',
   },
   improvePortfolio: {
-    summary: 'Pick a portfolio you saved and a goal. ECONEX shows how its mix would change, the whole shares to sell and buy, which shares carry too much risk, and how both mixes did in the past.',
+    summary: 'See what you could change in your portfolio, why, and how it would look afterwards.',
     steps: [
-      'Choose a saved portfolio and a goal, for example “Balanced risk”, then press “Analyse”.',
-      'Read “What this means”, then compare before and after, and look at the list of shares to sell and buy.',
-      'Under “Shares to look at”, try a suggested swap to see its effect. Keep the result as a new portfolio, or replace the old one.',
+      'Choose your portfolio and what you want, for example “Make it calmer”. The answer appears by itself.',
+      'Compare the two circles: each slice is one company, and a bigger slice means more of your money. Then read what to sell and buy and why.',
+      'Save it as a new portfolio, or replace the old one.',
     ],
     careful: 'Nothing is bought or sold. The numbers come from past prices, and the past results of shares you already chose look better than they really were (hindsight).',
   },
@@ -222,10 +222,10 @@ export const PAGE_INTROS = {
     careful: 'These are records, not real holdings: nothing is bought or sold. Past results do not predict future ones.',
   },
   suggestedPortfolios: {
-    summary: 'Ready-made portfolios: one that matches your investor profile, one for the business types you choose, and one spread over the whole market.',
+    summary: 'Ready-made portfolios, each with its own idea: greener, calmer, more past return, and so on. Open one, enter an amount, and see how your money is divided.',
     steps: [
-      'Choose “For you”, “By business type” or “Overall”, and enter an amount.',
-      'Read why these shares were chosen and how the money is split. Compare it with an equal split.',
+      'Click a portfolio that fits you. The circle shows which part of the money each company gets.',
+      'Enter how much money you have and press “Divide my money”. You see the ₹ and the number of shares for each company.',
       'Save it as your own portfolio if you want to follow it.',
     ],
     careful: 'A suggestion is a starting point for your own research, not investment advice. ECONEX is a student project, not a registered adviser.',
@@ -252,20 +252,10 @@ export const EXPLAINERS = {
     careful: 'Test questions are never exactly like real ones, so expect it to misunderstand you sometimes. Saying it in other words usually helps.',
   },
   // ── Portfolios (Module 9) ──
-  portfolioPick: {
-    what: 'The shares to build the portfolio from. Every mix uses only these.',
-    example: 'Add TCS, HDFC Bank and NTPC to spread ₹1,00,000 over IT, banking and power.',
-    how: ['Mark a share “Keep” if it must stay in every mix.', 'A share needs 12 months of prices; newer ones are left out and named.'],
-  },
-  portfolioLimits: {
-    what: 'How much money to split, and the most that may go into one share or one business type.',
-    example: '₹1,00,000 with at most 20% in one share means no share gets more than ₹20,000.',
-    careful: 'If the limits are impossible (5 shares with at most 10% each), ECONEX raises them just enough and tells you.',
-  },
   portfolioCompare: {
     what: 'Four ways to split the same money over the same shares, side by side. All numbers come from past prices.',
-    example: 'If “Lowest risk” shows 12% ups and downs and “Equal split” 16%, the first moved less in the past year.',
-    how: ['Pick the mix that suits you with the buttons above the table.', 'Lower ups and downs usually also means lower returns in good years.'],
+    example: 'If “Calmest” shows 12% ups and downs and “Equal” 16%, the first moved less in the past year.',
+    how: ['Pick the mix that suits you with the big buttons near the top of the page.', 'Lower ups and downs usually also means lower returns in good years.'],
     careful: 'None of these numbers is a promise. A calm past year can be followed by a rough one.',
   },
   portfolioHoldings: {
@@ -285,16 +275,6 @@ export const EXPLAINERS = {
     what: 'The value of this portfolio on every trading day since you saved it, next to the same money in the NIFTY 50.',
     example: '₹1,00,000 that became ₹1,04,000 while the NIFTY 50 line reached ₹1,02,000 did 2% better than the market in that time.',
     careful: 'This line includes dividends; the value at the top uses today’s prices only, so the two can differ a little.',
-  },
-  improvePick: {
-    what: 'Which saved portfolio to improve, and what “better” should mean for it.',
-    example: 'Goal “Lowest risk”: ECONEX looks for the calmest mix of the same shares, within your limits.',
-    how: ['Add money if you want to invest more at the same time; it is split along with the rest.', 'Shares with less than 12 months of prices are left exactly as they are.'],
-    careful: '“Highest past return per risk” trusts the last 3 years’ returns. In the 2018–2026 test this was not clearly better than an equal split and traded far more, so it is offered with a warning.',
-  },
-  improveVerdict: {
-    what: 'The result in a few sentences, written from the numbers below by fixed rules. No AI model writes or calculates these numbers.',
-    careful: 'It describes the past. It is not advice to buy or sell.',
   },
   improveBeforeAfter: {
     what: 'Your portfolio today next to the suggested mix: money per business type, and the past facts about each.',
@@ -323,10 +303,6 @@ export const EXPLAINERS = {
     what: 'Each dot is a mix of these shares: how bumpy it was (across) and its past return (up). The line is the calmest mix for each level of past return.',
     example: 'A dot far to the right of the line took more risk than it needed for the return it had.',
     careful: 'Past returns of the last 3 years only. The line will look different next year.',
-  },
-  suggestWhy: {
-    what: 'Why ECONEX chose these shares and this way of splitting the money.',
-    how: ['The shares come from the Recommendations ranking: how well they fit, not a forecast.', 'The split comes from the optimizer, using the last 12 months of prices.'],
   },
   // ── Dashboard / market ───────────────────────────────────────────────────────
   keyIndices: {

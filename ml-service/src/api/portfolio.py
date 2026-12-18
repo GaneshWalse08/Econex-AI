@@ -26,7 +26,7 @@ class OptimizeRequest(Limits):
 
 
 class SuggestRequest(BaseModel):
-    kind: Literal["for_you", "sector", "overall"]
+    kind: str = Field(pattern=r"^[a-z_]{2,20}$")  # for_you, sector, overall, or a draft of src/portfolio/drafts.py
     amount: float = Field(gt=0, le=1e10)
     profile: Profile | None = None
     sectors: list[str] = Field(default_factory=list, max_length=10)
@@ -64,22 +64,45 @@ def _info():
     return info
 
 
-def _build(symbols: list[str], amount: float, max_stock: float, max_sector: float, keep: list[str], methods: tuple[str, ...] | None = None) -> dict:
+def _since() -> pd.Timestamp:
+    return pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() - pd.DateOffset(years=HISTORY_YEARS)
+
+
+_returns_of: dict = {}  # {price date: 3-year returns}: reading every price takes seconds and changes once a day
+
+
+def _returns(info: pd.DataFrame) -> pd.Series:
+    from src.portfolio import data, drafts
+    day = info["priceDate"].dropna().max()
+    if day not in _returns_of:
+        _returns_of.clear()
+        _returns_of[day] = drafts.past_returns(data.closes(dbm.get_db(), list(info.index), _since()))
+    return _returns_of[day]
+
+
+def _build(symbols: list[str], amount: float, max_stock: float, max_sector: float, keep: list[str], methods: tuple[str, ...] | None = None,
+           refit: bool = False) -> dict:
     from src.portfolio import data, optimizer as O
     db, info = dbm.get_db(), _info()
     unknown = sorted(set(symbols) - set(info.index[info["lastClose"].notna()]))
     if unknown:
         raise HTTPException(status_code=400, detail=f"No price for: {', '.join(unknown)}")
-    today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
-    closes = data.closes(db, symbols, today - pd.DateOffset(years=HISTORY_YEARS))
+    closes = data.closes(db, symbols, _since())
     market = data.closes(db, [data.MARKET, data.VIX], "2016-01-01")
+    dear: list[str] = []
     try:
-        out = O.build(closes, info, amount, max_stock, max_sector, keep, methods or O.METHODS)
+        out = O.build(closes, info, amount, max_stock, max_sector, keep, methods or O.METHODS, refit)
+        # A suggestion is refitted without companies whose one share costs more than their part, so all the money is spread.
+        # One at a time, the dearest first: without it the others get more money and may fit.
+        while refit and (skip := out["methods"][methods[0]].get("notBought")) and len(closes.columns) > 2:
+            dear.append(max(skip, key=lambda s: info.at[s, "lastClose"]))
+            closes = closes.drop(columns=dear[-1])
+            out = O.build(closes, info, amount, max_stock, max_sector, keep, methods, refit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     r, _ = O.risk_window(closes[out["stocks"]])
     price_date = info.loc[out["stocks"], "priceDate"].dropna().max()
-    return out | {"market": O.market_conditions(r, market.get(data.MARKET), market.get(data.VIX)),
+    return out | {"tooDear": [{"symbol": s, "price": float(info.at[s, "lastClose"])} for s in dear], "market": O.market_conditions(r, market.get(data.MARKET), market.get(data.VIX)),
                   "sectors": {s: info.at[s, "sector"] for s in out["stocks"]}, "esg": {s: info.at[s, "esgScore"] for s in out["stocks"]},
                   "pricesAsOf": price_date.date().isoformat() if pd.notna(price_date) else None, "generatedAt": datetime.now(timezone.utc).isoformat()}
 
@@ -92,14 +115,32 @@ def optimize(req: OptimizeRequest) -> dict:
 
 @router.post("/suggest")
 def suggest(req: SuggestRequest) -> dict:
-    from src.portfolio import suggest as S
+    from src.portfolio import data, drafts, suggest as S
     try:
-        c = S.candidates(_info(), req.kind, req.profile.model_dump() if req.profile else None, req.sectors)
+        if req.kind in drafts.THEMES:
+            info = _info()
+            ret = _returns(info) if req.kind == "past_winners" else None
+            c = drafts.candidates(info, req.kind, ret)
+        else:
+            c = S.candidates(_info(), req.kind, req.profile.model_dump() if req.profile else None, req.sectors)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     max_stock, max_sector = c.pop("limits")
-    built = _build([s["symbol"] for s in c["picks"]], req.amount, max_stock, max_sector, [], tuple(dict.fromkeys([c["method"], "equal"])))
+    built = _build([s["symbol"] for s in c["picks"]], req.amount, max_stock, max_sector, [], tuple(dict.fromkeys([c["method"], "equal"])), refit=True)
     return _clean(c | built)
+
+
+@router.get("/drafts")
+def all_drafts() -> dict:
+    """Every ready-made draft: its companies, how the money is split, and past facts. No amount is needed yet."""
+    from src.portfolio import data, drafts, optimizer as O
+    info = _info()
+    closes = data.closes(dbm.get_db(), [*info.index, data.MARKET], _since())
+    market = closes.pop(data.MARKET) if data.MARKET in closes else None
+    price_date = info["priceDate"].dropna().max()
+    vol = float(O.daily_returns(market.to_frame()).iloc[-O.YEAR:, 0].std() * O.YEAR ** 0.5) if market is not None else None
+    return _clean({"drafts": drafts.build_all(info, closes), "marketVolatility": vol,
+                   "pricesAsOf": price_date.date().isoformat() if pd.notna(price_date) else None, "generatedAt": datetime.now(timezone.utc).isoformat()})
 
 
 @router.post("/improve")

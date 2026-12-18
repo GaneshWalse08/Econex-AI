@@ -42,6 +42,7 @@ export const mlClient = {
   // Module 9: building reads 4 years of prices for every stock, so it can take several seconds.
   portfolioOptimize: (body) => call('post', '/ml/portfolio/optimize', body, { timeout: 60000 }),
   portfolioSuggest: (body) => call('post', '/ml/portfolio/suggest', body, { timeout: 60000 }),
+  portfolioDrafts: () => call('get', '/ml/portfolio/drafts', undefined, { timeout: 60000 }),
   portfolioTrack: (body) => call('post', '/ml/portfolio/track', body, { timeout: 30000 }),
   portfolioImprove: (body) => call('post', '/ml/portfolio/improve', body, { timeout: 60000 }),
   newsSentiment: (text, company) => call('post', '/ml/news/sentiment', { text, company: company ?? null }, { timeout: 60000 }),

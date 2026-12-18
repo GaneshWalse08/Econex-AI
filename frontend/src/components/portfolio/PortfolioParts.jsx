@@ -59,8 +59,10 @@ export function StockSearch({ have, onAdd, max = 40 }) {
   );
 }
 
-export const STOCK_LIMITS = [0.1, 0.15, 0.2, 0.25, 0.35, 0.5];
+export const STOCK_LIMITS = [0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.7];
 export const SECTOR_LIMITS = [0.25, 0.4, 0.6, 1];
+/** Starting limits that fit the number of companies. With 3 companies a 20% limit would allow only an equal split. */
+export const startLimits = (n) => (n <= 2 ? { maxStock: 0.7, maxSector: 1 } : n === 3 ? { maxStock: 0.5, maxSector: 0.6 } : n === 4 ? { maxStock: 0.35, maxSector: 0.6 } : n <= 6 ? { maxStock: 0.25, maxSector: 0.4 } : { maxStock: 0.2, maxSector: 0.4 });
 const limitLabel = (v) => (v === 1 ? 'No limit' : `${Math.round(v * 100)}%`);
 
 /** A limit as a dropdown, with its glossary term on the label. */
@@ -75,17 +77,11 @@ export function LimitSelect({ label: text, term, align, value, options, onChange
   );
 }
 
-/** A chosen stock as a removable chip, optionally with a "Keep" switch. */
-export function StockChip({ stock, onRemove, keep, onKeep }) {
+/** A chosen company as a removable chip. */
+export function StockChip({ stock, onRemove }) {
   return (
     <li className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-ink-900 py-1 pl-3 pr-1 text-xs">
-      <span className="text-slate-100" title={stock.name ?? stock.symbol}>{stock.symbol}</span>
-      {onKeep && (
-        <label className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-          <input type="checkbox" checked={keep} onChange={(e) => onKeep(e.target.checked)} className="accent-brand-500" />
-          <Term k="keepStock" align="right">Keep</Term>
-        </label>
-      )}
+      <span className="text-slate-100">{stock.name ?? stock.symbol}</span>
       <button type="button" onClick={onRemove} aria-label={`Remove ${stock.symbol}`} className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white">
         <X className="size-3.5" aria-hidden />
       </button>
@@ -102,26 +98,17 @@ const ROWS = [
   ['Cash left over', 'wholeShares', (r) => rupees(r.cash)],
 ];
 
-/** The mixes side by side; the chosen column is highlighted. */
-export function CompareTable({ result, order, chosen, onChoose }) {
+/** The mixes side by side; the chosen column is highlighted. `names` = CHOICES, the words used on the page. */
+export function CompareTable({ result, order, chosen, names }) {
   const cols = order.filter((m) => result.methods[m]);
   const partial = cols.some((m) => result.methods[m].facts?.esgCovered < 0.999);
   return (
     <div>
-      <div role="radiogroup" aria-label="Choose a mix" className="mb-3 flex flex-wrap gap-2">
-        {cols.map((m) => (
-          <button key={m} type="button" role="radio" aria-checked={chosen === m} onClick={() => onChoose(m)} disabled={Boolean(result.methods[m].error)}
-            className={cn('rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40', chosen === m ? 'border-brand-500/60 bg-brand-500/15 text-brand-200' : 'border-white/10 text-slate-300 hover:border-white/25')}>
-            {METHODS[m]?.label ?? m}
-          </button>
-        ))}
-      </div>
-      <p className="mb-3 text-xs text-slate-400">{METHODS[chosen]?.text}</p>
       {/* Scrolls sideways only on small screens: a scroll box would also clip the term pop-ups below the table. */}
       <div className="max-sm:overflow-x-auto">
         <table className={`w-full ${cols.length > 2 ? 'min-w-[480px]' : 'min-w-[280px]'} text-xs`}>
           <caption className="sr-only">The mixes compared</caption>
-          <thead><tr className="text-[11px] text-slate-500"><TH left>From past prices</TH>{cols.map((m) => <TH key={m} className={chosen === m ? 'text-brand-300' : ''}>{METHODS[m]?.label ?? m}</TH>)}</tr></thead>
+          <thead><tr className="text-[11px] text-slate-500"><TH left>From past prices</TH>{cols.map((m) => <TH key={m} className={chosen === m ? 'text-brand-300' : ''}>{names[m].mix}</TH>)}</tr></thead>
           <tbody className="divide-y divide-white/5">
             {ROWS.map(([label, term, fmt]) => (
               <tr key={label}>
@@ -136,7 +123,7 @@ export function CompareTable({ result, order, chosen, onChoose }) {
         </table>
       </div>
       {partial && <p className="mt-1 text-[11px] text-slate-500">* Some shares have no ESG score; the score covers the others only.</p>}
-      {cols.filter((m) => result.methods[m].error).map((m) => <p key={m} className="mt-1 text-xs text-amber-300">{METHODS[m].label}: {result.methods[m].error}</p>)}
+      {cols.filter((m) => result.methods[m].error).map((m) => <p key={m} className="mt-1 text-xs text-amber-300">{names[m].mix}: {result.methods[m].error}</p>)}
     </div>
   );
 }
@@ -210,10 +197,10 @@ export function SavePortfolio({ mix, method, source, settings, defaultName }) {
           className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none" />
       </label>
       <button type="submit" disabled={busy || !name.trim()} className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-brand-400 disabled:opacity-50">
-        {busy ? 'Saving…' : 'Save to My Portfolios'}
+        {busy ? 'Saving…' : 'Save portfolio'}
       </button>
       {error && <p role="alert" className="w-full text-xs text-loss">{error}</p>}
-      <p className="w-full text-[11px] text-slate-500">Saving keeps a record to follow. Nothing is bought.</p>
+      <p className="w-full text-[11px] text-slate-500">This only saves a list in ECONEX, so you can follow it. Nothing is bought.</p>
     </form>
   );
 }

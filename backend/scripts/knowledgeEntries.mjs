@@ -19,7 +19,7 @@ const ALIASES = {
 };
 const PAGE = [
   [/^(assistant|llm|rag|citation)/, '/assistant'],
-  [/^(portfolio|improve|suggest|stockLimit|sectorLimit|keepStock|wholeShares|riskShare|returnPerRisk|efficientFrontier|turnover|hindsight|pastPeriods|correlation|worstFall|upsAndDowns|survivorship)/, '/portfolios/new'],
+  [/^(portfolio|improve|suggest|stockLimit|sectorLimit|wholeShares|riskShare|returnPerRisk|efficientFrontier|turnover|hindsight|pastPeriods|correlation|worstFall|upsAndDowns|survivorship)/, '/portfolios/new'],
   [/^(reco|risk(Cap|Will|Level)|feature|rulePoints|similarity|limitBreaks|topSector|likelyRange|profile)/, '/recommendations'],
   [/^(gw|greenwashing|environmentalClaim|specificClaim|f1|precision|recall|mcnemar|distilbert|tfidf|bm25|sentenceEmbedding|ndcg)/, '/greenwashing'],
   [/^(news|sentiment|vader|finbert|macroF1|outOfDomain|feedCoverage|apiRequests|aboutCompany|onlyMentioned)/, '/news'],

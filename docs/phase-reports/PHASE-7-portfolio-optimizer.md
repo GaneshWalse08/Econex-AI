@@ -73,6 +73,23 @@ Shares are picked with the Module 8 hybrid ranking, then split by one of the met
 
 Each suggestion shows the reason for the shares and for the split, and compares it with an equal split of the same shares. "For you" asks the user to fill in the investor profile first. "An average investor" is the Module 8 balanced profile, which leaves out the bumpiest quarter of all shares.
 
+### Ready-made portfolios (18 Dec 2026)
+
+Suggested Portfolios is now a gallery of 18 named drafts. The user opens one, enters an amount, and sees the circle, the ₹ and the whole shares per company, then can save it. "Made for you" and "Choose business types" (the earlier options) are still there.
+
+| Group | Drafts | One rule each |
+|---|---|---|
+| Greener | Greenest, Planet first, People first, Well run, Green and strong | Highest ESG, Environment, Social or Governance score; or ESG and financial health together |
+| Aiming for return | Past winners, Fast growing, Regular income, Low price | 3-year price growth; sales and profit growth; dividend yield; lowest P/E. All need a financial health score of at least 40 and no loss |
+| Safer | Calm ride, Strong finances, India's biggest, A bit of everything | Lowest ups and downs; best financial health; largest market value; 2 best-ranked per business type |
+| One business type | Banks, Technology, Health, Energy, Everyday life | 8 best-ranked companies of those business types |
+
+- The named drafts take 10 companies, at most 2 per business type (the one-business-type drafts take 8), and skip shares above ₹15,000 each. A company without the needed fact is left out, never guessed.
+- The money is split with balanced risk (Calm ride: lowest risk).
+- **All the money is used:** a company whose one share costs more than its part is left out and named, and the rest is split again. In a check of all 18 drafts, at most ₹101 of ₹1,00,000 and ₹429 of ₹50,000 stayed. With ₹5,000 up to ₹691 stayed; there the limits are doubled so that more can be invested.
+- **Honesty:** names say how companies were chosen, not what they will earn. "Past 3 years" uses companies picked today, so it looks better than real life; the page says so. The drafts themselves were not tested on past data.
+- Risk word: the mix's ups and downs against the NIFTY 50 over the same 12 months (Low under 0.95 times, Medium up to 1.1, High above).
+
 ## 6. "Saved portfolios"
 
 - Up to 20 per user, each with up to 40 holdings. Each one stores the shares, the price on the day it was saved, the cash and the settings used. It is private to the user.
@@ -99,6 +116,21 @@ Yes: Portfolio Optimizer → "Improve a saved portfolio", or "Improve this portf
 **Hindsight is the main trap here, and the page says so.** On a real 8-share test portfolio holding Adani Enterprises, today's mix "would have" turned ₹1.48 lakh into ₹8.6 lakh over a typical past 5 years, against ₹4.9 lakh for the calmer balanced mix and ₹2.8 lakh for the NIFTY 50. That gap exists only because we already know which shares rose. The verdict says this in words whenever today's mix looks better in the past.
 
 **Found and fixed in the browser check:** after a swap, "today" was described without the share being swapped out; alternatives could rank lower than the share they would replace; the cash was missing from the first sentence; the facts table stretched to the donut height.
+
+### Simplified screens (18 Dec 2026)
+
+The first version showed every number at once and was too hard for a new user. The calculations are unchanged; the screens now answer four questions in order:
+
+1. **What do you want?** Balance it, make it calmer, or make it greener. The answer loads by itself.
+2. **Two circles, side by side.** "Your portfolio now" and "Better portfolio". Each slice is one company, with the same colour in both, its part of the money, its shares and ₹. Below each circle: the biggest slice and what a 10% fall of it would cost.
+3. **What to change, and why.** Each line says SELL or BUY, how many shares, about how many ₹, and one reason taken from that share's own numbers.
+4. **Save it.** Save as a new portfolio, or replace the old one (asks first).
+
+If nothing needs changing, the page says so. If the old portfolio grew more in the past, the page says that too. The parts in the table above (swaps, all numbers, past outcomes, frontier, tests) are under "More details", closed at first. "Build a new one" and Suggested Portfolios use the same simple layout.
+
+**The whole amount is used.** NSE shares can only be bought whole, so a few rupees can remain. Earlier the strict limits also blocked useful last shares. Now a last step trades single shares between companies until almost nothing is left; whole shares may pass a limit by at most 1 percentage point. In the browser check, ₹1,00,000 in Infosys, NTPC and HDFC Bank left ₹11 instead of ₹959 (Balanced); the other styles left ₹69 to ₹203.
+
+**The starting limit now follows the number of companies.** A 20% limit with 3 companies allowed only an equal split, so every style gave the same answer. The starting limit per company is now 70% for 2 companies, 50% for 3, 35% for 4, 25% for 5 or 6, and 20% from 7. The user can still change it. The past test in section 4 did not use this change.
 
 ## 8. "What was checked?"
 
