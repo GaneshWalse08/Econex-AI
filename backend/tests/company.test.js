@@ -73,6 +73,19 @@ describe('company page endpoints', () => {
     expect((await get('/api/stocks/ZZZ/overview')).status).toBe(404);
   });
 
+  test('overview: a company that reports in dollars shows the provider’s P/E, and says so', async () => {
+    const f = mongoose.connection.db.collection('financialfundamentals');
+    await f.updateOne({ symbol: 'CCC', source: 'econex_statements' }, { $set: { currency: 'USD' } });
+    expect((await get('/api/stocks/CCC/overview')).body.data.summary.pe.value).toBeNull();
+    clearMemoryCache();
+    await f.insertOne({ symbol: 'CCC', source: 'yahoo_key_statistics', asOf: new Date('2026-12-01'), asOfDate: '2026-12-01', metrics: { pe: 16.03 } });
+    const { pe } = (await get('/api/stocks/CCC/overview')).body.data.summary;
+    expect(pe.value).toBe(16.03);
+    expect(pe.basis).toMatch(/Yahoo Finance.*USD/);
+    await f.deleteOne({ symbol: 'CCC', source: 'yahoo_key_statistics' });
+    await f.updateOne({ symbol: 'CCC', source: 'econex_statements' }, { $set: { currency: 'INR' } });
+  });
+
   test('overview: P/E falls back to the latest year; face value needs a BRSR report', async () => {
     const s = (await get('/api/stocks/BBB/overview')).body.data.summary;
     expect(s.pe).toEqual({ value: 10, basis: 'Market cap ÷ net profit of FY26' });

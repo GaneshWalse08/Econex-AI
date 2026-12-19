@@ -24,7 +24,8 @@
       "framework": "express",
       "entrypoint": "src/online.js",
       "installCommand": "ONNXRUNTIME_NODE_INSTALL=skip ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci --omit=dev",
-      "functions": { "src/online.js": { "maxDuration": 120 } },
+      "buildCommand": "node scripts/fetchModel.mjs",
+      "functions": { "src/online.js": { "maxDuration": 120, "includeFiles": ".cache/models/**" } },
       "bindings": [{ "type": "service", "service": "ml", "format": "url", "env": "ML_SERVICE_URL" }]
     },
     "ml": {

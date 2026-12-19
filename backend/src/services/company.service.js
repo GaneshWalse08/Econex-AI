@@ -18,9 +18,12 @@ const CRORE = 1e7;
 const latestStatements = (filter) => FinancialFundamental.find({ ...filter, source: OUR_STATEMENTS, isLatest: true }, { _id: 0 }).lean();
 
 /** P/E on the trailing 12 months when four consecutive quarters exist, else on the last full year. */
-function priceToEarnings(st) {
+function priceToEarnings(st, stats) {
   if (st?.peTtm != null) return { value: st.peTtm, basis: 'Market cap ÷ net profit of the last 4 quarters' };
   if (st?.ratios?.pe != null) return { value: st.ratios.pe, basis: `Market cap ÷ net profit of ${st.fiscalYear}` };
+  // Infosys and HCL report in dollars: our own division would mix currencies, so the provider's converted figure is used and named.
+  const theirs = stats?.metrics?.pe;
+  if (st?.currency && st.currency !== 'INR' && theirs > 0) return { value: theirs, basis: `Yahoo Finance’s own figure for the last 12 months (the company reports in ${st.currency})` };
   return { value: null, basis: st?.currency && st.currency !== 'INR' ? `Results are reported in ${st.currency}, the price in INR` : 'No positive profit to divide by' };
 }
 
@@ -36,7 +39,7 @@ export async function getOverview(symbol) {
     if (!company && !quote) throw ApiError.notFound(`Unknown symbol: ${symbol}`);
     const inr = st?.currency === 'INR';
     const shares = st?.raw?.sharesOutstanding;
-    const pe = priceToEarnings(st);
+    const pe = priceToEarnings(st, stats);
     const paidUp = brsr?.profile?.paidUpCapitalCr;
     const summary = {
       marketCap: { value: quote?.marketCap ?? null, basis: 'Share price × shares outstanding (provider)' },
