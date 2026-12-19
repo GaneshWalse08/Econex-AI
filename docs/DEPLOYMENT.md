@@ -1,5 +1,7 @@
 # Putting ECONEX AI online, for free
 
+Live: https://econex-ai-chi.vercel.app
+
 | Part | Where | Why |
 |---|---|---|
 | Website, backend (`backend/src/online.js`), Python service (light) | [Vercel](https://vercel.com) Hobby plan, one project with three services (`vercel.json`) | One address for everything. The Python service has no public address; only the backend can call it |
@@ -29,7 +31,7 @@
 
 5. **GitHub.** Repository → Settings → Secrets and variables → Actions → New repository secret: `MONGODB_URI`, the same value as above. Then Actions → *Website data* and *Website news* → Run workflow, once each.
 
-Every push to `main` then updates the website.
+To publish a new version: `vercel deploy --prod` from a fresh clone of `main` (the working folder holds large local files that must not be uploaded). If the GitHub repository is connected in the Vercel project settings, every push to `main` does it.
 
 ## Good to know
 

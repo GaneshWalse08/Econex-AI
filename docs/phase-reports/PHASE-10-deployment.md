@@ -1,6 +1,6 @@
 # Phase 10 Report: Free Deployment and Documentation
 
-> **Status (2026-12-19): built and tested on the laptop, not online yet.** Waiting for the hosting account, the database user and approval to push.
+> **Status (2026-12-19): live at https://econex-ai-chi.vercel.app.** Open: the automatic news update (the model does not fit in the free database yet) and the first scheduled price update on GitHub.
 
 ## 1. The problem
 
@@ -42,8 +42,15 @@ Set-up and limits: [DEPLOYMENT.md](../DEPLOYMENT.md).
 - The small news model could only be loaded by its own training script. No test had seen it, because the large model is used on the laptop.
 - The dashboard still promised a feature "in Phase 4", and a tiny fall was shown as −0.00%.
 
-## 5. Not tested yet
+- **On the live site:** all 23 pages opened without an error; sign-up, sign-in, log-out, profile, recommendations, watch list, saving, improving and deleting a portfolio, "Check a claim", "Try a headline" and the assistant all worked; no page is wider than a phone screen.
+- The database login of the site can open `econex_live` only; the owner's other databases refuse it. Login limits are counted per visitor and cannot be bypassed with a made-up address.
 
-- The build on Vercel itself (its tool does not run on this Windows laptop without extra rights).
-- The scheduled jobs on GitHub's computers. Yahoo sometimes refuses data-centre addresses; if so, the price job fails visibly.
-- Speed of the first visit after a quiet time.
+**Found on the live site and fixed**
+- The first assistant question took 18 to 23 seconds: 17 of them downloaded the search model at every start. It is now part of the site: 3 seconds.
+- P/E was "not available" for Infosys and HCL, which report in dollars. Yahoo's own figure is now shown and named.
+
+## 5. Still open
+
+- **News:** 629 stored headlines, no automatic new ones until FinBERT (219 MB) fits in the 512 MB database. Then switch on the schedule in `online-news.yml`.
+- **Prices:** the first scheduled run on GitHub has not happened yet. Yahoo sometimes refuses data-centre addresses; if so, the job fails visibly.
+- The first visit after a quiet time waits a few seconds for the servers to start.
