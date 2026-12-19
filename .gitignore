@@ -48,3 +48,6 @@ backend/.cache/
 # Local tools and run stores
 .tools/
 ml-service/mlflow.db
+
+# Link to the Vercel project
+.vercel/
