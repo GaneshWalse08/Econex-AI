@@ -128,7 +128,7 @@ function CheckBox({ symbols }) {
             ))}
           </ul>
           {d.truncated && <p className="text-[11px] text-amber-300">Only the first 20 sentences were checked.</p>}
-          <p className="text-[11px] text-slate-500">Models: claim detection {d.models?.claim ?? '—'}, wording {d.models?.greenwashing ?? '—'}, passage search {d.models?.retriever ?? '—'}.</p>
+          <p className="text-[11px] text-slate-500">Models: claim detection {d.models?.claim ?? '—'}, wording {d.models?.greenwashing ?? '—'}, passage search {d.models?.retriever ?? '—'}.{d.models?.small && ' This public website answers with the smaller tested models; the company reports were read by the larger ones.'}</p>
         </div>
       )}
     </Card>

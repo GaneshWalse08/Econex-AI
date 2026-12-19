@@ -1,0 +1,18 @@
+{
+ "models": {
+  "news_sentiment/logistic_regression.joblib": {
+   "sha256": "ffc404bf00d1669d47c91b273a9db9cc3201b42d8235c30d5574350770d95a6c",
+   "size": 2942111
+  },
+  "greenwashing/claim_logistic_regression.joblib": {
+   "sha256": "7669d10a8249297ce1a07e9efb22f38abf1e9b0cfeea69485c3269398b22957d",
+   "size": 388797
+  },
+  "greenwashing/gw_logistic_regression.joblib": {
+   "sha256": "86a221706ddfa82db5d33e62de3118e91f95f223c32c88337542eb0bbba96867",
+   "size": 103629
+  }
+ },
+ "data": {},
+ "recordedAt": "2026-12-19T16:58:11.060153+00:00"
+}

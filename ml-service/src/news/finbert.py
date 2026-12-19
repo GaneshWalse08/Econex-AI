@@ -41,7 +41,7 @@ class FinBert:
         _torch()
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
         self.tok = AutoTokenizer.from_pretrained(source)
-        self.model = AutoModelForSequenceClassification.from_pretrained(source)
+        self.model = AutoModelForSequenceClassification.from_pretrained(source).float()  # the online copy is stored in 16 bits
         id2label = {int(k): v.lower() for k, v in self.model.config.id2label.items()}
         self._order = [next(i for i, n in id2label.items() if n == lab) for lab in LABELS]
         return self

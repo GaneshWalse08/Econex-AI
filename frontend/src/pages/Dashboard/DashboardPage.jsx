@@ -61,7 +61,6 @@ export default function DashboardPage() {
                     <div className="flex justify-between"><dt className="text-slate-400"><Term k="indiaVix">India VIX (worry meter)</Term></dt><dd className="tabular-nums text-slate-100">{formatNumber(ov.volatility?.indiaVix)} <span className="text-xs text-slate-500">({formatPct(ov.volatility?.indiaVixChangePct)})</span></dd></div>
                     <div className="flex justify-between"><dt className="text-slate-400"><Term k="realisedVol">How much NIFTY 50 moved (last 1 month, yearly rate)</Term></dt><dd className="tabular-nums text-slate-100">{ov.volatility?.nifty20dRealizedVolPct != null ? `${formatNumber(ov.volatility.nifty20dRealizedVolPct)}%` : '—'}</dd></div>
                   </dl>
-                  <p className="mt-3 text-xs text-slate-500">Market sentiment (news NLP) arrives in Phase 4.</p>
                 </Card>
               </div>
             </div>

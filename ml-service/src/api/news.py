@@ -39,7 +39,8 @@ def sentiment(req: SentimentRequest) -> dict:
         name, model, entity_aware, vader = _models()
     except FileNotFoundError:
         raise HTTPException(status_code=503, detail="News sentiment model is not trained yet")
+    from src.ml.common import small_models
     text, company = " ".join(req.text.split()), (req.company or "").strip()
     prob = model.predict_proba([text], [company] if entity_aware else None)[0]
-    return {"text": text, "company": company or None, "model": name, "companyAware": entity_aware,
+    return {"text": text, "company": company or None, "model": name, "small": small_models(), "companyAware": entity_aware,
             "result": _answer(prob), "vader": _answer(vader.predict_proba([text])[0])}

@@ -19,14 +19,14 @@ export function resolveDnsOverride({ uri, configured, current }) {
   return null;
 }
 
-export async function connectDB(uri, { dnsServers } = {}) {
+export async function connectDB(uri, { dnsServers, maxPoolSize } = {}) {
   const override = resolveDnsOverride({ uri, configured: dnsServers, current: dns.getServers() });
   if (override) {
     dns.setServers(override);
     if (!dnsServers) logger.warn(`Node DNS resolver only sees loopback; using public resolvers ${override.join(', ')} (set DNS_SERVERS to override)`);
   }
 
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, ...(maxPoolSize ? { maxPoolSize } : {}) });
   logger.info(`MongoDB connected (${mongoose.connection.host}/${mongoose.connection.name})`);
   return mongoose.connection;
 }

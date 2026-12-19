@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 30
     defaults: { run: { working-directory: ml-service } }
     env:
-      PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu # requirements.txt pins the CPU build of torch
+      PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu # requirements-models.txt pins the CPU build of torch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

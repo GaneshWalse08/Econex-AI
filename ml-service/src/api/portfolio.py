@@ -11,7 +11,6 @@ from src.core import db as dbm
 from src.core.security import require_internal_key
 
 router = APIRouter(prefix="/ml/portfolio", tags=["portfolio"], dependencies=[Depends(require_internal_key)])
-HISTORY_YEARS = 4  # the risk window needs 1 year, the facts about a mix look back 3
 
 
 class Limits(BaseModel):
@@ -65,18 +64,21 @@ def _info():
 
 
 def _since() -> pd.Timestamp:
-    return pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() - pd.DateOffset(years=HISTORY_YEARS)
+    from src.portfolio import stored
+    return stored.since()
 
 
 _returns_of: dict = {}  # {price date: 3-year returns}: reading every price takes seconds and changes once a day
 
 
 def _returns(info: pd.DataFrame) -> pd.Series:
-    from src.portfolio import data, drafts
+    from src.portfolio import data, drafts, stored
     day = info["priceDate"].dropna().max()
     if day not in _returns_of:
         _returns_of.clear()
-        _returns_of[day] = drafts.past_returns(data.closes(dbm.get_db(), list(info.index), _since()))
+        ready = stored.load(dbm.get_db(), info)
+        _returns_of[day] = (pd.Series({r["symbol"]: r["value"] for r in ready["returns"]}, dtype=float) if ready
+                            else drafts.past_returns(data.closes(dbm.get_db(), list(info.index), _since())))
     return _returns_of[day]
 
 
@@ -132,15 +134,12 @@ def suggest(req: SuggestRequest) -> dict:
 
 @router.get("/drafts")
 def all_drafts() -> dict:
-    """Every ready-made draft: its companies, how the money is split, and past facts. No amount is needed yet."""
-    from src.portfolio import data, drafts, optimizer as O
-    info = _info()
-    closes = data.closes(dbm.get_db(), [*info.index, data.MARKET], _since())
-    market = closes.pop(data.MARKET) if data.MARKET in closes else None
-    price_date = info["priceDate"].dropna().max()
-    vol = float(O.daily_returns(market.to_frame()).iloc[-O.YEAR:, 0].std() * O.YEAR ** 0.5) if market is not None else None
-    return _clean({"drafts": drafts.build_all(info, closes), "marketVolatility": vol,
-                   "pricesAsOf": price_date.date().isoformat() if pd.notna(price_date) else None, "generatedAt": datetime.now(timezone.utc).isoformat()})
+    """Every ready-made draft: its companies, how the money is split, and past facts. No amount is needed yet. Normally read from
+    the database, where the daily job put it."""
+    from src.portfolio import stored
+    db, info = dbm.get_db(), _info()
+    ready = stored.load(db, info)
+    return ready["result"] if ready else stored.build(db, info)[0]
 
 
 @router.post("/improve")
@@ -155,8 +154,7 @@ def improve(req: ImproveRequest) -> dict:
     if unknown:
         raise HTTPException(status_code=400, detail=f"No price for: {', '.join(unknown)}")
     long = data.closes(db, symbols, "2016-01-01")
-    today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
-    recent = long.loc[today - pd.DateOffset(years=HISTORY_YEARS):]
+    recent = long.loc[_since():]
     market = data.closes(db, [data.MARKET, data.VIX], "2016-01-01")
     try:
         out = I.improve(shares, req.cash, recent, long, info, req.goal, req.maxStock, req.maxSector, req.keep, req.add, req.drop,

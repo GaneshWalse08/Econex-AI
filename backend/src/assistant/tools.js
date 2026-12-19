@@ -444,13 +444,13 @@ async function test_results() {
 }
 
 async function coverage() {
-  const [universe, r, n, s] = await Promise.all([Company.countDocuments({ inUniverse: true }), esg.getSectorSummary(), NewsItem.estimatedDocumentCount(), Quote.findOne({ kind: 'stock' }, { quoteTime: 1 }).sort({ quoteTime: -1 }).lean()]);
+  const [universe, r, n, s, from] = await Promise.all([Company.countDocuments({ inUniverse: true }), esg.getSectorSummary(), NewsItem.estimatedDocumentCount(), Quote.findOne({ kind: 'stock' }, { quoteTime: 1 }).sort({ quoteTime: -1 }).lean(), NewsItem.distinct('provider')]);
   const c = r.data.coverage;
   return [{
     key: 'coverage', title: 'What ECONEX covers', page: '/system', asOf: s?.quoteTime, origin: 'ECONEX database',
     summary: `ECONEX follows ${universe} large Indian companies listed on the NSE. ${c.rated} of them have an ESG score, taken from their own BRSR reports.`,
     lines: lines(`Companies followed: ${universe}`, `Companies with an ESG score: ${c.rated}`, `News articles collected: ${num(n, 0)}`, s?.quoteTime && `Prices are from ${day(s.quoteTime)} (daily closing prices, delayed)`,
-      'Prices and annual statements: Yahoo Finance', 'ESG: BRSR reports that companies file with SEBI', 'News: GDELT, Finnhub and Marketaux'),
+      'Prices and annual statements: Yahoo Finance', 'ESG: BRSR reports that companies file with SEBI', from.length > 0 && `News: ${list(from.sort().map((p) => ({ gdelt: 'GDELT', finnhub: 'Finnhub', marketaux: 'Marketaux' }[p] ?? p)))}`),
   }];
 }
 

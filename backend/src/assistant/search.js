@@ -26,7 +26,7 @@ export function loadModel() {
   if (env.ASSISTANT_EMBEDDINGS === 'off') return Promise.resolve(null);
   model ??= (async () => {
     const t = await import('@huggingface/transformers');
-    t.env.cacheDir = new URL('../../.cache/models/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' ');
+    t.env.cacheDir = env.MODEL_CACHE_DIR ?? new URL('../../.cache/models/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' ');
     return t.pipeline('feature-extraction', MODEL, { dtype: 'q8' });
   })().catch((err) => {
     logger.warn('Search model not available, using keyword search', { message: err.message });

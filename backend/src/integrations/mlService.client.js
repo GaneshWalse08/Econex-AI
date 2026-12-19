@@ -27,7 +27,7 @@ async function call(method, url, data, config = {}) {
 }
 
 export const mlClient = {
-  health: () => call('get', '/ml/health', undefined, { timeout: 2500 }),
+  health: () => call('get', '/ml/health', undefined, { timeout: env.ML_HEALTH_TIMEOUT_MS }),
   modelStatus: () => call('get', '/ml/models/status'),
   technicals: (symbol, range) => call('post', '/ml/stocks/technicals', { symbol, range }, { timeout: 20000 }),
   // Ingestion can take minutes (full history rebuild); only background jobs call this.

@@ -7,7 +7,7 @@ export default function MarketStates({ loading, error, reload, children }) {
     return (
       <EmptyState
         title="Market data has not been ingested yet"
-        description="An admin needs to run the market data pipeline (see the Phase 2 report). No placeholder numbers are shown."
+        description="An admin needs to load the market data first (see the README). No placeholder numbers are shown."
       />
     );
   }

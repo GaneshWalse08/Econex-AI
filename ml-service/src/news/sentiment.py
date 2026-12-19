@@ -37,7 +37,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import SERVICE_ROOT
-from src.ml.common import artifacts_dir, mlflow_log, now, register, save_evaluations
+from src.ml.common import artifacts_dir, mlflow_log, now, online_models, register, save_evaluations, small_models
 
 log = logging.getLogger("news.sentiment")
 VERSION = "m6-v1.0"
@@ -311,19 +311,38 @@ def _store(results: dict, selected: str, params: dict, write_db: bool, info: dic
 
 
 # ---------------------------------------------------------------- scoring collected news
+def _load_small(path):
+    """The file was saved by `python -m src.news.sentiment`, so it calls its class `__main__.TfidfLR`. Other programs have another
+    `__main__`: the name is added there. The file itself stays the tested one."""
+    import joblib
+    main = sys.modules["__main__"]
+    if not hasattr(main, "TfidfLR"):
+        main.TfidfLR = TfidfLR
+    return joblib.load(path)
+
+
 def load_selected():
     """(name, model, entity_aware) for the model chosen in the last full training run."""
     d = artifacts_dir() / "news_sentiment"
-    sel = json.loads((d / "selected.json").read_text(encoding="utf-8"))["selected"]
+    if small_models():
+        online_models()
+        sel = "logistic_regression"
+    else:
+        sel = json.loads((d / "selected.json").read_text(encoding="utf-8"))["selected"]
     if sel == "vader":
         return sel, Vader(), False
     if sel == "logistic_regression":
-        import joblib
-        return sel, joblib.load(d / "logistic_regression.joblib"), True
+        return sel, _load_small(d / "logistic_regression.joblib"), True
     from src.news.finbert import FinBert
     if sel == "finbert_zero_shot":
         return sel, FinBert.pretrained(), False
     return sel, FinBert.load(d / "finbert"), True
+
+
+def _stored_moods(cols: list[str]) -> pd.DataFrame:
+    from src.core.db import get_db
+    keys = ["symbol", "articleId", "title"]
+    return pd.DataFrame(list(get_db()["newsarticles"].find({"relation": "about", "sentiment": {"$ne": None}}, {"_id": 0, **{c: 1 for c in keys + cols}})))
 
 
 def score(write_db: bool) -> dict:
@@ -345,6 +364,9 @@ def score(write_db: bool) -> dict:
     done = src.with_name("articles_scored.parquet")
     if done.exists():  # only new headlines need the model
         old = pd.read_parquet(done)
+    else:  # a new computer (GitHub Actions starts empty every time): the moods are in the database
+        old = _stored_moods(cols) if write_db else pd.DataFrame()
+    if len(old):
         if "articleId" in old and set(old["sentimentModel"]) == {selected["selected"]} and set(old["sentimentVersion"]) == {selected["version"]}:
             keys = ["symbol", "articleId", "title"]
             df = df.drop(columns=cols).merge(old[keys + cols].drop_duplicates(keys), on=keys, how="left")

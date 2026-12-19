@@ -7,7 +7,7 @@ import axios from 'axios';
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   withCredentials: true,
-  timeout: 15000,
+  timeout: 60000, // after a quiet time the free servers need some seconds to start
 });
 
 export function normalizeError(err) {
@@ -20,7 +20,7 @@ export function normalizeError(err) {
       details: e.details,
     };
   }
-  return { status: 0, code: 'NETWORK_ERROR', message: 'Cannot reach the server. Is the backend running?' };
+  return { status: 0, code: 'NETWORK_ERROR', message: 'Cannot reach the server. Please check your connection and try again in a minute.' };
 }
 
 /** Unwraps the { success, data } envelope. */

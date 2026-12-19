@@ -38,10 +38,11 @@ export function mixReading(mix) {
 /** The list a world article came from. */
 export const CATEGORY = { forex: 'Currencies', crypto: 'Crypto', merger: 'Mergers' };
 
-/** How much is stored, and whether both sources are delivering. */
+/** How much is stored, and whether the sources are delivering. */
 export function feedReading(d) {
   let s = `${formatNumber(d.stored, 0)} articles stored, ${formatNumber(d.today, 0)} of them published today.`;
-  if (!d.lastRuns?.world) s += ' World news from Finnhub is not connected yet, so only Indian news arrives.';
+  if (!d.lastRuns?.world && !d.lastRuns?.india && d.lastRuns?.gdelt) s += ` Last updated ${formatDateTimeIST(d.lastRuns.gdelt)} IST.`;
+  else if (!d.lastRuns?.world) s += ' World news from Finnhub is not connected yet, so only Indian news arrives.';
   else if (d.lastRuns.world.status !== 'completed') s += ' The latest world news collection failed; it will be tried again.';
   else s += ` World news last updated ${formatDateTimeIST(d.lastRuns.world.startedAt)} IST.`;
   return s;

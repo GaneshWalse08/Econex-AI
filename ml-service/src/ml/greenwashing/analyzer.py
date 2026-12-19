@@ -26,7 +26,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from src.ml.common import artifacts_dir, now
+from src.ml.common import artifacts_dir, now, online_models, small_models
 from src.ml.greenwashing.train import ENV_WORDS, VERSION
 
 log = logging.getLogger("greenwashing.analyzer")
@@ -154,6 +154,8 @@ def data_checks(text: str, metrics_doc: dict | None, revenue_growth: float | Non
 # ---------------------------------------------------------------- models
 @lru_cache
 def _selected(kind: str) -> str:
+    if small_models():
+        return "logistic_regression"
     p = artifacts_dir() / "greenwashing" / f"{kind}_selected.json"
     return json.loads(p.read_text(encoding="utf-8"))["model"]
 
@@ -163,6 +165,8 @@ def _model(kind: str):
     """kind: claim | gw → (name, predict_proba(texts) -> np.ndarray)."""
     name = _selected(kind)
     d = artifacts_dir() / "greenwashing"
+    if small_models():
+        online_models()
     if name == "distilbert":
         from src.ml.greenwashing.transformer import DistilBertClassifier
         m = DistilBertClassifier.load(d / f"{kind}_distilbert")
@@ -187,12 +191,16 @@ def _retrieval():
 
 def evidence(symbol: str, queries: list[str], exclude: list[str | None] | None = None, k: int = 3) -> list[list[dict]]:
     from src.ml.greenwashing import retrieval
-    name, passages, emb, by = _retrieval()
-    idx = by.get(symbol)
-    if not idx or not queries:
+    if small_models():  # keyword search over the passages in the database (src/ml/greenwashing/publish.py)
+        name, emb, idx = "bm25", None, None
+        rows = _stored_passages(symbol) if queries else []
+        texts, sections = [r["text"] for r in rows], [r["section"] for r in rows]
+    else:
+        name, passages, emb, by = _retrieval()
+        idx = by.get(symbol) or []
+        texts, sections = passages["text"].iloc[idx].tolist(), [_section(e) for e in passages["element"].iloc[idx]]
+    if not texts or not queries:
         return [[] for _ in queries]
-    texts = passages["text"].iloc[idx].tolist()
-    elements = passages["element"].iloc[idx].tolist()
     q_emb = retrieval.embed(queries) if name != "bm25" else None
     bm25 = retrieval.BM25Index(texts) if name != "sentence_transformer" else None
     out = []
@@ -208,11 +216,16 @@ def evidence(symbol: str, queries: list[str], exclude: list[str | None] | None =
         for j in order:
             if ex and ex in texts[j]:
                 continue
-            picked.append({"text": texts[j][:600], "section": _section(elements[j])})
+            picked.append({"text": texts[j][:600], "section": sections[j]})
             if len(picked) == k:
                 break
         out.append(picked)
     return out
+
+
+def _stored_passages(symbol: str) -> list[dict]:
+    from src.core.db import get_db
+    return list(get_db()["reportpassages"].find({"symbol": symbol}, {"_id": 0, "text": 1, "section": 1}).sort("_id", 1))
 
 
 def _section(element: str) -> str:
@@ -224,7 +237,8 @@ def _section(element: str) -> str:
 
 
 def model_info() -> dict:
-    return {"claim": _selected("claim"), "greenwashing": _selected("gw"), "retriever": _retrieval()[0], "version": VERSION}
+    return {"claim": _selected("claim"), "greenwashing": _selected("gw"), "retriever": "bm25" if small_models() else _retrieval()[0],
+            "version": VERSION, "small": small_models()}
 
 
 # ---------------------------------------------------------------- analysis

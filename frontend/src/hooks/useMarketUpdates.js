@@ -14,7 +14,8 @@ export function useMarketUpdates(onUpdate) {
   cb.current = onUpdate;
 
   useEffect(() => {
-    if (import.meta.env.MODE === 'test') return undefined;
+    // The public website has no live connection: prices change there once a day.
+    if (import.meta.env.MODE === 'test' || import.meta.env.VITE_LIVE_SOCKET === 'off') return undefined;
     if (!socket) socket = io({ path: '/api/socket.io', withCredentials: true, transports: ['websocket', 'polling'] });
     subscribers += 1;
     const handler = (payload) => cb.current?.(payload);

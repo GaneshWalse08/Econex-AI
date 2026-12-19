@@ -14,8 +14,9 @@ export const formatPrice = (v) => (isNum(v) ? nf({ minimumFractionDigits: 2, max
 /** Signed percentage, e.g. +1.25% / −0.40% (true minus sign). */
 export const formatPct = (v, digits = 2) => {
   if (!isNum(v)) return '—';
-  const sign = v > 0 ? '+' : v < 0 ? '−' : '';
-  return `${sign}${Math.abs(v).toFixed(digits)}%`;
+  const size = Math.abs(v).toFixed(digits);
+  const sign = Number(size) === 0 ? '' : v > 0 ? '+' : '−'; // a move too small to show is neither up nor down
+  return `${sign}${size}%`;
 };
 
 export const formatSigned = (v, digits = 2) => {

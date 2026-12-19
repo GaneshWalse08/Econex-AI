@@ -57,8 +57,9 @@ def _run(job: str, settings: Settings) -> dict:
 def _refresh_features(db) -> dict:
     """Module 8 reads prices through this table. A problem here must not fail the price update itself."""
     try:
+        from src.portfolio import stored
         from src.reco import features
-        return features.build(db)
+        return {**features.build(db), "readyPortfolios": stored.refresh(db)}
     except Exception as exc:
         log.exception("recommendation features not refreshed")
         return {"error": str(exc)[:300]}

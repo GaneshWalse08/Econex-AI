@@ -18,6 +18,9 @@ const schema = z.object({
   ML_SERVICE_URL: z.string().url().default('http://localhost:8000'),
   ML_SERVICE_API_KEY: z.string().min(16, 'ML_SERVICE_API_KEY must be at least 16 characters'),
   ML_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
+  ML_HEALTH_TIMEOUT_MS: z.coerce.number().int().positive().default(2500),
+  MODEL_CACHE_DIR: optionalKey, // where the assistant's search model is kept (default: backend/.cache/models)
+  MONGO_POOL: z.coerce.number().int().positive().default(100),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
   // Optional comma-separated DNS servers for Node (fixes mongodb+srv SRV lookups on machines
   // where Node's resolver only sees 127.0.0.1). Example: 8.8.8.8,1.1.1.1

@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     ml_service_api_key: str = Field(alias="ML_SERVICE_API_KEY", min_length=16)
     artifacts_dir: Path = Field(default=SERVICE_ROOT / "artifacts", alias="ML_ARTIFACTS_DIR")
 
+    # Phase 10. local: everything is on this computer. web: the public website, which has little memory and no disk, so it uses the
+    # small tested models. jobs: the scheduled work of the website on GitHub Actions, with FinBERT.
+    role: Literal["local", "web", "jobs"] = Field(default="local", alias="ECONEX_ROLE")
+
     # Phase 2: the ML service reads/writes market data in the same MongoDB as the backend.
     mongodb_uri: str = Field(default="mongodb://127.0.0.1:27017/econex", alias="MONGODB_URI")
     universe_path: Path = Field(default=SERVICE_ROOT / "config" / "universe.json", alias="UNIVERSE_PATH")

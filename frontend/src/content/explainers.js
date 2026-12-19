@@ -871,14 +871,14 @@ export const EXPLAINERS = {
     careful: 'FinBERT was first trained on Financial PhraseBank, so its PhraseBank score is not a fair outside test.',
   },
   newsFeed: {
-    what: 'Every article ECONEX collected: Indian business news from Marketaux and world business news from Finnhub.',
+    what: 'Every article ECONEX collected. The news services it came from are named at the bottom of the page.',
     how: [
       'An article gets a sector when its headline names a company or a word from that sector, such as “bank stocks” or “crude oil”. No match means no sector.',
       'The AI model reads a headline once for each sector, because the same news can be good for one and bad for another.',
       'News about the whole economy, such as inflation or interest rates, is filed under “Whole market”.',
     ],
     example: '“Banks rally while steel slumps” should count as good news for Banking and bad news for Metals & Mining.',
-    careful: 'Free news sources do not deliver everything that was published. World news is collected every hour and Indian news every 2 hours from 7 am to 9 pm, but only while ECONEX is running.',
+    careful: 'Free news sources do not deliver everything that was published. New articles arrive several times a day; the time of the last update is shown above the list.',
   },
   sectorImpact: {
     what: 'For each sector: how many headlines it had, whether they were good or bad news, and how its shares moved on the same trading days.',

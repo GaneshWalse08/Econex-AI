@@ -75,6 +75,7 @@ function ReadHeadline() {
               </p>
             </div>
           ))}
+          {d.small && <p className="text-[11px] text-slate-500 sm:col-span-2">This public website answers with the smaller tested model. The stored headlines were read by the larger one, FinBERT; “How the models were tested” on this page compares the two.</p>}
           {d.company && !d.companyAware && <p className="text-[11px] text-slate-500 sm:col-span-2">The chosen model reads the whole headline; it does not use the company name.</p>}
         </div>
       )}

@@ -39,7 +39,7 @@ describe('All news', () => {
     expect((await request(app).get('/api/news/feed')).status).toBe(401);
     const d = (await get('/api/news/feed')).body.data;
     expect(d.items.map((i) => i.id)).toEqual(['b', 'a', 'c']);
-    expect(d).toMatchObject({ total: 3, pages: 1, stored: 3, lastRuns: { india: null, world: null } });
+    expect(d).toMatchObject({ total: 3, pages: 1, stored: 3, lastRuns: { india: null, world: null, gdelt: null } });
     expect(d.sources.map((s) => s.name)).toEqual(['Finnhub', 'Marketaux']);
     expect(d.items[0].summary).toBe('Crude fell.');
     expect(d.items[1].companies).toEqual([{ symbol: 'HDFCBANK', relation: 'mentioned' }]);

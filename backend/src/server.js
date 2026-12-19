@@ -8,7 +8,7 @@ import { closeSockets, initSockets } from './sockets/index.js';
 import { logger } from './utils/logger.js';
 
 async function main() {
-  await connectDB(env.MONGODB_URI, { dnsServers: env.DNS_SERVERS });
+  await connectDB(env.MONGODB_URI, { dnsServers: env.DNS_SERVERS, maxPoolSize: env.MONGO_POOL });
   await connectRedis();
 
   const app = createApp();

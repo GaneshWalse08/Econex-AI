@@ -26,6 +26,21 @@ def artifacts_dir() -> Path:
     return d
 
 
+def small_models() -> bool:
+    """True on the public website: the small tested models answer, not the large language models (src/online/store.py)."""
+    try:
+        return get_settings().role == "web"
+    except Exception:  # no settings: training scripts
+        return False
+
+
+def online_models() -> None:
+    """Fetches the small models from the online database, once per start."""
+    from src.core.db import get_db
+    from src.online.store import pull
+    pull(get_db(), "web", artifacts_dir())
+
+
 def mlflow_log(experiment: str, run_name: str, params: dict, metrics: dict[str, float],
                artifacts: list[Path] | None = None, tags: dict | None = None) -> str | None:
     """Logs one run; returns its id, or None when MLflow is not installed (training still succeeds)."""

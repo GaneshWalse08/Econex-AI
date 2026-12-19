@@ -18,6 +18,7 @@ const PROVIDERS = {
   gdelt: { name: 'The GDELT Project', url: 'https://www.gdeltproject.org/' },
 };
 const LIVE_MS = 4 * 3600 * 1000; // two missed runs: no longer called live
+const GDELT_LIVE_MS = 8 * 3600 * 1000; // collected every 3 hours there, and the free scheduler can start late
 const ABOUT = { relation: 'about' };
 const M6_ORDER = ['vader', 'logistic_regression', 'finbert_zero_shot', 'finbert'];
 const ARTICLE_FIELDS = { _id: 0, symbol: 1, title: 1, url: 1, domain: 1, seenAt: 1, sentiment: 1, sentimentScore: 1,
@@ -51,8 +52,15 @@ async function sources() {
   return (await NewsItem.distinct('provider')).sort().map((s) => PROVIDERS[s] ?? { name: s, url: null });
 }
 
+/** The public website shows GDELT headlines only: the other providers do not allow public display. */
+async function gdeltCollection() {
+  const [last, good] = await Promise.all([{}, { status: 'completed' }].map((f) => NewsRun.findOne({ kind: 'gdelt', ...f }, { _id: 0, startedAt: 1, status: 1 }).sort({ startedAt: -1 }).lean()));
+  return last && { ...last, caughtUp: true, provider: PROVIDERS.gdelt.name, lastSuccessAt: good?.startedAt ?? null, live: Boolean(good) && Date.now() - good.startedAt < GDELT_LIVE_MS };
+}
+
 /** The last collection run. "live" only while runs keep succeeding; an incomplete run is reported as such. */
 async function collection() {
+  if (!(await NewsRun.exists({ kind: 'live' }))) return gdeltCollection();
   const [last, good] = await Promise.all([
     NewsRun.findOne({ kind: 'live' }, { _id: 0, provider: 1, startedAt: 1, status: 1, caughtUp: 1, requestsLeft: 1 }).sort({ startedAt: -1 }).lean(),
     NewsRun.findOne({ kind: 'live', $or: [{ status: 'completed' }, { 'stored.live.received': { $gt: 0 } }] }, { _id: 0, startedAt: 1 }).sort({ startedAt: -1 }).lean(),
@@ -143,7 +151,7 @@ export async function getFeed({ sector, sentiment, region, day, q, page = 1 }) {
     if (day) { const from = new Date(`${day}T00:00:00+05:30`); filter.publishedAt = { $gte: from, $lt: new Date(from.getTime() + DAY) }; }
     if (q) { const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); filter.$or = [{ title: rx }, { description: rx }]; }
     const istToday = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-    const [rows, total, stored, today, sectors, src, indian, world] = await Promise.all([
+    const [rows, total, stored, today, sectors, src, indian, world, gdelt] = await Promise.all([
       NewsItem.find(filter, { title: 1, description: 1, snippet: 1, url: 1, domain: 1, publishedAt: 1, timestampKind: 1, provider: 1, category: 1, region: 1, sentiment: 1,
         sentimentScore: 1, sectors: 1 }).sort({ publishedAt: -1, _id: 1 }).skip((page - 1) * PAGE).limit(PAGE).lean(),
       NewsItem.countDocuments(filter),
@@ -153,12 +161,13 @@ export async function getFeed({ sector, sentiment, region, day, q, page = 1 }) {
       sources(),
       NewsRun.findOne({ kind: 'live', status: 'completed' }, { _id: 0, startedAt: 1 }).sort({ startedAt: -1 }).lean(),
       NewsRun.findOne({ kind: 'world' }, { _id: 0, startedAt: 1, status: 1 }).sort({ startedAt: -1 }).lean(),
+      NewsRun.findOne({ kind: 'gdelt', status: 'completed' }, { _id: 0, startedAt: 1 }).sort({ startedAt: -1 }).lean(),
     ]);
     const links = await NewsArticle.find({ articleId: { $in: rows.map((r) => r._id) } }, { _id: 0, articleId: 1, symbol: 1, relation: 1 }).lean();
     const items = rows.map(({ _id, description, snippet, ...r }) => ({ id: _id, ...r, summary: description || snippet || null, sectors: r.sectors ?? [],
       companies: links.filter((l) => l.articleId === _id).map(({ symbol, relation }) => ({ symbol, relation })) }));
     return { data: { items, total, page, pages: Math.ceil(total / PAGE), stored, today, sectors: sectors.sort(), sources: src,
-      lastRuns: { india: indian?.startedAt ?? null, world: world ?? null } }, meta: {} };
+      lastRuns: { india: indian?.startedAt ?? null, world: world ?? null, gdelt: gdelt?.startedAt ?? null } }, meta: {} };
   });
 }
 

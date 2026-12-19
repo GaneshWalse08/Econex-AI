@@ -1,0 +1,10 @@
+# Everything: the web service, the large language models and training. torch is the CPU build:
+#   pip install -r requirements-models.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# Training also needs requirements-data.txt (MLflow).
+-r requirements.txt
+filelock==4.7.0          # named because older versions have known security holes; used by transformers and huggingface-hub
+pyarrow==26.0.1          # parquet files: collected news, evidence-search passages
+xgboost==3.4.1
+torch==2.15.0+cpu
+transformers==5.27.1
+sentence-transformers==6.3.0
