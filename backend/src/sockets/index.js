@@ -1,7 +1,6 @@
-import jwt from 'jsonwebtoken';
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
-import { User } from '../models/User.js';
+import { userFromToken } from '../services/auth.service.js';
 import { logger } from '../utils/logger.js';
 
 let io = null;
@@ -24,12 +23,10 @@ export function initSockets(httpServer) {
 
   io.use(async (socket, next) => {
     try {
-      const token = readCookie(socket.handshake.headers.cookie, env.COOKIE_NAME);
-      if (!token) return next(new Error('UNAUTHORIZED'));
-      const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
-      const user = await User.findById(payload.sub).lean();
-      if (!user || !user.isActive || user.tokenVersion !== payload.tv) return next(new Error('UNAUTHORIZED'));
-      socket.data.userId = user._id.toString();
+      const found = await userFromToken(readCookie(socket.handshake.headers.cookie, env.COOKIE_NAME));
+      if (!found) return next(new Error('UNAUTHORIZED'));
+      socket.data.userId = found.user._id.toString();
+      socket.data.sid = found.sid;
       return next();
     } catch {
       return next(new Error('UNAUTHORIZED'));
@@ -39,6 +36,7 @@ export function initSockets(httpServer) {
   io.on('connection', (socket) => {
     socket.join('market');
     socket.join(`user:${socket.data.userId}`);
+    socket.join(`session:${socket.data.sid}`);
   });
 
   logger.info('Socket.IO ready on /api/socket.io');
@@ -48,6 +46,11 @@ export function initSockets(httpServer) {
 /** Broadcast that new market data is available; clients refetch (no data pushed over the socket). */
 export function emitMarketUpdated(payload) {
   io?.to('market').emit('market:updated', payload);
+}
+
+/** A logged-out session also loses its open live connections. */
+export function closeSessions(ids) {
+  for (const id of ids) io?.in(`session:${id}`).disconnectSockets(true);
 }
 
 export function closeSockets() {

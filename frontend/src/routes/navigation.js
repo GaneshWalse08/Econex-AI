@@ -12,7 +12,7 @@ import {
  *   6 recommendations (M8) · 7 portfolio optimizer (M9) · 8 RAG assistant (M10)
  *   9 basic MLOps + testing · 10 deployment + documentation
  */
-export const CURRENT_PHASE = 8;
+export const CURRENT_PHASE = 9;
 
 /**
  * Single source of truth for the sidebar AND the router. `phase` = the roadmap phase that

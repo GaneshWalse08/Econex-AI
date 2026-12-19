@@ -22,8 +22,8 @@ from src.market.universe import load_universe
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/ml", tags=["market"], dependencies=[Depends(require_internal_key)])
 
-JobName = Literal["history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score", "news", "news_world"]
-_locks = {name: threading.Lock() for name in ("history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score", "news", "news_world")}
+JobName = Literal["history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score", "news", "news_world", "model_check"]
+_locks = {name: threading.Lock() for name in ("history", "history_full", "quotes", "eod", "profiles", "fundamentals", "esg_score", "news", "news_world", "model_check")}
 _status: dict[str, dict] = {}
 
 
@@ -48,6 +48,9 @@ def _run(job: str, settings: Settings) -> dict:
     if job == "news_world":
         from src.news.pipeline import run_world
         return run_world(db)
+    if job == "model_check":
+        from src.mlops import check
+        return check.summary(check.run(db))
     return pipeline.run_profiles(db, uni)
 
 

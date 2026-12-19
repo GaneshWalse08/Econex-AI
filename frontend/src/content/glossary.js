@@ -225,7 +225,13 @@ export const GLOSSARY = {
   // ── Platform ────────────────────────────────────────────────────────────────
   dataQuality: 'A data warning means something in the raw data looks wrong, for example a price drop caused by a company splitting into two. Numbers around that date may be misleading.',
   mlService: 'The ML service is the part of ECONEX that does the maths: it loads prices and calculates the chart tools.',
-  modelRegistry: 'The list of AI models that have been built and tested. It stays empty until a model passes its tests.',
+  modelRegistry: 'The list of AI models that have been built and tested. “production” means ECONEX uses the model; “experimental” and “research” mean it was only tested.',
+
+  // ── Model evaluation (Phase 9) ──────────────────────────────────────────────
+  drift: 'Drift means that today’s data has become different from the data a model was tested on. For example, a model tested on calm markets may do worse in a wild one.',
+  psi: 'PSI (population stability index) measures how different two groups of numbers are. Under 0.1 they are the same, from 0.1 to 0.25 a little different, above 0.25 clearly different. ECONEX also checks that the difference is not just chance.',
+  mlflow: 'Every test is recorded in a tool called MLflow: the settings, the data and the results. With this number the exact test can be found again.',
+  modelFingerprint: 'Every file has a digital fingerprint (SHA-256). If even one letter in the file changes, the fingerprint changes. ECONEX compares it with the one noted when the model was tested.',
 };
 
 export function definition(key) {

@@ -52,8 +52,12 @@ def mlflow_log(experiment: str, run_name: str, params: dict, metrics: dict[str, 
         return run.info.run_id
 
 
-def register(name: str, version: str, task: str, metrics: dict[str, float], run_id: str | None, stage: str = "production") -> None:
-    """Upserts artifacts/registry.json (read by GET /ml/models/status)."""
+def register(name: str, version: str, task: str, metrics: dict[str, float], run_id: str | None, stage: str = "production", passed: bool = True) -> None:
+    """Upserts artifacts/registry.json (read by GET /ml/models/status). The quality gate: a model that did not beat the simple
+    method in its test (`passed=False`) is never registered as production."""
+    if stage == "production" and not passed:
+        log.warning("%s did not beat the simple method: registered as experimental", name)
+        stage = "experimental"
     path = artifacts_dir() / "registry.json"
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"models": []}
     data["models"] = [m for m in data["models"] if m["name"] != name]

@@ -1,0 +1,6 @@
+outs:
+- md5: 377247255fbd80035ac989359cf78555.dir
+  size: 441616972
+  nfiles: 7
+  hash: md5
+  path: news_sentiment

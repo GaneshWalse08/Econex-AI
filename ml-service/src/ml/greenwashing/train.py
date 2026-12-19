@@ -285,9 +285,14 @@ def _store(task: str, label: str, results: dict, selected: str, params: dict, wr
         save_evaluations(get_db(), docs)
     head = clean[selected]
     key = primary or ("test" if "test" in head else "crossValidation", "f1")
-    val = head[key[0]][key[1]]
+    simple = next((n for n in ("keyword", "bm25") if n in clean), None)
+
+    def score(name: str) -> float:
+        val = clean[name][key[0]][key[1]]
+        return val["mean"] if isinstance(val, dict) else val
+
     register(f"greenwashing-{task.replace('_', '-')}", VERSION, label,
-             {key[1]: val["mean"] if isinstance(val, dict) else val}, run_id)
+             {key[1]: score(selected)}, run_id, passed=simple is None or score(selected) > score(simple))
     log.info("%s: selected %s; %s", task, selected, json.dumps({n: (r.get("test") or r.get("crossValidation") or r.get("all")) for n, r in clean.items()}, default=str)[:1500])
     return {"selected": selected, **info}
 

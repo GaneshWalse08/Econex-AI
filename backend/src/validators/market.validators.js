@@ -25,5 +25,5 @@ export const technicalsQuery = z.object({
 export const limitQuery = z.object({ limit: z.coerce.number().int().min(1).max(10).default(10) });
 
 export const jobParam = z.object({
-  job: z.enum(['quotes', 'eod', 'history', 'history_full', 'profiles', 'fundamentals', 'esg_score', 'news', 'news_world']),
+  job: z.enum(['quotes', 'eod', 'history', 'history_full', 'profiles', 'fundamentals', 'esg_score', 'news', 'news_world', 'model_check']),
 });

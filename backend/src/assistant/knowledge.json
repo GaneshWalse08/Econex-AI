@@ -1609,9 +1609,41 @@
   "key": "modelRegistry",
   "title": "model registry",
   "aliases": [],
-  "text": "The list of AI models that have been built and tested. It stays empty until a model passes its tests.",
+  "text": "The list of AI models that have been built and tested. “production” means ECONEX uses the model; “experimental” and “research” mean it was only tested.",
   "page": "/stocks",
-  "vec": "+PL4BwUE+wr+AQf6//z8Av/39/n/Bv4E9wcH+AQB/P4OAgUABQAC+/z2//wNDv70Av/4/PkFBPsI//0CAgD7CAAG+P8N9PoH/A3//gf6CPvxAf0FAgcCAQcF/vkC+QUMAfj9Av37AgsAAAT3BAP8BAf8/Pv5BwIOAf8OAAUJ+QD5/gUGA/gBBgUB/gn0CAMC/AkCAgr+AAIGDQQA/AT9Cvv8Awn5+AIF//n6/P7w/vwGAgP//fb3+/77+QEAAAAJBQL8+wQDAfv2/vj6/PP1/PwA9gME+P8A+vf6//YK/gAC/PgCAPf++/3/Cf8EAgUC9e4ABwH++f/7/vIJBvsBAf0D/QcL9/wHBQL3DP//AAMI8wP6Av7zBvwDAgUB//kJ8AMFBvv0CP71/fv8+vn/9/78AAMA//0B/Qb7B/sK7gD7/hYCB/39Bv3+AP36Agz/BQoBAgT7BPsE+wQKARELCxD4CRIG+v77BgP9AQULAfQI/v3//Q77BAX8CAAFCgAA"
+  "vec": "+Pb+AwcA9wz7AP74Bv/9+wT3/PsFBgIE+gUFBwH//gQOAQQBAvsB/f/y/fcOAv74/gH2+fv/A/4D9gL8CPv8BQEI8AID8vwCAAQB/wj/CPb5+vwB+gwG/wsEAPkF/gQJCPkF/wP/AgP6/AMADf77AgL8/P75/wgJAf4JBwcG+AD3/wUDCf/7Av/5/Af0DQP/+wf+BQr5AgACCQcBAwQECfwD/gj2+f4G/wH+/v3+/P0J//4CAvAB/wD/+wL8CQEIAwsBAwIM/v36/wD+/PP1/PgB8QL99/gLB/0BAfUL9gD6AvkGAvT89wL+Dgb/BPv7+e4AA/n7+gD6AvcKBPX/Bf8N/wsL9gMBAf3xCf8A/f0H9wUA/vj3Av8C+Qj9AQYJ8AL+CAH5BP/yAP339/n8/PsCBgQAAPwE+wcAAPoP9AD5+hgFBvkD/v4E+f7/Cwz8CA0AAQgABv4K9f4IAQ8GBgf8CQT9//39Bf/5AgkN/ewL/wAAAwb+Bf73BvkIAg3/"
+ },
+ {
+  "key": "drift",
+  "title": "drift",
+  "aliases": [],
+  "text": "Drift means that today’s data has become different from the data a model was tested on. For example, a model tested on calm markets may do worse in a wild one.",
+  "page": "/stocks",
+  "vec": "+fsJDA/4/v8B/AT+Av//9f0B/Qj3B/YNAAX+BwH0+Q7wB/78AAoEBwP+BQIBA/37+wXw/Pz7/vsCCAsFBQEGBv/7/AcH9wEG//cF8wEFB/71+vbz+wAGAQT5/QMDBwMOBwAK/QAM/A4J8gX2AAb9DAD//vrxBPINAAECBgALAgAC9vsIA/P0AQEE/Qb6BwcD9/kBBP7/APQBCf8N+wEBAvoACvz8/fz7/fv2/AYFB/8AAvr+Af76AAf59AQBAAT9BgkDAf0AB/z3Cv/4AQkJ+fwB+vz7Af39AP8ABAIFBAD0//cN/vsABAkC+P79AwD6Bff+Bfz+8vv/Bf0G+fAHAf78AgEE8AMD/AQF+ggJ+v8AABAHAvv7AvgG9gYI/fcH9AH48v0EC/jw/Pzw+vwB/v/9AwH1APn3AP378/MI9wAFBAUJBf39/AcFBQD/BgUC//kFBQcJ/v0GAAUSBfoGAAsA/AUCBAcJ/Aj6AvX9BfgC/wcC/P8D+v/9/wT9+v0D"
+ },
+ {
+  "key": "psi",
+  "title": "psi",
+  "aliases": [],
+  "text": "PSI (population stability index) measures how different two groups of numbers are. Under 0.1 they are the same, from 0.1 to 0.25 a little different, above 0.25 clearly different. ECONEX also checks that the difference is not just chance.",
+  "page": "/stocks",
+  "vec": "9/gAAgEB//4C+wAD/PfzBPru+g0G/QcI+AT6CA4EAw79/v4DAgIFBAIB9P4CAPYG+AT+BgL+Ag0AAPv5BwD//wsKAvQI+QL9AAgA+/n5AAb9+Qb8/gME+gP9+gcFCQ8GAgcKAgIC8v76/QT4AgH+AgsJ9fIDBgL/C/r9/QEH+QAA9wX/+QsA9vf++wT3A//+9w4C+AT+/P4GAP0C9/4HBvv3BAH/BPsA7wEI9f36+Pb7AfYAAv4E8wgC9//5AgD1DwLzAgQQAwj++v3++Qb7Av38//3/+f8AA/4G//7+9AD1DfkLAAMF+wX7AAoFBwUK+AIEBfv89Af6APz9BfYD9AMCAgT//P8B9wUN8v4KA/X1/AkMBAsE+vcJ8QYBAAUM+v37/gb8CP0K/gTv+gP9Bv4HAQL/BQcA/AT+CO3zCgAD/P0D/v4CAP8GCfwF+P/59QYEAPkI+wH/AAH/+QIFBAkABQL5CQcA/wP2AhH8B/sFAAb/AAAD//QCAP4FBwH3"
+ },
+ {
+  "key": "mlflow",
+  "title": "mlflow",
+  "aliases": [],
+  "text": "Every test is recorded in a tool called MLflow: the settings, the data and the results. With this number the exact test can be found again.",
+  "page": "/stocks",
+  "vec": "//r7CQP99v79/Ab/Affy+PkE/PIAA/sCCP/9/QL7AwsCDAf1+f8EAQLxA/4CBfUABAsC/PwHA/wI/vsL/f75BfwJ/v4M9vsG/v8BB/74Av/6+/cJBQUPCAT//QPwBPkI/wEPA/0BAQT8+wn8CP4EAgj9Dvn4B/MK+wQE+P8R/QD89QoDAAAECAgA/AT4AfQBAwT6CAn4/vUGBggHBQH/A/oEAgMFBAAFA/z+/Pv28f8Q+wEI//n9AP/9BQ4GBP0D/gX99QEJ/fsA/wL4AAb7/gb9/QAG+fb29vP8BP/+AQD+CvwIBvsEBf4IDfz+/fgI+Pn6A/oGBPv5/wL/AvcCBPgKC/gP/wMNAwv7Av4N//wK/Aj//AcBB/sD9wT8/vgJ+AwF/vgF/gb6+wT/9fz//gT3/QX/BAEDAwTz/vL7+wD59QcCCAj8CPvz+/75/wT0Bv8D+QAJDwH+AgQO+foJ+wLzBA74BgIG9wAC/wL6+PsA8gAAAAn+AAH69wAKBP3+"
+ },
+ {
+  "key": "modelFingerprint",
+  "title": "model fingerprint",
+  "aliases": [],
+  "text": "Every file has a digital fingerprint (SHA-256). If even one letter in the file changes, the fingerprint changes. ECONEX compares it with the one noted when the model was tested.",
+  "page": "/stocks",
+  "vec": "8wUA+Q36/gAO+wUKBPz57fT4/wME/Qb7+wMFDf3wCRUABPn/CwAA+P37/AIBAfkE//7/AP38Avv9/f4ABwH7BgkJAvH/6Pz+/wj+CPoCA/z39AYFBQQG+foAAwUBAAIEAQ4KBP0B/PwG9wL9BvgL+vr//fr2A/sF/QL8AvX//QD7BgEABgP2//r89wr9CwQE9gP5/g3/BfwEBgT/BwAD+An8AAQD+v32DAIF/vcA+f/9B/wEAfj2/Qn69QMKCfkACwoHAP0R9wQK/QP89fz0/fYF//n4A/wBAwAN+/38/QD0+gAH/gQEBwP4DwQH/f0B/fgB/vb8BAkFBQL6Bfv8Bf8E+vz/AAcQ+wMA/v0E+wQA+g4FCP//C/0F+Q4D/QMF9gP0/QICAQL6/f/29/v1AgID+g0MAfr+/Qb6CvoB+QAA/QgAAwAC+wP6A/n1/AEEBAAC+/sD/wMFAwcM/gMCAAcA+AYBBwQHBP3rAf/6CvP+BgMDAAP5AP35DgIH+AoF"
  },
  {
   "key": "card:assistantChat",
@@ -2329,9 +2361,41 @@
   "key": "card:modelRegistry",
   "title": "model registry",
   "aliases": [],
-  "text": "The AI models that have been built and tested. Be careful: It is empty on purpose. ECONEX only shows models after they have been properly tested.",
+  "text": "The AI models that have been built and tested on this computer. Be careful: A model marked “experimental” or “research” was tested, but the pages do not rely on it.",
   "page": "/stocks",
-  "vec": "9fv8AggB+woBAAT2A/39AADz+vsCAgIE9ggEBgT7/gMKAP/6Bfv/+P/3/PkNBP36B/78+/z/BAL//AH8Dfr7CP4J8v8H8fsB/QkB/Qb5Cfj2/vwIBQsF+wkCAP0C/gAGAfsBB/39Awn6/AQAC//8/gT7+/z2AwwGAfwEBAYI+QD2BwMDBwL8BP79+AnxCgT6+Qr8Agz5AwIIDAoACAUGBvz8/QX39/4E/wD9/Pr6AQIIAvoAAfX6+wH9/P/+CP8EAQsBAQII/f0A/QH++PPy/fEA9gQA9/kFBgP+/PYL+AD9+fsCAfn7+wX7DgUEAwYD+e3///wA+AD6AvYLBvb6AP4J+wwI+f0EAfzzCgADAP4D9wP/AfzzBAIH/ggC//wI8AH8Bv32AwL5+vz8+fv8+Pn/BQj/BP4C/gj9BvkO8AD6+xUABvkBCP/+Afr9BAz8Agz/AAX9BPsJ9wEK/w0DCQ7/BQv/BPn3Cf34/goMAPEP//z8AxD5//zzCQIDAgb/"
+  "vec": "9PH4BP/++gj+AgH+Bv///QH4+foAB/8C+gYD/QACAQANAQD9/P4D+/r2Bf4NBvn5/gP0+/oBAf4J/QP8Af75CAAH9gAN8PkIBQoC+QT7C/X0+v0IBgYAAgkB//wI+AALA/IABQEAAgkE/AX7Cv76AwH6/fb8BgUMAAAG/wgE9wD6AAUFBvf9A/3/Agf0DwYD9wv/AQv/B/0DCwIBBQUGCPj8BAX79gMG/foA+fz5/P0G/QYA/vv7/QEE+wgCAAQHBQMBBAYI//35/fb8//jy+/j+8P7++vkC/fYCBPkM+wD5/PoH/vT+9fwBBgQHBAYC9fD9BPz99P8A/vcECP8ABf4EAwsJ9f//BAH2BwMCAAUE9AH6APr2Avv/BAX8+/0J8AcBB/r2Cf/5/v36+f37+fz+AgX8BP4D9v77Bf0J8AD4/hQGB/38//j//vwBBQv+CAwAAQv+B/0E/f0MABALCAr4DQ4G+f/5BP79AgcO//IJAP7/AQ7+AwH6CAQLDQL9"
+ },
+ {
+  "key": "card:modelsUsed",
+  "title": "models used",
+  "aliases": [],
+  "text": "Each card is one job. The green bar is ECONEX, the grey bar is a simple way to do the same job. Look at the small text above the bars: for some jobs a bigger number is better, for others (errors, swings) a smaller one. A “Weak spot” line tells you where the model did badly. Be careful: A good test result is not a promise. The model will still make mistakes.",
+  "page": "/stocks",
+  "vec": "9wMBAgP7+AgE8f4CAv36+wL4//wD/fn89Ab+BgPxAQcKCvv2APv9/QL+/AAK+wIA/v4E9gECAQT37QX9DgD7CgoA+vn/8wD2+/kEAAn+Afb09f0FCwgDAwn3CQr+B/sCAgX/CwcHDP39+QYJBf39APgB+f/3BwEJ/wH8AO8B+wAC/wABDgf3AAEG+wb5Cwb98wf6BQX/AP8QDwYHAgQE/AD//gr3/v7/9wX/+f0CBQABDfUCBf37AAoLAv7/A/cAARD+AvwG+AMHAAP59/zzBPcA+Pz/CQgDBQX6BAUDBAD2AQMKAvcB/wQBBRD/Bf0DAfX4/QYA+Aj9DwH6/e/3/wQN/QT+BggDBgT9BPUDA/b++f0H9gkA/AQC9//7/wIE//oA/gEB/Qr///n6APD3//rzDAYABwID/gD7CQIH9wD99wn/+fT9AP39BPzxAQ4AAQb++gAFDAYBAgIPAPwDBwr6BAQEBQQFA/f4/Qj//voF+gD8/gj1+vz0//wH+QED"
+ },
+ {
+  "key": "card:modelsNotUsed",
+  "title": "models not used",
+  "aliases": [],
+  "text": "Ideas that were tried and did not work well enough.",
+  "page": "/stocks",
+  "vec": "9/wDAP777QT+/wcJAAf9/Aj7/gT//QMD+gD8CAD5/gr6AAD2AAL9/P37CgAI9v/5Avv79gb2APf2/gX4BAP0BP4C9/4GBf39/f8AAAgBCPvx+fgLBw38+frzAgr++/8ABwMADvsIB/n9/AUGBAD5BPv+CPT7/f4G+/v6APcK+wAEBgMICAP6BQv+AQb7AhD69wX/BgL8CP4HEwoDAAUKBvwB/gX5+gL+BQP//P4DBgb4BgUH9P8AAwMDAgIEBQP4AwoA/PwD/vv9+P/7+PsB+gT2/v0B/wMC+gIB/wD+AQD3BPkDCPr+/AL9DgAFAQMBBOsD9wQP8wX8BvD+Af36+gcC/gQBCQDvAwb9BPr/AwEJAwD3+/f4/Qr8Awb8+fz5Af8BBgMCCgcNAwP99gP7/fz7BvwO+/359wj7BAsWAAD9CRIF9fYFAwP79QD7Egb7BAn2//wI//8FBfgAA/79BAT9AQf4AgD8BAHxAg8GAvT5EP8F/v7//gj5+/8H+voP"
+ },
+ {
+  "key": "card:modelHealth",
+  "title": "model health",
+  "aliases": [],
+  "text": "Once a day ECONEX checks that its data is new, that the models were not changed, and whether today’s data still looks like the data used in the test. “Fine” = nothing to do. “Not sure” = it looks different, but there are too few cases to know. “Clearly different” = the test tells us less about today. Open the model’s details to see how it did on similar cases. Be careful: These checks cannot count today’s mistakes. For that, people would have to label today’s news, and companies would have to publish their figures.",
+  "page": "/stocks",
+  "vec": "AwkIBg3z/QAB/Qb+//378v349Qb6/gQI+wgHBAT1+wv7AgD3CPr//gHw9/8B+/wEAwf69f/yBAT++f/8BPwCBgUF8vwD+vn/BAD7AwH/Cv38+voECQcJAfr6CgMECgEE/QcJCv0K/Ab7+wMCA/8BBQgB//32/PoFAf4DAf8KBQD8/woGBATzAQf5/wP4//sF9AQCDQrw//r9AwEJ/v0B/gcCAQYEAvr7BQAB/AEF+/sCA/cG/vvuBAL1/gMJB/sA/RT+//kI///8AAL4+QD++g75/gP+/foKBAkC//0DBgD4CPcMAvwBBwkADwT3/v0DAfH4BPoC9QX8D/39A/T6BAALAPsF9AcHAAPyAAEJ/vgE/gsE/wL/Bv788Qr3/PgF9vf6+w8C/QDz8QD59P75Bfj8AwP8Bfn7+Q74/u0F+QD/9QcNAPH8AAUBAgb5/wH8+gQBAfwHBAgJAv4K/QEI/wQB+f0CDP8G/gTzAgH6APYI9gUFAgH7AP//APwD9Qf/"
+ },
+ {
+  "key": "card:logoutEverywhere",
+  "title": "logout everywhere",
+  "aliases": [],
+  "text": "Use this if you lost a phone or forgot to log out on another computer.",
+  "page": "/stocks",
+  "vec": "BgX/+gsFBPwN/AUMAAT//fsD9wUE/vgJAv8C+vwC+gP++f33AAgB9/sDAvwDBvv5CgETCfsM+AQGAQQL/wT/BAMEAvwJBvIB9gMHAQfvBgz+BwD+BAP6BwX58wkG/fv5+wP5CAMGCgIE+QL8APz///4KAgT7CAkA/fv/+wL+BAAFAv8HCv4D/QP8BQIE+gYCCgcB/Af/AAgLCgP7/QD7//r9AgQAAQX29AD5/wL8CQIMAvr9+gD1/vv7//wGBQH++PwB/PvzA/oIBfUL+gLuBQv7+AQJ+vv19wfw/gcD9gD89v4A+AD/A/ICAgoLBQIKAP7qC/r9AQEA/P4D/fQH/fz7/wX7Bfn8CAwCCP4J+Pn4EwH0DP30BwEAAPYF+/cF/vsDEfoC/AcFAf4CAfj0+wn+9vQD/fwHAvb2APj+/wD9/RT+//8BCP39/Pj+APsDBvcDBfL8+gUCBg4K//4ABP3/9gkF+AD9/vkEAAD6Bf4CAvf5AQUK8wH/AAIABPT9"
  },
  {
   "key": "card:account",

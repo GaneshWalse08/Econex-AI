@@ -1,0 +1,150 @@
+{
+ "recordedAt": "2026-12-19T15:43:13.593754+00:00",
+ "models": {
+  "esg_prediction/E.joblib": {
+   "sha256": "c34cae6ee02142c3a6ebdef883128a3b667637509c2c09ca076e841bf71a402d",
+   "size": 64
+  },
+  "esg_prediction/emissions.joblib": {
+   "sha256": "2acfb1b103ce1bddc5b6db7428946921065d591f9478a07c859386e395774bb2",
+   "size": 578
+  },
+  "esg_prediction/energy.joblib": {
+   "sha256": "a57b8f9e9c25107a32b7738832b649d167b107825e8a6fbf5dd19c19e64209d8",
+   "size": 7361
+  },
+  "esg_prediction/esgScore.joblib": {
+   "sha256": "18af36db1741a5a3de676ce8f8b405aeaa0541d82e6ee78eb00c52b2395e4d1b",
+   "size": 64
+  },
+  "esg_prediction/G.joblib": {
+   "sha256": "be55d6ad0f8c04476f9a3e897d8463f4a1e5d3edf104c49fdbf6ab8187de3f36",
+   "size": 64
+  },
+  "esg_prediction/results.json": {
+   "sha256": "8c0a9cb6827ecc35de171f2d4641f16489379a803bfa704437ec0312ffd758fa",
+   "size": 48051
+  },
+  "esg_prediction/S.joblib": {
+   "sha256": "a71ad04fd005eca6da343e50d1511eb69feeadd33bdeee6254aedb3b43b82f28",
+   "size": 64
+  },
+  "esg_prediction/water.joblib": {
+   "sha256": "ef188659e3ad1cecddd4e49fe1402615efe50fcd5c9e36eab6c5e739f776f1cc",
+   "size": 578
+  },
+  "greenwashing/claim_distilbert/config.json": {
+   "sha256": "ffd239f92499b147a3878f8c42c06f38e5e018eccda82063ca0a019783cb9d5e",
+   "size": 669
+  },
+  "greenwashing/claim_distilbert/model.safetensors": {
+   "sha256": "c8333903a06bf517d136a20c00655c3f239a797b728428c6f9dbea0a6aa8aedf",
+   "size": 267832560
+  },
+  "greenwashing/claim_distilbert/tokenizer.json": {
+   "sha256": "2fc687b11de0bc1b3d8348f92e3b49ef1089a621506c7661fbf3248fcd54947e",
+   "size": 711649
+  },
+  "greenwashing/claim_distilbert/tokenizer_config.json": {
+   "sha256": "71cd48543bec670f50e0c9c3556df16b1f58ea720ead6a1b4675f08870c60b17",
+   "size": 366
+  },
+  "greenwashing/claim_logistic_regression.joblib": {
+   "sha256": "7669d10a8249297ce1a07e9efb22f38abf1e9b0cfeea69485c3269398b22957d",
+   "size": 388797
+  },
+  "greenwashing/claim_selected.json": {
+   "sha256": "4f05c58f549b5cf4b07c9c5a21d698eca8c34da46568640e3fc2d1defabe775f",
+   "size": 45
+  },
+  "greenwashing/claim_svm.joblib": {
+   "sha256": "80f805014460a6c3d904f613667c369d83df42344a7d2f69f63eef75cb3ad589",
+   "size": 653690
+  },
+  "greenwashing/gw_distilbert/config.json": {
+   "sha256": "ffd239f92499b147a3878f8c42c06f38e5e018eccda82063ca0a019783cb9d5e",
+   "size": 669
+  },
+  "greenwashing/gw_distilbert/model.safetensors": {
+   "sha256": "c1402f5bc10ba464d1f2d4b75d4271f42a56a928e0b799be86edede92958ec63",
+   "size": 267832560
+  },
+  "greenwashing/gw_distilbert/tokenizer.json": {
+   "sha256": "2fc687b11de0bc1b3d8348f92e3b49ef1089a621506c7661fbf3248fcd54947e",
+   "size": 711649
+  },
+  "greenwashing/gw_distilbert/tokenizer_config.json": {
+   "sha256": "71cd48543bec670f50e0c9c3556df16b1f58ea720ead6a1b4675f08870c60b17",
+   "size": 366
+  },
+  "greenwashing/gw_logistic_regression.joblib": {
+   "sha256": "86a221706ddfa82db5d33e62de3118e91f95f223c32c88337542eb0bbba96867",
+   "size": 103629
+  },
+  "greenwashing/gw_selected.json": {
+   "sha256": "4f05c58f549b5cf4b07c9c5a21d698eca8c34da46568640e3fc2d1defabe775f",
+   "size": 45
+  },
+  "greenwashing/gw_svm.joblib": {
+   "sha256": "9dc66f48a3740682d120e274c06127bdb914c7abee963938ef841b7410ecdd95",
+   "size": 174858
+  },
+  "greenwashing/retrieval/embeddings.npy": {
+   "sha256": "83469c4023f52561f0b7300ee8309e7fcf5738c9f7da9ec08118e81959f296a8",
+   "size": 31422080
+  },
+  "greenwashing/retrieval/passages.parquet": {
+   "sha256": "d1dbbb05998a2d291cccb8fb14cf3c4587bc15d693880ddbcca92b41b5e7b31b",
+   "size": 3678713
+  },
+  "greenwashing/retrieval/selected.json": {
+   "sha256": "b32abf56ffedfb8db194a6c7df5132e72911b61f7f8f60409cfd49e6adca2def",
+   "size": 110
+  },
+  "news_sentiment/finbert/config.json": {
+   "sha256": "3e5328e65dd2986ae01c29d56365646c03bceab7fb8f1eb5283ca23d8ae934e3",
+   "size": 1014
+  },
+  "news_sentiment/finbert/econex.json": {
+   "sha256": "9e7ad158d022b342d9c3128fda100c85d75f5a67beeedb70f5d0f54e472fa249",
+   "size": 15
+  },
+  "news_sentiment/finbert/model.safetensors": {
+   "sha256": "b82973e0f099eeec4e0e2a91a531f87000a23b057acca1185ef32905f15c008b",
+   "size": 437961724
+  },
+  "news_sentiment/finbert/tokenizer.json": {
+   "sha256": "5f218e0ea9eaa9f154815cc067351fb941bea26da81bfd12af3ded3cc66fa3ff",
+   "size": 711648
+  },
+  "news_sentiment/finbert/tokenizer_config.json": {
+   "sha256": "71cd48543bec670f50e0c9c3556df16b1f58ea720ead6a1b4675f08870c60b17",
+   "size": 366
+  },
+  "news_sentiment/logistic_regression.joblib": {
+   "sha256": "ffc404bf00d1669d47c91b273a9db9cc3201b42d8235c30d5574350770d95a6c",
+   "size": 2942111
+  },
+  "news_sentiment/selected.json": {
+   "sha256": "92b83816e81cc351c86bdf987222ac4f4b5633f81834326319648fdfaad70f7a",
+   "size": 94
+  }
+ },
+ "data": {
+  "external": {
+   "md5": "bfdca3222de1b59abcad84eca1957859.dir",
+   "size": 148193,
+   "files": 23
+  },
+  "processed": {
+   "md5": "264d7c2d215dbffff8d4cb92c09760b5.dir",
+   "size": 7523337,
+   "files": 19
+  },
+  "raw": {
+   "md5": "962acc5fcb61013c18175b3ebffefbfd.dir",
+   "size": 144188760,
+   "files": 352
+  }
+ }
+}

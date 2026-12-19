@@ -118,7 +118,7 @@ frontend/src/
 
 ## 7. "What are the known limitations right now?"
 
-- No refresh-token rotation: sessions last 1 day, then the user logs in again. Rotation is planned with the security hardening in Phase 9.
+- No refresh-token rotation: sessions last 1 day, then the user logs in again. Phase 9 solved this differently: every request checks that the login still exists, so it can be ended at once.
 - In the Docker setup the backend runs with `NODE_ENV=production`, which sets the `Secure` cookie flag. Browsers accept that on `http://localhost`, but any other plain-HTTP host would need HTTPS.
 - Moderate `npm audit` advisories exist only in **dev** tooling (jest's transitive `minimatch`), not in runtime dependencies.
 - Redis, Socket.IO and BullMQ are designed but intentionally not added until Phase 2, where market caching and scheduled refresh first need them.

@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { EmptyState, ErrorState, LoadingState } from '../../components/feedback/States.jsx';
 import PageIntro from '../../components/help/PageIntro.jsx';
 import SystemHealthCard from '../../components/SystemHealthCard.jsx';
@@ -19,6 +20,7 @@ export default function SystemStatusPage() {
           {loading && <LoadingState />}
           {error && <ErrorState message={error.message} onRetry={reload} />}
           {data && data.count === 0 && <EmptyState title="No trained models yet" description={data.note} />}
+          {data && data.count > 0 && <Link to="/models" className="text-xs text-sky-300 hover:text-sky-200">See how each model did in its test →</Link>}
           {data && data.count > 0 && (
             <ul className="divide-y divide-white/5 text-sm">
               {data.models.map((m) => (

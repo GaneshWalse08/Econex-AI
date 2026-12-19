@@ -1,7 +1,9 @@
 # Runtime dependencies for the inference service.
 # Heavy ML libraries (scikit-learn, xgboost, torch, transformers, ...) are added in the
 # phase that first uses them, so every dependency is justified by working code.
-fastapi==0.115.*
+fastapi==0.168.3
+starlette==1.11.2        # named because older versions have known security holes
+filelock==4.7.0          # the same; used by transformers and huggingface-hub
 uvicorn[standard]==0.32.*
 pydantic==2.*
 pydantic-settings==2.*

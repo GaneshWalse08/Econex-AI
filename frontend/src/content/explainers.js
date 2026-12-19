@@ -191,8 +191,17 @@ export const PAGE_INTROS = {
     steps: [
       '“Up” = working. “Down” = something needs attention.',
       'Redis is optional: without it, the app still works but automatic data updates are off.',
-      'The model list stays empty until AI models are built and tested in later phases.',
+      'The model list shows the AI models on this computer. “production” = used in ECONEX; “experimental” and “research” = tested only.',
     ],
+  },
+  models: {
+    summary: 'Which jobs ECONEX gives to AI models and methods, and how well each one did in a test.',
+    steps: [
+      'Read the first box: it tells you whether everything is fine today.',
+      'On each card, compare the two bars: ECONEX and a simple way of doing the same job.',
+      'Open “More details” to see how it was tested and where to be careful.',
+    ],
+    careful: 'Better than a simple method does not mean always right. Check important facts yourself.',
   },
   portfolioOptimizer: {
     summary: 'Choose some companies and an amount. ECONEX shows how many shares of each to hold, and you can save the result.',
@@ -917,8 +926,30 @@ export const EXPLAINERS = {
     how: ['“Up” = working, “down” = not reachable. The ms number is how fast it answered.'],
   },
   modelRegistry: {
-    what: 'The AI models that have been built and tested.',
-    careful: 'It is empty on purpose. ECONEX only shows models after they have been properly tested.',
+    what: 'The AI models that have been built and tested on this computer.',
+    careful: 'A model marked “experimental” or “research” was tested, but the pages do not rely on it.',
+  },
+  modelsUsed: {
+    what: 'Each card is one job. The green bar is ECONEX, the grey bar is a simple way to do the same job.',
+    example: 'To know whether news is good or bad, the simple way counts words like “profit” and “loss”. The model reads the whole headline. If it did not do better than counting words, we would not need it.',
+    why: 'A model can sound clever and still be useless. Comparing it with something simple shows whether it really helps.',
+    how: ['Look at the small text above the bars: for some jobs a bigger number is better, for others (errors, swings) a smaller one.', 'A “Weak spot” line tells you where the model did badly.'],
+    careful: 'A good test result is not a promise. The model will still make mistakes.',
+  },
+  modelsNotUsed: {
+    what: 'Ideas that were tried and did not work well enough.',
+    example: 'A model tried to guess a company’s ESG score from its accounts. Giving every company the middle score was about as good, so ECONEX shows no guess.',
+    why: 'Showing what failed is as honest as showing what worked.',
+  },
+  modelHealth: {
+    what: 'Once a day ECONEX checks that its data is new, that the models were not changed, and whether today’s data still looks like the data used in the test.',
+    example: 'Someone who learned to drive on quiet roads may do worse in heavy traffic. In the same way, a model tested on short headlines may do a bit worse on long ones.',
+    how: ['“Fine” = nothing to do.', '“Not sure” = it looks different, but there are too few cases to know.', '“Clearly different” = the test tells us less about today. Open the model’s details to see how it did on similar cases.'],
+    careful: 'These checks cannot count today’s mistakes. For that, people would have to label today’s news, and companies would have to publish their figures.',
+  },
+  logoutEverywhere: {
+    what: 'Use this if you lost a phone or forgot to log out on another computer.',
+    example: 'You logged in at a cyber café and left. Press the button at home, and the café computer is logged out too.',
   },
   account: {
     what: 'The details of the account you are logged in with.',

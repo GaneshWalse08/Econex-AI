@@ -39,6 +39,15 @@ export const logout = createAsyncThunk('auth/logout', async () => {
   }
 });
 
+/** Unlike logout this must not pretend: if the server could not do it, the other devices are still logged in. */
+export const logoutEverywhere = createAsyncThunk('auth/logoutEverywhere', async (_, { rejectWithValue }) => {
+  try {
+    return await authService.logoutEverywhere();
+  } catch (e) {
+    return rejectWithValue(e);
+  }
+});
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -50,7 +59,8 @@ const authSlice = createSlice({
       .addCase(fetchCurrentUser.pending, (s) => { s.status = 'checking'; })
       .addCase(fetchCurrentUser.fulfilled, (s, a) => { s.user = a.payload; s.status = 'authenticated'; })
       .addCase(fetchCurrentUser.rejected, (s) => { s.user = null; s.status = 'anonymous'; })
-      .addCase(logout.fulfilled, (s) => { s.user = null; s.status = 'anonymous'; });
+      .addCase(logout.fulfilled, (s) => { s.user = null; s.status = 'anonymous'; })
+      .addCase(logoutEverywhere.fulfilled, (s) => { s.user = null; s.status = 'anonymous'; });
 
     for (const thunk of [login, register]) {
       builder

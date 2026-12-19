@@ -1,6 +1,5 @@
-import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import { User } from '../models/User.js';
+import { userFromToken } from '../services/auth.service.js';
 import { ApiError } from '../utils/ApiError.js';
 
 /** Requires a valid JWT in the httpOnly cookie and attaches the user to req.user. */
@@ -8,18 +7,9 @@ export async function requireAuth(req, _res, next) {
   const token = req.cookies?.[env.COOKIE_NAME];
   if (!token) return next(ApiError.unauthorized());
 
-  let payload;
-  try {
-    payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
-  } catch {
-    return next(ApiError.unauthorized('Session expired or invalid'));
-  }
-
-  const user = await User.findById(payload.sub);
-  if (!user || !user.isActive || user.tokenVersion !== payload.tv) {
-    return next(ApiError.unauthorized('Session expired or invalid'));
-  }
-  req.user = user;
+  const found = await userFromToken(token);
+  if (!found) return next(ApiError.unauthorized('Session expired or invalid'));
+  req.user = found.user;
   return next();
 }
 

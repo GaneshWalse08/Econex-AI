@@ -26,6 +26,8 @@ ml-service/data/external/*
 !ml-service/data/**/.gitkeep
 ml-service/artifacts/*
 !ml-service/artifacts/.gitkeep
+!ml-service/artifacts/*.dvc
+!ml-service/artifacts/.gitignore
 mlruns/
 mlartifacts/
 

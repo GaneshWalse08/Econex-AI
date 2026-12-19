@@ -2,7 +2,7 @@ import { Queue, Worker } from 'bullmq';
 import { env } from '../config/env.js';
 import { bullConnection, getRedis } from '../config/redis.js';
 import { mlClient } from '../integrations/mlService.client.js';
-import { NewsRun } from '../models/ml.models.js';
+import { ModelCheck, NewsRun } from '../models/ml.models.js';
 import { HistoricalPrice } from '../models/market.models.js';
 import { emitMarketUpdated } from '../sockets/index.js';
 import { delByPrefix } from '../utils/cache.js';
@@ -30,6 +30,8 @@ export const SCHEDULES = [
   { id: 'news-live', job: 'news', pattern: '10 7-21/2 * * *' },
   // World business news (Finnhub, free): every hour, day and night. Does nothing until FINNHUB_API_KEY is set.
   { id: 'news-world', job: 'news_world', pattern: '35 * * * *' },
+  // Phase 9: are the models still the tested ones, and do they still see the data they were tested on? After the evening close.
+  { id: 'model-check-daily', job: 'model_check', pattern: '15 19 * * *' },
 ];
 
 let queue = null;
@@ -39,6 +41,10 @@ let worker = null;
 export async function runMarketJob(job) {
   const res = await mlClient.ingest(job);
   if (res.status !== 'completed') throw new Error(res.error || `Job ${job} failed`);
+  if (job === 'model_check') { // reads only: no price, score or page changes
+    if (res.result?.status === 'problem') logger.error(`model check: ${JSON.stringify(res.result.attention)}`);
+    return res;
+  }
   if (job === 'news' || job === 'news_world') { // news changes no price or score
     await Promise.all([delByPrefix('m6:'), delByPrefix('m8:')]); // recommendations show recent news next to a stock
     if (res.result?.error && res.result.status !== 'not_configured') logger.warn(`news collection: ${res.result.status}: ${res.result.error}`);
@@ -171,10 +177,29 @@ export async function checkWorldNewsFreshness(now = new Date()) {
   }
 }
 
+const MODELS_STALE_MS = 26 * 60 * 60 * 1000;
+const MODELS_RETRY_MS = 6 * 60 * 60 * 1000;
+let modelsTriedAt = 0;
+
+/** The daily model check, when its scheduled run was missed. */
+export async function checkModelsFreshness(now = new Date()) {
+  if (now.getTime() - modelsTriedAt < MODELS_RETRY_MS) return { action: 'waiting' };
+  const last = await ModelCheck.findOne({}, { checkedAt: 1 }).sort({ checkedAt: -1 }).lean();
+  if (last && now - last.checkedAt < MODELS_STALE_MS) return { action: 'fresh' };
+  modelsTriedAt = now.getTime();
+  try {
+    await runMarketJob('model_check');
+    return { action: 'ran' };
+  } catch (err) {
+    logger.error(`Model check catch-up failed: ${err.message}`);
+    return { action: 'failed' };
+  }
+}
+
 export function startEodCatchUp() {
   if (!env.JOBS_ENABLED) return false;
   const tick = () => checkEodFreshness().catch((err) => logger.error(`EOD catch-up check failed: ${err.message}`))
-    .then(() => checkNewsFreshness()).then(() => checkWorldNewsFreshness()).catch((err) => logger.error(`News catch-up check failed: ${err.message}`));
+    .then(() => checkNewsFreshness()).then(() => checkWorldNewsFreshness()).then(() => checkModelsFreshness()).catch((err) => logger.error(`News catch-up check failed: ${err.message}`));
   setTimeout(tick, 30 * 1000); // give the ML service a moment to start alongside the backend
   catchupTimer = setInterval(tick, CATCHUP_EVERY_MS);
   catchupTimer.unref?.();

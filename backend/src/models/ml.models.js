@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
  *   esgpredictions        Module 4: estimates for companies without a filing (+ out-of-fold checks)
  *   greenwashinganalyses  Module 5: environmental claims found in each company's BRSR text
  *   newsarticles          Module 6: company headlines with their matching evidence and sentiment
+ *   modelchecks           Phase 9: the daily check of all models (src/mlops/check.py), one document per day
  *   newsdaily             Module 6/7: headline count and mean sentiment per company per trading day
  */
 const readOnly = { autoCreate: false, autoIndex: false, strict: false, strictQuery: true, versionKey: false };
@@ -14,6 +15,11 @@ const model = (name, schema) => mongoose.models[name] || mongoose.model(name, sc
 export const ModelEvaluation = model('ModelEvaluation', new mongoose.Schema(
   { module: String, task: String, target: String, model: String, version: String, trainedAt: Date },
   { ...readOnly, collection: 'modelevaluations' },
+));
+
+export const ModelCheck = model('ModelCheck', new mongoose.Schema(
+  { _id: String, checkedAt: Date, status: String, version: String },
+  { ...readOnly, collection: 'modelchecks' },
 ));
 
 export const EsgPrediction = model('EsgPrediction', new mongoose.Schema(

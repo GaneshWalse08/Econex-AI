@@ -14,5 +14,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.js'],
     css: false,
+    testTimeout: 15000, // the first test of a page loads all its code: slow on a cold or busy computer
   },
 });

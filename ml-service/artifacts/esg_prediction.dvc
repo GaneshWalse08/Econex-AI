@@ -1,0 +1,6 @@
+outs:
+- md5: 50dccfed5b721c8ddbbdaa76f00a522d.dir
+  size: 56824
+  nfiles: 8
+  hash: md5
+  path: esg_prediction

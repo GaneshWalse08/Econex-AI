@@ -303,7 +303,8 @@ def _store(results: dict, selected: str, params: dict, write_db: bool, info: dic
     if write_db:
         from src.core.db import get_db
         save_evaluations(get_db(), docs)
-        register("news-sentiment", VERSION, "News headline sentiment", {"macroF1": results[selected]["test"]["macroF1"]}, run_id)
+        register("news-sentiment", VERSION, "News headline sentiment", {"macroF1": results[selected]["test"]["macroF1"]}, run_id,
+                 passed=results[selected]["test"]["macroF1"] > results["vader"]["test"]["macroF1"])
     table = {n: {s: round(r[s]["macroF1"], 3) for s in ("val", "test", "twitter", "phrasebank")} for n, r in results.items()}
     log.info("selected %s; macro-F1 %s; McNemar %s", selected, json.dumps(table), json.dumps(info["significance"]))
     return {"selected": selected, "macroF1": table, "significance": info["significance"]}

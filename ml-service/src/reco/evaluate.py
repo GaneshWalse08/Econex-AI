@@ -192,7 +192,8 @@ def run(write: bool = True) -> dict:
                                "isBaseline": m in ("largest", "top_esg"), "selected": m == "hybrid", "results": s, "significance": sig,
                                "data": {"profiles": N, "stocks": len(df)}, "pastData": past if m == "hybrid" else None, "notes": notes,
                                "mlflowRunId": rid, "trainedAt": now()} for m, s in summary.items()])
-        register("recommendation_hybrid", engine.VERSION, "recommendation", {k: v for k, v in summary["hybrid"].items()}, rid)
+        register("recommendation_hybrid", engine.VERSION, "recommendation", {k: v for k, v in summary["hybrid"].items()}, rid,
+                 passed=summary["hybrid"]["limitBreaks"] == 0 and summary["hybrid"]["fit"] > summary["largest"]["fit"])
     return {"preference": summary, "significance": sig, "past": past}
 
 

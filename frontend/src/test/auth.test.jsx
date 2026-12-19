@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import authReducer, { login } from '../redux/slices/authSlice.js';
+import PlannedPage from '../pages/Planned/PlannedPage.jsx';
 import AppRouter from '../routes/AppRouter.jsx';
 import { authService } from '../services/auth.service.js';
 import { renderWithProviders } from './renderWithProviders.jsx';
@@ -71,8 +72,9 @@ describe('routing & forms', () => {
   });
 
   test('future-phase modules render an honest planned page, not fake data', async () => {
-    renderWithProviders(<AppRouter />, { route: '/models', preloadedState: authed });
-    expect(await screen.findByRole('heading', { name: 'Model Evaluation' })).toBeInTheDocument();
-    expect(screen.getByText(/Planned · Phase 9/)).toBeInTheDocument();
+    // Every menu item is built now, so the page is shown with a made-up one.
+    renderWithProviders(<PlannedPage item={{ path: '/later', label: 'A later page', icon: () => null, phase: 12, module: 'Later' }} />, { preloadedState: authed });
+    expect(await screen.findByRole('heading', { name: 'A later page' })).toBeInTheDocument();
+    expect(screen.getByText(/Planned · Phase 12/)).toBeInTheDocument();
   });
 });

@@ -16,7 +16,7 @@ The project scope is now **exactly 10 modules**. This document maps the earlier 
 | 8 | Recommendations (rule / content / hybrid) | 6 | ✅ Done | `/onboarding`, `/recommendations` |
 | 9 | Portfolio optimizer (equal / min variance / risk parity / ESG-tilted) | 7 | ✅ Done. Tested 2018–2026: calmer than an equal split, not clearly more profitable | `/portfolios/new`, `/portfolios/suggested`, `/portfolios` |
 | 10 | RAG assistant | 8 | ✅ Done. Every number is checked against its source; works with or without a free AI key | `/assistant` |
-| — | Basic MLOps (MLflow, DVC), model evaluation | 9 | Planned | `/models` |
+| — | Basic MLOps (MLflow, DVC), model evaluation | 9 | ✅ Done. 8 models in use beat a simple method, 7 others are not used | `/models` |
 | — | Deployment and documentation | 10 | Planned | — |
 
 ## Earlier blueprint modules → new home

@@ -1,8 +1,28 @@
-import { useSelector } from 'react-redux';
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import PageIntro, { BeginnerToggle } from '../../components/help/PageIntro.jsx';
+import Button from '../../components/ui/Button.jsx';
 import { Card, CardHeader } from '../../components/ui/Card.jsx';
-import { selectAuth } from '../../redux/slices/authSlice.js';
+import { logoutEverywhere, selectAuth } from '../../redux/slices/authSlice.js';
 import { formatDateTimeIST } from '../../utils/format.js';
+
+function LogoutEverywhere() {
+  const dispatch = useDispatch();
+  const [state, setState] = useState({ busy: false, error: null });
+  const run = async () => {
+    setState({ busy: true, error: null });
+    const res = await dispatch(logoutEverywhere());
+    // On success the app goes to the login page by itself.
+    if (logoutEverywhere.rejected.match(res)) setState({ busy: false, error: res.payload?.message ?? 'something went wrong' });
+  };
+  return (
+    <Card>
+      <CardHeader title="Log out on all devices" subtitle="Ends every login of your account, this one too" explain="logoutEverywhere" />
+      <Button variant="secondary" loading={state.busy} onClick={run}>Log out everywhere</Button>
+      {state.error && <p role="alert" className="mt-3 text-sm text-loss">Not done: {state.error} Your other devices may still be logged in.</p>}
+    </Card>
+  );
+}
 
 export default function SettingsPage() {
   const { user } = useSelector(selectAuth);
@@ -29,6 +49,7 @@ export default function SettingsPage() {
           ))}
         </dl>
       </Card>
+      <LogoutEverywhere />
     </div>
   );
 }

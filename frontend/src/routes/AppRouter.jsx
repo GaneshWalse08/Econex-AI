@@ -35,6 +35,7 @@ const SuggestedPage = lazy(() => import('../pages/Portfolios/SuggestedPage.jsx')
 const MyPortfoliosPage = lazy(() => import('../pages/Portfolios/MyPortfoliosPage.jsx'));
 const PortfolioDetailPage = lazy(() => import('../pages/Portfolios/PortfolioDetailPage.jsx'));
 const AssistantPage = lazy(() => import('../pages/Assistant/AssistantPage.jsx'));
+const ModelsPage = lazy(() => import('../pages/Models/ModelsPage.jsx'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage.jsx'));
 const SystemStatusPage = lazy(() => import('../pages/Settings/SystemStatusPage.jsx'));
 
@@ -59,6 +60,7 @@ const implemented = {
   '/portfolios': MyPortfoliosPage,
   '/watchlist': WatchlistPage,
   '/assistant': AssistantPage,
+  '/models': ModelsPage,
   '/settings': SettingsPage,
   '/system': SystemStatusPage,
 };
