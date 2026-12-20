@@ -159,7 +159,7 @@ C for the TF-IDF models was tuned on the validation split. **The model was chose
 
 ### 5.3 Greenwashing-style wording
 
-**Data:** EmeraldData: 620 environmental claims from 28 companies, 225 of them labelled as greenwashing by researchers.
+**Data:** EmeraldData: 620 environmental claims from 28 companies, 225 of them labelled as greenwashing. The claims are semi-synthetic: an AI model wrote and labelled them from real company reports and news articles (see the [dataset page](https://huggingface.co/datasets/geoka/EmeraldData)). *Corrected on 2026-12-20: this report first said that researchers had labelled them.*
 
 **Method:**
 - 5-fold cross-validation **grouped by company**, so no company appears in both training and test, repeated 3 times.
@@ -177,7 +177,7 @@ C for the TF-IDF models was tuned on the validation split. **The model was chose
 - **Significance:** McNemar against logistic regression (repeat-1 out-of-fold predictions) gives **p = 0.013**.
 - **How I read it:** this is a much harder task than claim detection, and F1 0.64 means the model is often wrong.
   - It is therefore shown only as a **second opinion**: it adds 1 point to the review priority and is never the basis of a verdict.
-  - Its labels come from news-style claims, not BRSR sentences.
+  - Its labels come from an AI model and news-style claims, not from human experts or BRSR sentences. The F1 shows agreement with those labels.
 - **Spot check of the saved model:** "Our products are eco-friendly and good for the planet" scores 0.96; "We cut Scope 1 emissions by 18% versus FY22, verified by a third party" scores 0.03.
 
 ## 6. "What did the analyzer find?"

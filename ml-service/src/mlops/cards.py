@@ -22,7 +22,7 @@ CARDS: dict[str, dict] = {
     "greenwashing": {
         "title": "Greenwashing analysis (three models)", "module": "M5", "jobs": ["claim_detection", "greenwashing_classification", "evidence_retrieval"], "page": "/greenwashing",
         "use": "Finds environmental claims in BRSR text, marks vague ones for a person to review, and finds passages that may support them. Never a verdict that a company is greenwashing.",
-        "data": "ClimateBERT environmental claims (2,647 sentences) and 620 labelled sentences for greenwashing; evidence search is tested on the BRSR questions of the 114 companies with text.",
+        "data": "ClimateBERT environmental claims (2,647 sentences) and 620 claims for greenwashing, written and labelled by an AI model (EmeraldData); evidence search is tested on the BRSR questions of the 114 companies with text.",
         "test": "Claims: held-out test and a different data source. Greenwashing: 5-fold cross-validation grouped by company, repeated 3 times. Search: share of questions whose right passage is in the first 5 results.",
         "limits": ["On text from a different source the claim finder misses most claims and the keyword list does better (see the second test).",
                    "The greenwashing classifier is wrong for about one sentence in four.", "English text only."],

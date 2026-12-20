@@ -36,7 +36,7 @@ Set-up and limits: [DEPLOYMENT.md](../DEPLOYMENT.md).
 - The production build, the online backend and the light Python service ran on the laptop against the online database, with only the packages the free host gets.
 - 23 pages opened in a real browser without an error; the light Python service used 209 MB of memory and the backend 111 MB.
 - FinBERT in half precision: same answer on all 1,059 test headlines tried, largest change of a probability 0.002.
-- Automatic tests: ML 308, backend 196, frontend 156.
+- Automatic tests: ML 307, backend 196, frontend 156.
 
 **Found and fixed on the way**
 - The small news model could only be loaded by its own training script. No test had seen it, because the large model is used on the laptop.

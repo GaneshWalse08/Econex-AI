@@ -21,7 +21,7 @@ Setup, done once:
 | PhdSatyam/Phddata | BRSR + financials | `git ls-remote` pins the commit, then raw files at that commit | CC BY 4.0 | 10 files; history + revenue by basis |
 | Climate India | BRSR FY26 | plain HTTP `/downloads/` | open reuse with attribution | 6 files; independent parser check |
 | TIGZIG VIGIL | BRSR FY26 | HTTP API downloads | no licence: internal research only | 3 files; data-quality flags, never shown or re-published |
-| EmeraldData (geoka) | greenwashing | Hugging Face API, pinned revision | CC BY 4.0 | 620 labelled claims |
+| EmeraldData (geoka) | greenwashing | Hugging Face API, pinned revision | CC BY 4.0 | 620 semi-synthetic claims, written and labelled by an AI model |
 | ClimateBERT environmental_claims | claim detection | Hugging Face API, pinned revision | **CC BY-NC-SA 4.0 (non-commercial)** | 2,647 sentences, train/val/test |
 | Green Claims (Zenodo 5764913) | claim detection | Zenodo files API, MD5 checked | CC BY 4.0 | 773 tweets |
 | Dataful BRSR collection | BRSR | — | paid "Exclusive" plan | **blocked**: needs a paid sign-in; not circumvented |

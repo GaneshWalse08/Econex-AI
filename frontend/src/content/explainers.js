@@ -745,7 +745,7 @@ export const EXPLAINERS = {
       'nDCG@10 (0 to 1) scores how high the right passages appear in search results.',
       'The chosen model is marked; it was picked on validation data, before looking at the test results.',
     ],
-    careful: 'The greenwashing model learned from news-style claims labelled by researchers. On report sentences it is a weak signal, which is why it never decides anything on its own.',
+    careful: 'The greenwashing model learned from 620 news-style claims that an AI model wrote and labelled from real reports and news articles. On report sentences it is a weak signal, which is why it never decides anything on its own.',
   },
   newsLive: {
     what: 'Whether the news on this page is current, when headlines last arrived, and whether anything had to be left out.',

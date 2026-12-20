@@ -10,7 +10,7 @@ Finds environmental claims in BRSR text, marks vague ones for a person to review
 
 ## Data
 
-ClimateBERT environmental claims (2,647 sentences) and 620 labelled sentences for greenwashing; evidence search is tested on the BRSR questions of the 114 companies with text.
+ClimateBERT environmental claims (2,647 sentences) and 620 claims for greenwashing, written and labelled by an AI model (EmeraldData); evidence search is tested on the BRSR questions of the 114 companies with text.
 
 Licence: ClimateBERT data CC BY-NC-SA: not for commercial use.
 

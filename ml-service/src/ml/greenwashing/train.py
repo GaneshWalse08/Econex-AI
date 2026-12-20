@@ -229,7 +229,7 @@ def train_greenwashing(write_db: bool, quick: bool = False) -> dict:
                    "significance": {"test": "exact McNemar on repeat-1 out-of-fold predictions, DistilBERT vs best TF-IDF model",
                                     "against": best_linear, "pValue": p},
                    "data": {"claims": int(len(y)), "greenwashing": int(y.sum()), "companies": int(len(set(groups)))},
-                   "caveat": "Labels come from EmeraldData annotators on news-style claims; on BRSR report sentences the model is a signal, not a verdict."})
+                   "caveat": "The practice claims were written and labelled by an AI model from real reports and news articles (EmeraldData), not by human experts; on BRSR report sentences the model is a signal, not a verdict."})
 
 
 # ---------------------------------------------------------------- 3. retrieval
