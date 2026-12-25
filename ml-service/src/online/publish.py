@@ -111,6 +111,15 @@ def copy_news(src, dst) -> dict:
     return {"headlines": len(items), "added": len(new)}
 
 
+def copy_registry(dst, root=None) -> int:
+    """The list of trained models (artifacts/registry.json) for the website's System status page."""
+    path = (root or artifacts_dir()) / "registry.json"
+    models = json.loads(path.read_text(encoding="utf-8"))["models"] if path.exists() else []
+    if models:
+        dst["sitestatus"].replace_one({"_id": "registry"}, {"_id": "registry", "models": models, "at": now()}, upsert=True)
+    return len(models)
+
+
 def unknown(src) -> list[str]:
     """Collections nobody has decided about: reported, not copied."""
     known = {*COPY, *PRIVATE, *NOT_SHOWN, *NEWS, dbm.HISTORICAL_PRICES}
@@ -124,6 +133,7 @@ def publish(src, dst) -> dict:
     out["prices"] = copy_prices(src, dst)
     out["news"] = copy_news(src, dst)
     out["notDecided"] = unknown(src)
+    out["registry"] = copy_registry(dst)
     dst["sitestatus"].replace_one({"_id": "published"}, {"_id": "published", "at": now()}, upsert=True)
     return out
 

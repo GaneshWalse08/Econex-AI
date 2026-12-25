@@ -321,14 +321,19 @@ def _load_small(path):
     return joblib.load(path)
 
 
+def chosen() -> dict:
+    """{"selected", "version"}: the model that reads headlines here. The small tested one where the large ones are not available."""
+    if small_models():
+        return {"selected": "logistic_regression", "version": VERSION}
+    return json.loads((artifacts_dir() / "news_sentiment" / "selected.json").read_text(encoding="utf-8"))
+
+
 def load_selected():
     """(name, model, entity_aware) for the model chosen in the last full training run."""
     d = artifacts_dir() / "news_sentiment"
     if small_models():
         online_models()
-        sel = "logistic_regression"
-    else:
-        sel = json.loads((d / "selected.json").read_text(encoding="utf-8"))["selected"]
+    sel = chosen()["selected"]
     if sel == "vader":
         return sel, Vader(), False
     if sel == "logistic_regression":
@@ -357,7 +362,7 @@ def score(write_db: bool) -> dict:
     if df.empty:
         src.with_name("articles_scored.parquet").unlink(missing_ok=True)
         return {"model": None, "articles": 0, "newlyScored": 0, "labels": {}}
-    selected = json.loads((artifacts_dir() / "news_sentiment" / "selected.json").read_text(encoding="utf-8"))
+    selected = chosen()
     cols = ["sentiment", "pNegative", "pNeutral", "pPositive", "sentimentScore", "sentimentModel", "sentimentVersion"]
     df = df.reindex(columns=[*df.columns, *cols])
     df[["sentiment", "sentimentModel", "sentimentVersion"]] = df[["sentiment", "sentimentModel", "sentimentVersion"]].astype(object)

@@ -1,7 +1,7 @@
 """The scheduled work of the online copy, run by GitHub Actions (.github/workflows/online-*.yml) with ECONEX_ROLE=jobs.
 
   python -m src.online.jobs market    # closing prices, then everything that is computed from them
-  python -m src.online.jobs news      # GDELT headlines → company links → FinBERT → sector tables
+  python -m src.online.jobs news      # GDELT headlines → company links → sentiment → sector tables
   python -m src.online.jobs weekly    # company profiles, annual statements, ESG scores
   python -m src.online.jobs monthly   # all price history again (splits and dividends change old prices)
   python -m src.online.jobs after     # only what is computed: stock features, ready-made portfolios, sector news table
@@ -32,7 +32,8 @@ def news(db) -> dict:
     from src.ml.common import artifacts_dir
     from src.news import gal, pipeline
     from src.online import store
-    store.pull(db, "jobs", artifacts_dir())
+    if store.has_large():  # otherwise the small tested model reads the headlines (src.ml.common.small_models)
+        store.pull(db, "jobs", artifacts_dir())
     run = gal.live(db)
     if run["status"] != "completed":
         raise RuntimeError(f"GDELT: {run['error']}")
@@ -43,7 +44,7 @@ def check(db) -> dict:
     from src.ml.common import artifacts_dir
     from src.mlops import check as model_check
     from src.online import store
-    for which in ("web", "jobs"):
+    for which in ("web", "jobs") if store.has_large() else ("web",):
         store.pull(db, which, artifacts_dir())
     out = model_check.summary(model_check.run(db, manifest=store.MANIFEST))
     if out["status"] == "problem":

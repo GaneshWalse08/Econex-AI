@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import authReducer, { login } from '../redux/slices/authSlice.js';
+import authReducer, { login, SESSION_ENDED, sessionEnded } from '../redux/slices/authSlice.js';
 import PlannedPage from '../pages/Planned/PlannedPage.jsx';
 import AppRouter from '../routes/AppRouter.jsx';
 import { authService } from '../services/auth.service.js';
@@ -31,6 +31,12 @@ describe('authSlice', () => {
     expect(state).toMatchObject({ status: 'authenticated', user: { name: 'A' }, submitting: false });
   });
 
+  test('an ended session signs the app out with the reason; a visitor who was not signed in sees no notice', () => {
+    const state = authReducer(authed.auth, sessionEnded());
+    expect(state).toMatchObject({ status: 'anonymous', user: null, notice: SESSION_ENDED });
+    expect(authReducer(anon.auth, sessionEnded()).notice).toBeUndefined();
+  });
+
   test('login.rejected keeps the server error message', () => {
     const state = authReducer(undefined, { type: login.rejected.type, payload: { message: 'Invalid email or password' } });
     expect(state.error.message).toBe('Invalid email or password');
@@ -41,6 +47,29 @@ describe('routing & forms', () => {
   test('protected route redirects an anonymous user to login', async () => {
     renderWithProviders(<AppRouter />, { route: '/dashboard', preloadedState: anon });
     expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
+  });
+
+  test('a page asked after the sign-in ended leads to the sign-in page with the reason', async () => {
+    const { api } = await vi.importActual('../services/api.js');
+    const { store } = renderWithProviders(<AppRouter />, { route: '/system', preloadedState: authed });
+    const ended = Object.assign(new Error('401'), { config: { url: '/watchlist' }, response: { status: 401, data: {} } });
+    const reject = api.interceptors.response.handlers.find(Boolean).rejected;
+    const { onSignedOut } = await vi.importActual('../services/api.js');
+    const off = onSignedOut(() => store.dispatch(sessionEnded()));
+    await expect(reject(ended)).rejects.toBe(ended);
+    off();
+    expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(SESSION_ENDED);
+  });
+
+  test('a wrong password is not taken for an ended session', async () => {
+    const { api, onSignedOut } = await vi.importActual('../services/api.js');
+    const seen = vi.fn();
+    const off = onSignedOut(seen);
+    const wrong = Object.assign(new Error('401'), { config: { url: '/auth/login' }, response: { status: 401, data: {} } });
+    await expect(api.interceptors.response.handlers.find(Boolean).rejected(wrong)).rejects.toBe(wrong);
+    off();
+    expect(seen).not.toHaveBeenCalled();
   });
 
   test('login form validates before calling the API', async () => {

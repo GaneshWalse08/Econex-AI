@@ -6,13 +6,15 @@ Live: https://econex-ai-chi.vercel.app
 |---|---|---|
 | Website, backend (`backend/src/online.js`), Python service (light) | [Vercel](https://vercel.com) Hobby plan, one project with three services (`vercel.json`) | One address for everything. The Python service has no public address; only the backend can call it |
 | Database `econex_live` | MongoDB Atlas, the existing free cluster | Separate from `econex`, so personal accounts and portfolios on the laptop are never online |
-| Prices, news with FinBERT, weekly and monthly updates, daily model check | GitHub Actions (`.github/workflows/online-*.yml`) | Free for public repositories, and large enough for FinBERT |
+| Prices, news every 3 hours, weekly and monthly updates, daily model check | GitHub Actions (`.github/workflows/online-*.yml`) | Free for public repositories |
 
 ## What is different from the laptop version
 
 - **News comes from GDELT only.** The terms of Finnhub do not allow public display, and those of Marketaux are unclear.
-- **Boxes where a visitor types text** ("Check a claim", "Try a headline") use the small tested models (logistic regression, keyword search). The stored results come from the large ones (FinBERT, DistilBERT). The pages say so.
-- **FinBERT is stored in half precision** (219 MB instead of 438 MB). On 1,059 test headlines it gave the same answer every time.
+- **Boxes where a visitor types text** ("Check a claim", "Try a headline") use the small tested models (logistic regression, keyword search). The stored greenwashing results come from the large ones (DistilBERT), copied from the laptop. The pages say so.
+- **News headlines are read by the small tested model** (TF-IDF + logistic regression), stored ones included: FinBERT (219 MB even in half precision) does not fit the free 512 MB database next to the rest. Once it is there (`python -m src.online.publish models --set jobs`, then commit `config/online_models.json`), the news job uses it by itself. Half precision gave the same answer as full precision on all 1,059 test headlines.
+- **The news job reads GDELT's files of the last 24 hours** each time. A gap of more than a day (for example when GitHub pauses the schedule) is not filled by itself.
+- **GitHub pauses scheduled workflows in a public repository after 60 days without a commit.** Actions → the workflow → *Enable workflow* starts it again.
 - **Prices change after the market closes**, not during the day.
 
 ## Set-up

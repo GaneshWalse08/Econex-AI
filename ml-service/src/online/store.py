@@ -42,6 +42,11 @@ def manifest(path: Path = MANIFEST) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))["models"]
 
 
+def has_large(path: Path = MANIFEST) -> bool:
+    """True once FinBERT has been put in the online database (python -m src.online.publish models --set jobs)."""
+    return path.exists() and WEIGHTS in manifest(path)
+
+
 def push(db, which: str, root: Path, path: Path = MANIFEST) -> dict:
     """Uploads one set and writes its hashes to the manifest. Older uploads of the same file are removed after the new one is in."""
     doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"models": {}, "data": {}}

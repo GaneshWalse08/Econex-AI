@@ -17,7 +17,7 @@ export default function LoginPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const { submitting, error } = useSelector(selectAuth);
+  const { submitting, error, notice } = useSelector(selectAuth);
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schema) });
 
   useEffect(() => () => { dispatch(clearAuthError()); }, [dispatch]);
@@ -33,6 +33,7 @@ export default function LoginPage() {
       <p className="mt-1 text-sm text-slate-400">Sign in to your ECONEX AI workspace.</p>
 
       <form className="mt-8 space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+        {notice && !error && <p role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-sm text-sky-200">{notice}</p>}
         {error && <p role="alert" className="rounded-lg border border-loss/30 bg-loss/10 px-3 py-2 text-sm text-loss">{error.message}</p>}
         <Input label="Email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register('email')} />
         <Input label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />

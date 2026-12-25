@@ -112,6 +112,55 @@ class TestModelFiles:
         for rel in store.SETS["web"]:
             assert online[rel]["sha256"] == tested[rel]["sha256"], rel
 
+    @pytest.mark.parametrize("large", [False, True])
+    def test_the_news_job_reads_with_the_small_model_until_finbert_is_online(self, tmp_path, monkeypatch, large):
+        from src.core.config import get_settings
+        from src.ml.common import small_models
+        from src.news import sentiment
+        models = {"news_sentiment/logistic_regression.joblib": {"sha256": "x", "size": 1}}
+        if large:
+            models[store.WEIGHTS] = {"sha256": "y", "size": 1}
+        man = tmp_path / "online_models.json"
+        man.write_text(json.dumps({"models": models, "data": {}}), encoding="utf-8")
+        monkeypatch.setattr(store, "MANIFEST", man)
+        monkeypatch.setattr(store.has_large, "__defaults__", (man,))
+        monkeypatch.setenv("ML_SERVICE_API_KEY", "test-internal-key-1234")
+        monkeypatch.setenv("ECONEX_ROLE", "jobs")
+        get_settings.cache_clear()
+        try:
+            assert small_models() is not large
+            if not large:  # the label stored with every mood says which model read it
+                assert sentiment.chosen() == {"selected": "logistic_regression", "version": sentiment.VERSION}
+            monkeypatch.setenv("ECONEX_ROLE", "local")
+            get_settings.cache_clear()
+            assert small_models() is False
+        finally:
+            get_settings.cache_clear()
+
+
+def test_the_website_lists_the_trained_models_from_its_database(tmp_path, monkeypatch):
+    from src.core import db as dbm
+    from src.core.config import get_settings
+    from src.inference.registry import load_registry
+    local = tmp_path / "local"
+    local.mkdir()
+    (local / "registry.json").write_text(json.dumps({"models": [
+        {"name": "news-sentiment", "version": "m6-v1.0", "task": "News", "stage": "production", "trained_at": "2026-12-14T21:00:00+00:00", "mlflow_run_id": None, "metrics": {}}]}),
+        encoding="utf-8")
+    online = mongomock.MongoClient()["econex_live"]
+    assert publish.copy_registry(online, local) == 1
+    monkeypatch.setenv("ML_SERVICE_API_KEY", "test-internal-key-1234")
+    monkeypatch.setenv("ECONEX_ROLE", "web")
+    monkeypatch.setattr(dbm, "get_db", lambda: online)
+    get_settings.cache_clear()
+    try:
+        assert [m.name for m in load_registry(tmp_path / "empty")] == ["news-sentiment"]
+        monkeypatch.setenv("ECONEX_ROLE", "local")  # the project computer never reads another list than its own file
+        get_settings.cache_clear()
+        assert load_registry(tmp_path / "empty") == []
+    finally:
+        get_settings.cache_clear()
+
 
 class TestLightService:
     @pytest.fixture()

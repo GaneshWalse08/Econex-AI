@@ -5,7 +5,8 @@ import { authService } from '../../services/auth.service.js';
  * status: 'idle' (not checked yet) | 'checking' | 'authenticated' | 'anonymous'
  * Protected routes wait while status is idle/checking, so a refresh never flashes the login page.
  */
-const initialState = { user: null, status: 'idle', error: null, submitting: false };
+const initialState = { user: null, status: 'idle', error: null, submitting: false, notice: null };
+export const SESSION_ENDED = 'Your sign-in has ended. Please sign in again to continue.';
 
 export const fetchCurrentUser = createAsyncThunk('auth/me', async (_, { rejectWithValue }) => {
   try {
@@ -52,7 +53,14 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    clearAuthError: (state) => { state.error = null; },
+    clearAuthError: (state) => { state.error = null; state.notice = null; },
+    /** The server no longer knows the session: back to the sign-in page, with the reason. */
+    sessionEnded: (state) => {
+      if (state.status !== 'authenticated') return;
+      state.user = null;
+      state.status = 'anonymous';
+      state.notice = SESSION_ENDED;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -65,12 +73,12 @@ const authSlice = createSlice({
     for (const thunk of [login, register]) {
       builder
         .addCase(thunk.pending, (s) => { s.submitting = true; s.error = null; })
-        .addCase(thunk.fulfilled, (s, a) => { s.submitting = false; s.user = a.payload; s.status = 'authenticated'; })
+        .addCase(thunk.fulfilled, (s, a) => { s.submitting = false; s.user = a.payload; s.status = 'authenticated'; s.notice = null; })
         .addCase(thunk.rejected, (s, a) => { s.submitting = false; s.error = a.payload ?? { message: 'Something went wrong' }; });
     }
   },
 });
 
-export const { clearAuthError } = authSlice.actions;
+export const { clearAuthError, sessionEnded } = authSlice.actions;
 export const selectAuth = (state) => state.auth;
 export default authSlice.reducer;

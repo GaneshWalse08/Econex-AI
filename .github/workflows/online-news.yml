@@ -1,11 +1,11 @@
-# Collects GDELT headlines for the public website, reads them with FinBERT, and checks the models once a day.
+# Collects GDELT headlines for the public website, reads them with the small tested model (FinBERT once it is in the
+# online database: python -m src.online.publish models --set jobs), and checks the models once a day.
 name: Website news
 
 on:
-  # Switched on once FinBERT is in the online database (python -m src.online.publish models --set jobs):
-  # schedule: # UTC
-  #   - cron: "52 */3 * * *"  # every 3 hours
-  #   - cron: "7 14 * * *"    # 19:37 IST: after the evening prices, with the model check
+  schedule: # UTC
+    - cron: "52 */3 * * *"  # every 3 hours
+    - cron: "7 14 * * *"    # 19:37 IST: after the evening prices, with the model check
   workflow_dispatch:
     inputs:
       check:
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: ml-service/requirements*.txt }
       - run: pip install -r requirements-models.txt
-      # The model is 219 MB: kept here between runs, so the free database is not asked for it every time.
+      # The model files are kept here between runs, so the free database is not asked for them every time.
       - uses: actions/cache@v4
         with:
           path: ml-service/artifacts

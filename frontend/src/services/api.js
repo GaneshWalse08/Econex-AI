@@ -10,6 +10,20 @@ export const api = axios.create({
   timeout: 60000, // after a quiet time the free servers need some seconds to start
 });
 
+/**
+ * A page asked while the sign-in had already ended (it lasts 24 hours, or was ended on another device).
+ * The answers of the sign-in calls themselves are left to their own forms.
+ */
+const signedOutListeners = new Set();
+export function onSignedOut(fn) {
+  signedOutListeners.add(fn);
+  return () => signedOutListeners.delete(fn);
+}
+api.interceptors.response.use(undefined, (err) => {
+  if (err?.response?.status === 401 && !String(err.config?.url ?? '').startsWith('/auth/')) signedOutListeners.forEach((fn) => fn());
+  return Promise.reject(err);
+});
+
 export function normalizeError(err) {
   if (err?.response) {
     const e = err.response.data?.error ?? {};

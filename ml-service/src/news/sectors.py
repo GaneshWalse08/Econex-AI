@@ -142,12 +142,9 @@ def company_sectors(db) -> dict[str, str]:
 
 def update(db, force: bool = False, load=None) -> dict:
     """Tags and reads every article that is new, or whose headline, rules or model changed."""
-    import json
-
-    from src.ml.common import artifacts_dir
-    from src.news.sentiment import LABEL_NAMES, load_selected
+    from src.news.sentiment import LABEL_NAMES, chosen, load_selected
     if load is None:
-        sel = json.loads((artifacts_dir() / "news_sentiment" / "selected.json").read_text(encoding="utf-8"))
+        sel = chosen()
         stamp, load = f"{TAG_VERSION}|{sel['selected']}|{sel['version']}", load_selected
     else:
         stamp = f"{TAG_VERSION}|test"

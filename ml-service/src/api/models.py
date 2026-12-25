@@ -14,6 +14,6 @@ def model_status(settings: Settings = Depends(get_settings)) -> ModelStatusRespo
     note = (
         "No trained models registered yet. Models are registered by training pipelines after evaluation."
         if not models
-        else "Models listed have passed their evaluation gate."
+        else "Production: the model beat the simple method in its test and is used. Experimental: it did not, so it is shown for research only. Research: a study whose result is reported, not a model that answers."
     )
     return ModelStatusResponse(models=models, count=len(models), registry_path=f"artifacts/{REGISTRY_FILE}", note=note)

@@ -27,11 +27,16 @@ def artifacts_dir() -> Path:
 
 
 def small_models() -> bool:
-    """True on the public website: the small tested models answer, not the large language models (src/online/store.py)."""
+    """True on the public website: the small tested models answer, not the large language models (src/online/store.py).
+    Also true for the website's scheduled jobs while FinBERT is not in the online database (it does not fit the free one)."""
     try:
-        return get_settings().role == "web"
+        role = get_settings().role
     except Exception:  # no settings: training scripts
         return False
+    if role == "jobs":
+        from src.online.store import has_large
+        return not has_large()
+    return role == "web"
 
 
 def online_models() -> None:
